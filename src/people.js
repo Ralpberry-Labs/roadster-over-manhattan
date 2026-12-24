@@ -5,7 +5,7 @@ export const EYE=11,HRNG=4.2,HSUN=3.5,HRAD=.205;
 const m3=(G,p)=>[G[0][0]*p[0]+G[0][1]*p[1]+G[0][2]*p[2],G[1][0]*p[0]+G[1][1]*p[1]+G[1][2]*p[2],G[2][0]*p[0]+G[2][1]*p[1]+G[2][2]*p[2]];
 const m3t=(G,p)=>[G[0][0]*p[0]+G[1][0]*p[1]+G[2][0]*p[2],G[0][1]*p[0]+G[1][1]*p[1]+G[2][1]*p[2],G[0][2]*p[0]+G[1][2]*p[1]+G[2][2]*p[2]];
 const LK={
- elon:{base:[.540,.352,.268],lip:[.375,.215,.178],beard:[.66,.625,.62],scalp:[.095,.060,.042],hair:[.040,.023,.014],hair2:[.095,.056,.034],grey:.05,greyC:[.42,.40,.38],brow:[.046,.028,.018],lash:[.030,.020,.014],stub:[.040,.029,.022],stubGrey:.16,iris:[.060,.086,.094],iris2:[.105,.085,.052],hw:.000098,oil:1,smile:.72,squint:.38},
+ elon:{base:[.500,.322,.238],lip:[.375,.215,.178],beard:[.50,.46,.45],scalp:[.095,.060,.042],hair:[.040,.023,.014],hair2:[.095,.056,.034],grey:.12,greyC:[.42,.40,.38],brow:[.046,.028,.018],lash:[.030,.020,.014],stub:[.040,.029,.022],stubGrey:.16,iris:[.060,.086,.094],iris2:[.105,.085,.052],hw:.000098,oil:1,smile:.16,squint:.04},
  jensen:{base:[.462,.312,.216],lip:[.375,.205,.160],beard:[.80,.76,.72],scalp:[.40,.33,.28],hair:[.70,.685,.665],hair2:[.24,.23,.225],grey:.0,greyC:[.8,.8,.8],brow:[.060,.050,.044],lash:[.014,.011,.010],stub:[.060,.052,.048],stubGrey:.20,iris:[.050,.024,.012],iris2:[.085,.042,.018],hw:.000082,oil:1.1,smile:.60,squint:.16}};
 const idx=f=>{const o=new Uint32Array(f.length/4*6);for(let i=0,j=0;i<f.length;i+=4){o[j++]=f[i];o[j++]=f[i+1];o[j++]=f[i+2];o[j++]=f[i];o[j++]=f[i+2];o[j++]=f[i+3]}return o};
 const att=(l,b,n,t,nm,st,o,dv,int)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);int?gl.vertexAttribIPointer(l,n,t,st,o):gl.vertexAttribPointer(l,n,t,nm,st,o);if(dv)gl.vertexAttribDivisor(l,dv)};

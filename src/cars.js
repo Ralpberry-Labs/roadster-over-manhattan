@@ -1,15 +1,15 @@
 // New York traffic. Cars, vans and lorry cabs are sculpted at real size by tools/cars.py; buses are run through curves here.
 // Glass and the cabins behind it, lamps, plates, door gaps, liveries and dirt are worked out per pixel.
-import{Geo,T}from'./mesh.js';import{gl,prog,use,tex,buf,rng,V}from'./gl.js';import{R}from'./render.js';import{unpack}from'./city.js';
+import{quality as QL}from'./quality.js';import{Geo,T}from'./mesh.js';import{gl,prog,use,tex,buf,rng,V}from'./gl.js';import{R}from'./render.js';import{unpack}from'./city.js';
 const mix=(a,b,t)=>a+(b-a)*t,cl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 /* metres at which the close and the middle version of a car hand over; film frames look closer */
-export const VLOD=[34,150,1500],vq=()=>R.film?2.6:1;
+export const VLOD=[34,150,1500],vq=()=>R.film?2.6:QL.q.far;
 const SC={};
 export async function loadCars(z){const u=await unpack(z),n=new DataView(u.buffer,u.byteOffset).getUint32(4,true);for(const c of JSON.parse(new TextDecoder().decode(u.subarray(8,8+n)))){c.m=c.lods.map(([o,N,T])=>{const b=u.slice(8+n+o,8+n+o+N*20+T*6);return{N,h:new Int16Array(b.buffer,0,N*10),r:new Uint8Array(b.buffer,0,N*20),i:new Uint16Array(b.buffer,N*20,T*3)}});SC[c.name]=c}}
 // a mesh with finer normals than the city's props, since smooth paint shows every step
 class Shell extends Geo{
  sculpt(c,l){const m=c.m[l],b=this.p.length/3,k=1/32767;for(let i=0;i<m.N;i++){const h=i*10,g=m.r[i*20+6],y=m.h[h+1]*k*3.2;this.p.push(m.h[h]*k*3.2,y,m.h[h+2]*k*3.2+c.z0);this.n.push(m.h[h+4]*k,m.h[h+5]*k,m.h[h+6]*k,g===3?.22:g===4?.10:g===12?.30:g===0?mix(.55,1,cl((y-.18)/.5)):1);this.c.push(0,0,0,g);this.x.push(0,0,0);this.uv.push(m.h[h+7]*k,m.h[h+8]*k)}for(const q of m.i)this.i.push(q+b);return this}
- build(){const n=this.p.length/3,d=new ArrayBuffer(n*32),f=new Float32Array(d),s=new Int16Array(d),u=new Uint8Array(d),e=new Uint8Array(n*4);for(let k=0;k<n;k++){for(let j=0;j<3;j++)f[k*8+j]=this.p[k*3+j];for(let j=0;j<4;j++)s[k*16+6+j]=Math.round(Math.max(-1,Math.min(1,this.n[k*4+j]))*32767);f[k*8+5]=this.uv[k*2];f[k*8+6]=this.uv[k*2+1];for(let j=0;j<3;j++)u[k*32+28+j]=Math.round(Math.sqrt(cl(this.c[k*4+j]))*255);u[k*32+31]=this.c[k*4+3];e[k*4]=this.x[k*3]*255;e[k*4+1]=this.x[k*3+1];e[k*4+2]=this.x[k*3+2]*32}
+ build(){let R2=0;for(let k=0;k<this.p.length;k+=3)R2=Math.max(R2,this.p[k]**2+this.p[k+1]**2+this.p[k+2]**2);this.rad=Math.sqrt(R2);const n=this.p.length/3,d=new ArrayBuffer(n*32),f=new Float32Array(d),s=new Int16Array(d),u=new Uint8Array(d),e=new Uint8Array(n*4);for(let k=0;k<n;k++){for(let j=0;j<3;j++)f[k*8+j]=this.p[k*3+j];for(let j=0;j<4;j++)s[k*16+6+j]=Math.round(Math.max(-1,Math.min(1,this.n[k*4+j]))*32767);f[k*8+5]=this.uv[k*2];f[k*8+6]=this.uv[k*2+1];for(let j=0;j<3;j++)u[k*32+28+j]=Math.round(Math.sqrt(cl(this.c[k*4+j]))*255);u[k*32+31]=this.c[k*4+3];e[k*4]=this.x[k*3]*255;e[k*4+1]=this.x[k*3+1];e[k*4+2]=this.x[k*3+2]*32}
   this.vb=buf(d);this.eb=buf(e);this.ib=buf(n>65535?new Uint32Array(this.i):new Uint16Array(this.i),gl.ELEMENT_ARRAY_BUFFER);this.it=n>65535?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;this.ni=this.i.length;this.nv=n;return this}
  bind(){gl.bindBuffer(gl.ARRAY_BUFFER,this.vb);const e=(i,n,t,nm,o)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,nm,32,o)};e(0,3,gl.FLOAT,false,0);e(1,4,gl.SHORT,true,12);e(4,2,gl.FLOAT,false,20);gl.enableVertexAttribArray(2);gl.vertexAttribIPointer(2,4,gl.UNSIGNED_BYTE,32,28);gl.bindBuffer(gl.ARRAY_BUFFER,this.eb);gl.enableVertexAttribArray(3);gl.vertexAttribIPointer(3,4,gl.UNSIGNED_BYTE,4,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.ib)}
 }

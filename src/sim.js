@@ -1,5 +1,5 @@
 // Traffic that follows signals and keeps its distance, and people who walk, wait and cross.
-import{gl,use,prog,buf,rng,V}from'./gl.js';import{pInst,pInstS}from'./mesh.js';import{G}from'./props.js';import{R,boxVis}from'./render.js';import{at,lanesOf,signal,dirAt,VEH,VLOD}from'./life.js';import{useCar,useCarS,blobs,vq}from'./cars.js';import{seats,STEPS}from'./times.js';import{put as person,clear as nobody,stride,CLIP as C}from'./folk.js';
+import{queue,state,add as put3,flush}from'./pick.js';import{gl,use,prog,buf,rng,V}from'./gl.js';import{pInst,pInstS}from'./mesh.js';import{G}from'./props.js';import{R,boxVis}from'./render.js';import{at,lanesOf,signal,dirAt,VEH,VLOD}from'./life.js';import{useCar,useCarS,blobs,vq}from'./cars.js';import{seats,STEPS}from'./times.js';import{put as person,clear as nobody,stride,CLIP as C}from'./folk.js';
 const fr=x=>x-Math.floor(x);let city,T=0,lanes=new Map(),peds=[],act=new Set(),rand=rng(99),pact=new Set();const RAD=760,PR=330;
 const LEN={sedan:4.9,suv:4.65,limo:5.7,taxi:4.9,taxi2:4.65,police:4.65,van:6,truck:7.4,bus:12.3,school:10.7};
 const key=(e,d,l)=>e.i*32+(d>0?16:0)+l;
@@ -66,5 +66,5 @@ let off=0,fresh=true;function pack(x,p){for(const k in dyn)dyn[k].n=0;const put=
   if(H&&q.nt){const dx=H[0]-X,dz=H[2]-Z,d=Math.hypot(dx,dz),h=H[1]-Y-1.55*q.h;q.see=d<(q.see?108:82)*q.far&&h<130&&h>.6;if(fresh)q.look=q.see?1:0;if(q.look>0){if(q.st>.5&&q.look<1){ca=q.sc;pa=fr(tt/7+q.sdv*5)}cb=q.up;pb=cb===C.wave?fr(tt/1.55+q.sdv*3):Math.min(.96,Math.atan2(h,Math.max(d,.5))/1.5708);bl=sm(q.look);dir=turn(dir,Math.atan2(dx,dz),bl)}}else if(!H){q.see=0;if(fresh)q.look=0}
   person(q.b,X,Y,Z,dir,pa,ca,pb,cb,bl,q.h,q.sdv)}fresh=false;if(R.crowd){nobody();R.crowd()}
  for(const k in dyn){const q=dyn[k];gl.bindBuffer(gl.ARRAY_BUFFER,q.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,q.d,0,q.n*8)}}
-function draw(Pn,p){const q=R.film?1.8:1,cq=vq();for(const k of VEH){const d=dyn[k];if(d.n)blobs(d.b,0,d.n,G[k].blob);if(d.n)[k,k+'M',k+'L'].forEach((m,i)=>{useCar(k,G[m],i?VLOD[i-1]*cq:0,VLOD[i]*(i<2?cq:1));gl.bindVertexArray([d.v,d.v2,d.v3][i]);gl.drawElementsInstanced(gl.TRIANGLES,G[m].ni,G[m].it,0,d.n)})}}
-function shadow(i,Pn,g,p){useCarS({...g,uEye:p},0,[110,300,700][i]);for(const k of VEH){const d=dyn[k];if(!d.n)continue;const m=G[k+(i?'L':'M')];gl.bindVertexArray(i?d.v3:d.v2);gl.drawElementsInstanced(gl.TRIANGLES,m.ni,m.it,0,d.n)}}
+function draw(Pn,p){const cq=vq();for(const k of VEH){const d=dyn[k];if(d.n)blobs(d.b,0,d.n,G[k].blob)}queue('sim',p,Pn,p,4);for(const k of VEH){const d=dyn[k];if(d.n)[k,k+'M',k+'L'].forEach((m,i)=>{const a=i?VLOD[i-1]*cq:0,z=VLOD[i]*(i<2?cq:1);state(()=>useCar(k,G[m],a,z));put3(G[m],null,d.d,d.n,null,a,z,9)})}flush()}
+function shadow(i,Pn,g,p){const far=[110,300,700][i];useCarS({...g,uEye:p},0,far);queue('simS'+i,p,Pn,[0,0,0],4);for(const k of VEH){const d=dyn[k];put3(G[k+(i?'L':'M')],null,d.d,d.n,null,0,far,9)}flush()}

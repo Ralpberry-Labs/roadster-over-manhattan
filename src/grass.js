@@ -1,5 +1,5 @@
 // Real blades of grass and curled fallen leaves around the camera. Nothing is stored: every blade is placed by arithmetic, on whatever the ground map says is lawn.
-import{gl,prog,use,tex,fbo,to,lib}from'./gl.js';import{R,boxVis}from'./render.js';
+import{quality as QL}from'./quality.js';import{gl,prog,use,tex,fbo,to,lib}from'./gl.js';import{R,boxVis}from'./render.js';
 const pCls=prog('cls',`
 #include common
 layout(location=0) in vec4 a0;uniform vec3 uCM;flat out float fC;void main(){fC=a0.w;gl_Position=vec4((a0.xz-uCM.xy)/uCM.z*2.,.5+a0.y*.1,1.);}`,`
@@ -54,5 +54,5 @@ let on=false;function map(p,fw){on=p[1]<95&&near(p);if(!on)return;const l=Math.h
 const each=(p,rad,Pn,o,fn)=>{const i0=Math.floor((p[0]-rad)/S),i1=Math.floor((p[0]+rad)/S),k0=Math.floor((p[2]-rad)/S),k1=Math.floor((p[2]+rad)/S);for(let i=i0;i<=i1;i++)for(let k=k0;k<=k1;k++){const x=i*S,z=k*S;if(Math.abs(x+S/2-cm[0])>SZ/2+S||Math.abs(z+S/2-cm[1])>SZ/2+S)continue;const d=Math.hypot(Math.max(x-p[0],0,p[0]-x-S),p[1],Math.max(z-p[2],0,p[2]-z-S));if(d>rad||!boxVis(Pn,[x,-.1,z,x+S,.4,z+S],o,.3))continue;const q=kind(i,k);if(q)fn(x,z,d,q)}};
 function draw(Pn,p){if(!on)return;const q=R.film?1:.5,rad=R.film?92:60,NM=S*S*(R.film?230:90);gl.disable(gl.CULL_FACE);gl.bindVertexArray(vao);use(pBl,{tCls:t,uCM:cm,uEye:p});
  each(p,rad,Pn,p,(x,z,d,k)=>{if(!(k&1))return;const keep=Math.max(.012,Math.min(1,Math.pow(6/Math.max(d,6),1.42))),n=Math.ceil(NM*keep),sg=d<22?2:1;gl.uniform4f(pBl.u.uTile.l,x,z,S,NM);gl.uniform1i(pBl.u.uSeg.l,sg);gl.drawArraysInstanced(gl.TRIANGLES,0,sg===2?63:21,n)});
- use(pLf,{tCls:t,uCM:cm,uEye:p});const L=R.film?60:38;each(p,L,Pn,p,(x,z,d,k)=>{gl.uniform4f(pLf.u.uTile.l,x,z,S,L);gl.drawArraysInstanced(gl.TRIANGLES,0,36,S*S*(k&1?(d<26?64:34):15)*(R.film?1:.6)|0)})}
-function shadow(i,Pn,g,p){if(!on||i)return;gl.bindVertexArray(vao);use(pLfS,{...g,tCls:t,uCM:cm,uEye:p});const L=R.film?60:38;each(p,24,Pn,[0,0,0],(x,z,d,k)=>{gl.uniform4f(pLfS.u.uTile.l,x,z,S,L);gl.drawArraysInstanced(gl.TRIANGLES,0,36,S*S*(k&1?(d<26?64:34):15)*(R.film?1:.6)|0)})}
+ use(pLf,{tCls:t,uCM:cm,uEye:p});const L=R.film?60:38*Math.min(1,QL.q.far);each(p,L,Pn,p,(x,z,d,k)=>{gl.uniform4f(pLf.u.uTile.l,x,z,S,L);gl.drawArraysInstanced(gl.TRIANGLES,0,36,S*S*(k&1?(d<26?64:34):15)*(R.film?1:.6*Math.min(1.2,QL.q.far))|0)})}
+function shadow(i,Pn,g,p){if(!on||i)return;gl.bindVertexArray(vao);use(pLfS,{...g,tCls:t,uCM:cm,uEye:p});const L=R.film?60:38*Math.min(1,QL.q.far);each(p,24,Pn,[0,0,0],(x,z,d,k)=>{gl.uniform4f(pLfS.u.uTile.l,x,z,S,L);gl.drawArraysInstanced(gl.TRIANGLES,0,36,S*S*(k&1?(d<26?64:34):15)*(R.film?1:.6*Math.min(1.2,QL.q.far))|0)})}

@@ -1,0 +1,12 @@
+// What each part of a live frame costs: the same view, timed with one part switched off at a time. node tools/cost.mjs [w h] [place]
+import{chrome}from'./chrome.mjs';import path from'path';const root=path.resolve(import.meta.dirname,'..');const[,,w='1280',h='760',place='3']=process.argv;
+const b=await chrome({headless:'new',protocolTimeout:100000,args:['--disable-gpu-vsync','--disable-frame-rate-limit']});setTimeout(()=>{console.log('timeout');b.process().kill('SIGKILL');process.exit(1)},100000);
+const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.setViewport({width:+w,height:+h});await p.goto('file://'+root+'/dist/index.html');await p.waitForFunction('window.ready||window.failed',{timeout:40000});
+const r=await p.evaluate(async place=>{const gl=document.querySelector('canvas').getContext('webgl2'),px=new Uint8Array(4);game.stop();game.go(place-1);game.st.fix=1;const nap=()=>new Promise(r=>setTimeout(r));
+ let D=0,TR=0;const wrap=(n,f)=>{const o=gl[n];gl[n]=function(...a){D++;TR+=f(a);return o.apply(gl,a)}};wrap('drawArrays',a=>a[2]/3);wrap('drawElements',a=>a[1]/3);wrap('drawArraysInstanced',a=>a[2]/3*a[3]);wrap('drawElementsInstanced',a=>a[1]/3*a[4]);
+ const run=async n=>{const t=[];for(let i=0;i<n;i++){D=TR=0;const a=performance.now();game.step(1e-5);const c=performance.now();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);t.push([performance.now()-a,c-a]);await nap()}t.sort((x,y)=>x[0]-y[0]);const m=t[n>>1];return{ms:+m[0].toFixed(1),js:+m[1].toFixed(1),draws:D,Mtri:+(TR/1e6).toFixed(2)}};
+ await run(12);const out=[['everything',await run(12)]];R.parts.forEach((q,i)=>q._n=q.name||('part'+i));
+ for(const q of R.parts){const s=q.shadow,d=q.draw;if(s){q.shadow=null;out.push([q._n+' no shadow',await run(8)]);q.shadow=s}if(d){q.draw=null;out.push([q._n+' no draw',await run(8)]);q.draw=d}}
+ const all=R.parts.map(q=>[q,q.draw,q.shadow]);for(const[q]of all)q.draw=q.shadow=null;out.push(['no parts at all',await run(8)]);const fw=R.fwd.slice();R.fwd.length=0;out.push(['  and no forward',await run(8)]);const pre=R.pre;R.pre=null;out.push(['  and no pre',await run(8)]);const hp=R.hpass;R.hpass=null;out.push(['  and no head shadows',await run(8)]);R.pre=pre;R.hpass=hp;R.fwd.push(...fw);for(const[q,d,s]of all){q.draw=d;q.shadow=s}
+ out.push(['everything again',await run(12)]);return out},+place);
+for(const[n,x]of r)console.log(n.padEnd(24),String(x.ms).padStart(6)+' ms  js',String(x.js).padStart(5),' draws',String(x.draws).padStart(5),' M tris',x.Mtri);b.process().kill('SIGKILL');process.exit(0);

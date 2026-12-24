@@ -17,7 +17,9 @@ These pictures are film frames: the same code, drawn slowly at full quality. The
 
 ## Fly it
 
-You need Node 20.11 or newer, and Google Chrome or Microsoft Edge 159 or newer on a computer.
+Play it at **[roadster-over-manhattan.pages.dev](https://roadster-over-manhattan.pages.dev)**, in Google Chrome or Microsoft Edge 159 or newer on a computer.
+
+To build it yourself you need Node 20.11 or newer, and Google Chrome or Microsoft Edge 159 or newer on a computer.
 
 ```bash
 npm install
@@ -26,7 +28,9 @@ npm run build
 
 Then open `dist/index.html` in Chrome or Edge. It is one file and works offline.
 
-This is a work in progress. The live flight uses about 3 GB of graphics memory, and on an Apple M5 Pro it runs at about 20 frames a second, lowering its own sharpness to keep up.
+This is a work in progress. The live flight uses about 3 GB of graphics memory, and on an Apple M5 Pro it runs at about 30 frames a second at 1280 × 760, lowering its own sharpness to keep up.
+
+There are four quality levels: Light, Medium, High and Best. The page guesses one from your computer and follows the measured speed from there. Press Q, or add `?q=0` to `?q=3` to the address, to fix one. Slow computers have not been tested yet.
 
 Safari, Firefox, phones and browsers inside other apps are turned away before any 3D starts. The page is heavy, and a Mac crashed during testing while it was open in Safari's engine. The cause is not proven, so it stays off there.
 
@@ -38,6 +42,7 @@ Safari, Firefox, phones and browsers inside other apps are turned away before an
 | Space or click | Boost |
 | Shift | Brake and hover |
 | C, T, P, F, M | Camera, time of day, autopilot, film, sound |
+| Q | Quality: automatic, or Light to Best |
 | 1 to 9 | Jump to a landmark |
 | H, ? | Hide everything, show places and keys |
 
@@ -58,6 +63,7 @@ Safari, Firefox, phones and browsers inside other apps are turned away before an
 | Flying, autopilot, page | `src/game.js`, `src/fly.js`, `src/index.html` |
 | The 13 film shots | `src/film.js` |
 | Score and sound effects, synthesised | `tools/score.mjs` |
+| Parody small talk: script, voices, mix | `tools/voice/` |
 
 ## Make the film
 
@@ -66,6 +72,9 @@ Safari, Firefox, phones and browsers inside other apps are turned away before an
 ```bash
 node tools/cues.mjs                  # flight data for the sound
 node tools/score.mjs                 # score and sound effects
+python tools/voice/base.py KOKORO    # base voices, blended from stock computer voices
+python tools/voice/act.py FISH       # a speech model acts the lines
+python tools/voice/mix.py WHISPER    # picks takes, mixes the talk under the picture
 node tools/film.mjs all 2560 1440 24 30
 sh tools/join.sh                     # film/uptown-and-straight-up.mp4 and a small copy
 ```
@@ -83,6 +92,8 @@ The tools start a hidden Chrome and stop it if the computer runs low on memory. 
 - People: shaped from the [MakeHuman](https://static.makehumancommunity.org/) base body (CC0).
 - [earcut](https://github.com/mapbox/earcut), [esbuild](https://esbuild.github.io/), [puppeteer](https://pptr.dev/).
 
+The small talk is parody. Neither man said any of it, and the voices are comic impressions built from stock computer voices, not recordings or clones of theirs.
+
 Not made or endorsed by Elon Musk, Jensen Huang, Tesla or NVIDIA. The riders are 3D models built in code. The MIT license covers this code, not anyone's name, likeness or trademark.
 
-Made by Ranju and Alps.
+Made by Ranju ([Static Voiddd](https://github.com/static-voiddd)) and Alps ([Alps-is-Core](https://github.com/Alps-is-Core)) at [Ralpberry Labs](https://github.com/Ralpberry-Labs).

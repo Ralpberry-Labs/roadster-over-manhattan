@@ -18,5 +18,16 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Ralpberry-Labs/roadster-over-manhattan.git"
-  }
+  },
+  "author": "Ralpberry Labs",
+  "contributors": [
+    {
+      "name": "Ranju (Static Voiddd)",
+      "url": "https://github.com/static-voiddd"
+    },
+    {
+      "name": "Alps",
+      "url": "https://github.com/Alps-is-Core"
+    }
+  ]
 }
