@@ -1,5 +1,5 @@
 // The playable flight: the wheel and the pedals, the autopilot, the cameras and the subway-sign dashboard.
-import{quality as QL}from'./quality.js';import{gl,canvas,V,Q,clamp,lerp,ss,PHONE}from'./gl.js';import{R,setSun,frame}from'./render.js';import{hero,poseAll}from'./hero.js';import{gas}from'./gas.js';import{hAt,face,mkPath,shake,lookQ}from'./fly.js';import{caption}from'./titles.js';import{sound,chat,onSong}from'./sound.js';
+import{quality as QL}from'./quality.js';import{gl,canvas,V,Q,clamp,lerp,ss,PHONE}from'./gl.js';import{R,setSun,frame}from'./render.js';import{hero,poseAll}from'./hero.js';import{gas}from'./gas.js';import{hAt,face,mkPath,shake,lookQ}from'./fly.js';import{caption}from'./titles.js';import{sound,chat,react,onSong}from'./sound.js';import{SHUT}from'./talk.js';
 import{fly,Route,stats,calm,rise,TOP,NITRO,BACK,FAST}from'./pilot.js';import{warm,track,hit,points}from'./solid.js';import{movers}from'./sim.js';import{folkNow}from'./folk.js';
 const D=Math.PI/180,$=s=>document.querySelector(s);let api,city;
 export const LIGHT=[{n:'Afternoon',s:[236,37],haze:1.25,cov:.30},{n:'Golden hour',s:[258,7.5],haze:1.5,cov:.40,exp:1.02},{n:'Dusk',s:[264,3.2],haze:1.4,cov:.34,night:.5,wet:1,exp:1.85},{n:'Morning',s:[112,15],haze:1.5,cov:.34}];
@@ -40,29 +40,32 @@ function drive(dt){const left=down('KeyA','ArrowLeft','left'),right=down('KeyD',
  const h=[Math.sin(car.yaw),0,Math.cos(car.yaw)],T=st.t,vel=[h[0]*car.v,car.u,h[2]*car.v];st.f=V.norm([h[0],car.u/(Math.abs(car.v)+12)*.8,h[2]]);
  return{p:V.add(st.p,[0,.05*Math.sin(T*1.7)+.025*Math.sin(T*2.9+1),0]),q:face(h,st.roll+.008*Math.sin(T*1.3),st.pit+.007*Math.sin(T*1.9+2)),v:vel,sp:Math.abs(car.v),f:st.f,roll:st.roll,steer:clamp(car.w*.42,-.45,.45),lon:car.a,boost:st.br}}
 // ---- the autopilot switch
-export function autopilot(on,brake){if(on===st.auto)return;st.auto=on;want.k=1;if(on){const r=route();st.i=r.find(car);r.near(st.i,car);st.rev=0}else{/* the car keeps its pace while you steer, until you use a pedal or let go */st.idle=0;st.cruise=brake?0:clamp(car.v,12,40)}st.sx=st.sy=0;calm();ui();say(on?'Autopilot on':'You have the wheel');sound.chime(on)}
+export function autopilot(on,brake){if(on===st.auto)return;st.auto=on;want.k=1;if(on){const r=route();st.i=r.find(car);r.near(st.i,car);st.rev=0}else{/* the car keeps its pace while you steer, until you use a pedal or let go */st.idle=0;st.cruise=brake?0:clamp(car.v,12,40)}st.sx=st.sy=0;calm();ui();say(on?'Autopilot on':'You have the wheel');sound.chime(on);react(on?'auto':'driver')}
 function ui(){st.mode=st.auto?'tour':'fly';document.body.dataset.mode=st.mode;const b=$('#ap');if(b){b.setAttribute('aria-pressed',st.auto);$('#aps').textContent=st.auto?'on':'off'}}
 const begin=()=>{if(!document.body.classList.contains('begun')){document.body.classList.add('begun');wake()}};const wake=()=>sound.wake();
 // ---- cameras. Nothing jumps: the camera trails the car on soft springs and slides in when a wall comes close
+const FRONT=[.56,3.9,1.62,-.28,.90,36];// the look at their faces: angle off the nose, distance, height, target ahead and up, lens
 const CAMS=['Chase','Close chase','Wing','Riders','Driver'];
 function arm(a,b,dt){let f=1;for(let i=2;i<=16;i++){const x=lerp(a[0],b[0],i/16),y=lerp(a[1],b[1],i/16),z=lerp(a[2],b[2],i/16);if(y<hAt(x,z)+.6){f=Math.max(.16,(i-2)/16);break}}st.arm+=(f-st.arm)*(1-Math.exp(-dt*(f<st.arm?11:1.1)));if(cut)st.arm=f;return V.mix(a,b,Math.min(st.arm,f+.12))}
-function camera(c,dt,mode){const S=st.cs=lerp(st.cs??0,clamp(c.sp/NITRO),1-Math.exp(-dt*2)),tour=st.auto&&!st.pick;let e=car.yaw-st.cy;e=((e+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;st.cy+=cut?e:e*(1-Math.exp(-dt*(mode===1?4.2:2.9)));st.lag+=(clamp(car.u*.14,-1.9,1.9)-st.lag)*(1-Math.exp(-dt*3));
+function camera(c,dt,mode){const S=st.cs=lerp(st.cs??0,clamp(c.sp/NITRO),1-Math.exp(-dt*2)),tour=st.auto&&!st.pick;let e=car.yaw-st.cy;
+ /* how much of the autopilot's own camera, and how far it has swung round to the front; both only ever glide */st.tw=cut&&!st.fr?+tour:lerp(st.tw??+tour,+tour,1-Math.exp(-dt*(tour?.8:2.4)));st.fr=clamp((st.fr||0)+(tour&&near.show?dt/5.5:-dt/(tour?5.5:1.5)));e=((e+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;st.cy+=cut?e:e*(1-Math.exp(-dt*(mode===1?4.2:2.9)));st.lag+=(clamp(car.u*.14,-1.9,1.9)-st.lag)*(1-Math.exp(-dt*3));
  // look around by dragging; it swings back behind the car afterwards
  if(!drag.on){st.free+=dt;if(st.free>1.2){const k=Math.exp(-dt*1.6);st.lx*=k;st.ly*=k}}
- const inC=o=>V.add(c.p,Q.rot(c.q,o)),t=st.t;let p,T,fov,roll=0;
- if(mode===3){const a=.5*Math.sin(t*.13)+st.lx*.4;p=inC([1.9*Math.sin(a*1.6),1.52,2.35-.4*Math.abs(a)]);T=inC([0,.98,-.12]);return{p,q:lookQ(p,T,-c.roll*.55),fov:38*D}}
+ const inC=o=>V.add(c.p,Q.rot(c.q,o)),t=st.t;let p,T,fov,roll=0,front=0;
+ if(mode===3){const a=.5*Math.sin(t*.13)+st.lx*.4;/* high enough that the top of the windscreen passes below their chins */p=inC([1.9*Math.sin(a*1.6),1.99,2.2-.4*Math.abs(a)]);T=inC([0,1.0,-.10]);return{p,q:lookQ(p,T,-c.roll*.55),fov:35*D}}
  if(mode===4){p=inC([.40,1.17,.02]);return{p,q:Q.mul(c.q,Q.mul(Q.axis([0,1,0],Math.PI-st.lx),Q.axis([1,0,0],-.02-st.ly*.6))),fov:70*D}}
  let az=st.cy+Math.PI,back,up,look;if(mode===2){az=st.cy+Math.PI*.5+.45*Math.sin(t*.09);back=7.6;up=1.6+.5*Math.sin(t*.13);look=[1.2,.5];fov=54}
- else if(tour){/* on autopilot the camera drifts slowly from side to side and in and out */az+=.62*Math.sin(t*.071)+.20*Math.sin(t*.031+1);back=10.6+2.6*Math.sin(t*.053+.8)+S*3;up=2.7+1.1*Math.sin(t*.043+2);look=[4.5,.9];fov=54+S*10}
- else{back=(mode?6.2:8.8)+S*3.4;up=mode?1.55:2.5;look=[7,1.15];fov=(mode?58:60)+S*18}
- /* a tall phone screen sees little to the sides: step back and keep the car in the middle */const nar=clamp(canvas.width/canvas.height*1.1,.45,1);if(nar<1){back*=1+(1-nar)*.45;look[0]*=nar*(tour?.55:1);fov+=(1-nar)*14}
+ else{const mix=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k)),F=ss(0,1,st.fr);/* turn round the car, distance, height, where to look, lens */let q=[0,(mode?6.2:8.8)+S*3.4,mode?1.55:2.5,7,1.15,(mode?58:60)+S*18];
+  /* on autopilot the camera drifts slowly from side to side and in and out */if(st.tw>.001)q=mix(q,[.62*Math.sin(t*.071)+.20*Math.sin(t*.031+1),10.6+2.6*Math.sin(t*.053+.8)+S*3,2.7+1.1*Math.sin(t*.043+2),4.5,.9,54+S*10],st.tw);
+  /* and while they talk it goes to look at their faces */if(F>0)q=mix(q,[near.side*(Math.PI-FRONT[0]+.16*Math.sin(t*.19)),FRONT[1],FRONT[2],FRONT[3],FRONT[4],FRONT[5]],F);az+=q[0];back=q[1];up=q[2];look=[q[3],q[4]];fov=q[5];front=F}
+ /* a tall phone screen sees little to the sides: step back and keep the car in the middle */const nar=clamp(canvas.width/canvas.height*1.1,.45,1);if(nar<1){back*=1+(1-nar)*.45;look[0]*=lerp(nar*lerp(1,.55,st.tw),1,front);fov+=(1-nar)*14}
  az+=st.lx;back*=st.zoom;const el=clamp(Math.atan2(up,back)+st.ly,-.12,1.35),R0=Math.hypot(up,back),foc=V.add(c.p,[0,.55,0]);
  p=V.add(foc,[Math.sin(az)*Math.cos(el)*R0,Math.sin(el)*R0-st.lag,Math.cos(az)*Math.cos(el)*R0]);p=arm(V.add(c.p,[0,1.3,0]),p,dt);p[1]=Math.max(p[1],.6);
- const w=Math.max(0,1-Math.abs(st.lx)*1.1-Math.abs(st.ly)),h=[Math.sin(st.cy),0,Math.cos(st.cy)];T=V.add(c.p,V.add(V.mul(h,look[0]*w),[0,look[1]-st.lag*.35,0]));if(mode!==2)roll=-c.roll*.26*w;return{p,q:lookQ(p,T,roll),fov:fov*D}}
+ const w=Math.max(0,1-Math.abs(st.lx)*1.1-Math.abs(st.ly)),h=[Math.sin(st.cy),0,Math.cos(st.cy)];T=V.add(c.p,V.add(V.mul(h,look[0]*w),[0,look[1]-st.lag*.35,0]));if(mode!==2)roll=c.roll*lerp(-.26,.30,front)*w;return{p,q:lookQ(p,T,roll),fov:fov*D}}
 function sunny(p){for(let t=3;t<900;t+=t<60?4:14){const y=p[1]+R.sun[1]*t;if(y>420)break;if(hAt(p[0]+R.sun[0]*t,p[2]+R.sun[2]*t)>y)return 0}return 1}
 function show(c,dt,mode){hero.on=true;hero.pp=cut?null:hero.p;hero.pq=cut?null:hero.q;hero.p=c.p;hero.q=c.q;hero.steer=c.steer;hero.lean=c.roll;hero.gp=clamp(c.lon*.02,-.4,.4);hero.spin=(hero.spin||0)+c.sp*dt*.6;hist.unshift({t:st.t,p:c.p,q:c.q,v:c.v,sp:c.sp});while(hist.length>2&&hist.at(-1).t<st.t-1.4)hist.pop();
  hero.path=a=>{const T=st.t-a;for(let i=1;i<hist.length;i++)if(hist[i].t<=T){const n=hist[i-1],m=hist[i],k=clamp((T-m.t)/Math.max(1e-4,n.t-m.t));return{p:V.mix(m.p,n.p,k),q:k>.5?n.q:m.q,v:m.v,sp:m.sp}}return null};
- gas.boost=.12+.88*(c.boost||0);gas.lift=1;const tt=st.t,wv=mode===3?1:ss(0,.6,Math.sin(tt*.35)-.55);hero.wave=wv;hero.lookE=mode===3?[.25*Math.sin(tt*.31),.06]:[clamp(c.steer*.9,-.5,.5)+.05*Math.sin(tt*.8),.03];hero.lookJ=mode===3?[-.3+.28*Math.sin(tt*.27+1),.08]:[-.2+.45*Math.sin(tt*.23),.05];poseAll(tt+50,cut);R.heroP=V.add(c.p,[0,.6,0]);
+ gas.boost=.12+.88*(c.boost||0);gas.lift=1;const tt=st.t,wv=Math.max(ss(0,.6,Math.sin(tt*.35)-.55),mode===3?1-ss(4,5.4,near.ride):0);hero.wave=wv;/* +x is Elon's side of the car */const lk=(a,b,k)=>a+(b-a)*k;hero.lookE=[lk(mode===3?.16*Math.sin(tt*.31):clamp(c.steer*.9,-.5,.5)+.05*Math.sin(tt*.8),-.44+.05*Math.sin(tt*.9),near.e),(mode===3?.06:.03)-.05*near.nE];hero.lookJ=[lk(mode===3?-.12+.24*Math.sin(tt*.27+1):-.2+.45*Math.sin(tt*.23),.46+.05*Math.sin(tt*.7),near.j),(mode===3?.08:.05)-.11*near.nJ];poseAll(tt+50,cut);R.heroP=V.add(c.p,[0,.6,0]);
  const cam=camera(c,cut?10:dt,mode);cam.q=shake(cam.q,tt,.0008+.0022*clamp(c.sp/NITRO)*(mode===4?.4:1));api.ensure(cam.p,cut);api.simTo(tt+50,cam.p);warm(st.p,st.f,cut);st.sun=lerp(st.sun??1,sunny(V.add(c.p,[0,1.2,0])),cut?1:1-Math.exp(-dt*7));hero.sunV=st.sun;const L=LIGHT[st.lt];frame(cam,{cut,exp:.42*(L.exp||1),time:tt+50,mblur:.5});cut=false;st.camP=cam.p}
 const light=i=>{st.lt=(i+LIGHT.length)%LIGHT.length;const L=LIGHT[st.lt];R.night=L.night||0;R.wet=L.wet||0;setSun(api.sunAt(...L.s),{haze:L.haze,cov:L.cov});cut=true};
 // ---- jumps
@@ -74,9 +77,17 @@ let sayT=0;function say(s,ms=1900){const e=$('#say');e.textContent=s;e.classList
 let fell=0;function tick(now){requestAnimationFrame(tick);if(!running||document.hidden){last=now;return}const ms=now-last;last=now;const dt=clamp(ms/1000,.001,.05);
  if(!st.fix&&ms<700){ema=lerp(ema,ms,ms>90?.12:.05);sinceScale+=ms;if(sinceScale>1800){const lo=QL.q.min;if(ema>30&&scale>lo){scale=Math.max(lo,scale-(ema>45?.2:.1));drops++;fit();sinceScale=0}else if(ema>39&&!QL.fixed&&QL.level>0){QL.level--;QL.keep();fell++;scale=ema>70?QL.q.min:.9;fit();sinceScale=-1200}else if(scale<1&&(ema<18||ema<24&&sinceScale>6000*(1+drops*drops))){/* back up, waiting longer after each drop so it settles */scale=Math.min(1,scale+.1);fit();sinceScale=0}}}
  step(dt)}
-export function step(dt){st.t+=dt;const c=drive(dt);show(c,dt,st.pick?st.cam:0);
- {const q=chat(false),c=$('#tt');if(q||capOn){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);if(q)caption(g,c.width,c.height*(touch()?.755:.86),q.w,q.s,q.k)}capOn=!!q}
- hud()}
+export function step(dt){st.t+=dt;const c=drive(dt);feel(dt);converse(dt);show(c,dt,st.pick?st.cam:0);hud()}
+// what just happened is worth a remark once it has lasted a moment
+const felt={},lasts=(k,on,need,dt)=>{felt[k]=on?(felt[k]||0)+dt:Math.max(0,(felt[k]||0)-dt*2);if(felt[k]>need){felt[k]=0;react(k)}};
+function feel(dt){const v=Math.abs(car.v),h=st.p[1];lasts('dodge',!st.auto&&car.dodge&&v+Math.abs(car.u)>9,.4,dt);lasts('dive',car.u<-24&&h>70,.35,dt);lasts('climb',car.u>24,.7,dt);lasts('fast',v>95&&st.br>.8&&Math.abs(car.u)<12,1.6,dt);lasts('low',!st.auto&&v>5&&h<11&&h-hAt(st.p[0],st.p[2])<9,5,dt)}
+// they talk: words at the bottom of the picture, mouths that move with them, and whoever listens turns to the other
+const near={e:0,j:0,g:0,nE:0,nJ:0,sE:0,sJ:0,ride:0,n:0,side:1,front:false,show:false,hold:0};
+function converse(dt){const[x,y,z]=st.p,mode=st.pick?st.cam:0,where=[];if(place[0]==='Central Park')where.push('park');if(z>7300&&x<700)where.push('harbor');if(y>210)where.push('high');if(y<75&&z<6300)where.push('streets');
+ const faces=mode===3||!!st.camP&&V.dot(V.sub(st.camP,st.p),st.f)>0,q=chat(where,faces,innerWidth<innerHeight?34:62),c=$('#tt');if(q||capOn){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);if(q)caption(g,c.width,c.height*(touch()?.755:.86),q.w,q.s,q.k)}capOn=!!q;
+ /* every other conversation is worth going round to the front for */if(q){if(q.n!==near.n){near.n=q.n;near.front=q.n%2===1;if(!st.fr)near.side=Math.sin(st.t*.071)>0?1:-1}near.hold=1.6}else near.hold-=dt;near.show=near.front&&near.hold>0&&document.body.classList.contains('begun');
+ const m=q&&q.m,E=m&&q.w==='E',J=m&&q.w==='J',to=(k,v,s)=>{near[k]+=(v-near[k])*(1-Math.exp(-dt*s))};to('e',E?.30:J?.85:0,2.6);to('j',J?.45:E?1:0,3.2);to('nE',E?m.jaw:0,8);to('nJ',J?m.jaw:0,8);/* his hand rises and falls with whole phrases, not with syllables */to('g',J?.3+m.jaw:0,1.7);to('sE',J?.16:0,2);to('sJ',E?.14:0,2);near.ride=mode===3?near.ride+dt:0;
+ hero.faceE={...(E?m:SHUT)};hero.faceJ={...(J?m:SHUT)};hero.faceE.spread+=near.sE;hero.faceJ.spread+=near.sJ;hero.faceJ.beat=near.g}
 const touch=()=>document.body.classList.contains('touch');
 let capOn=false,hN=0,ph='';function hud(){if(hN++%6)return;if(hN%24<6)locate();const v=Math.round(Math.abs(st.v)*2.23694),h=Math.round(Math.max(0,st.p[1]-1)*3.28084);$('#v').textContent=v;$('#h').textContent=h;const k=place.join('|');if(k!==ph){ph=k;$('#pl').textContent=place[0];$('#pl2').textContent=place[1]}drawMap();sound.set(Math.abs(st.v),st.br||0,st.p[1])}
 function fit(){const dpr=Math.min(devicePixelRatio||1,2),W=innerWidth*dpr,H=innerHeight*dpr;const cap=Math.min(1,Math.sqrt(QL.q.px/(W*H)));const k=cap*scale;const w=Math.max(320,Math.round(W*k/2)*2),h=Math.max(180,Math.round(H*k/2)*2);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;cut=true}const m=$('#map'),r=m.getBoundingClientRect();if(r.width){m.width=Math.round(r.width*dpr);m.height=Math.round(r.height*dpr)}const t=$('#tt');t.width=Math.round(innerWidth*dpr);t.height=Math.round(innerHeight*dpr)}

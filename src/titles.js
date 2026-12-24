@@ -1,6 +1,5 @@
 // Titles drawn like New York subway signs. The same drawing is used live in the page and in the rendered film.
-import{clamp,ss}from'./gl.js';import TALK from'../data/talk.json';
-export{TALK};
+import{clamp,ss}from'./gl.js';
 const F='"Helvetica Neue",Helvetica,Arial,sans-serif';
 export const BUL={E:'#0062cf',J:'#8e5c33'};
 export function bullet(g,x,y,r,l){g.fillStyle=BUL[l];g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='#fff';g.font=`700 ${r*1.38}px ${F}`;g.textAlign='center';g.textBaseline='alphabetic';g.fillText(l,x,y+r*.49);g.textAlign='left'}
@@ -10,13 +9,13 @@ const env=(t,a,b,i=.5,o=.5)=>ss(a,a+i,t)*(1-ss(b-o,b,t));
 // what they say, in small type along the bottom edge
 export function caption(g,w,h,who,text,a){if(a<=0)return;g.save();let f=h*.0285;g.font=`600 ${f}px ${F}`;let tw=g.measureText(text).width;const mx=w*(w<h*1.2?.90:.66);if(tw>mx){f*=mx/tw;g.font=`600 ${f}px ${F}`;tw=mx}const r=f*.62,W=r*2+f*.45+tw,x=(w-W)/2,y=h*.968;g.globalAlpha=a;g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=f*.45;bullet(g,x+r,y-f*.34,r,who);g.font=`600 ${f}px ${F}`;g.fillStyle='#fff';g.fillText(text,x+r*2+f*.45,y);g.fillText(text,x+r*2+f*.45,y);g.restore()}
 // T = seconds from the start of the film, D = its length
-export function titles(g,w,h,T,D){const u=h*.066,m=h*.075;
+export function titles(g,w,h,T,D,talk=[]){const u=h*.066,m=h*.075;
  sign(g,w-m,h-m-u*2.2,u,env(T,1.0,5.7),'Uptown & Straight Up','A fan-made tribute to Elon Musk and Jensen Huang',['E','J'],true);
  sign(g,m,h-m-u*1.62,u,env(T,D-5.6,D-.7,.7,.6),'Thanks for the lift','For everyone who builds what others call impossible');
  {const a=env(T,D-5.0,D-.7,.7,.6);if(a>0){g.save();g.globalAlpha=a;g.font=`600 ${u*.36}px ${F}`;g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=u*.25;g.textBaseline='alphabetic';g.fillText('Made by Ranju and Alps',m,h-m-u*1.62-u*.42);g.restore()}}
  // the honest little label, on every frame
  g.save();g.font=`500 ${h*.0155}px ${F}`;g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=h*.006;g.textAlign='right';g.textBaseline='alphabetic';g.globalAlpha=.66;g.fillText('Fan-made  ·  computer generated  ·  parody voices',w-m,h-m*.8);g.restore();
- for(const[o,a,b,s]of TALK)if(T>a-.1&&T<b+.45)caption(g,w,h,o,s,env(T,a-.1,b+.45,.12,.2));
+ for(const[o,a,b,s]of talk)if(T>a-.1&&T<b+.45)caption(g,w,h,o,s,env(T,a-.1,b+.45,.12,.2));
  const f=Math.max(1-ss(0,.7,T),ss(D-.7,D-.05,T));if(f>0){g.fillStyle=`rgba(0,0,0,${f})`;g.fillRect(0,0,w,h)}}
 
 // the story version: no signs, no effects; two short exchanges, the names at the end

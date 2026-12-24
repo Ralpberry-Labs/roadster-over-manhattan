@@ -268,7 +268,7 @@ void main(){ivec2 ip=ivec2(gl_FragCoord.xy);float dz=texelFetch(tD,ip,0).r;vec3 
 const pSSS=prog('sss',FSQ,`
 #include common
 #include gread
-uniform sampler2D tC;uniform float uPix;in vec2 uv;out vec4 o;void main(){ivec2 ip=ivec2(gl_FragCoord.xy);if(texelFetch(tC,ip,0).a<=0.)discard;vec3 P=rayOf(uv)*(uNear/texelFetch(tD,ip,0).r);float px=uPix*length(P)*1000.;const vec3 d=vec3(1.30,.52,.27);const int N=16;float j=ign(gl_FragCoord.xy+float(uFrame&63)*5.588),a0=6.283*h12(gl_FragCoord.xy+float(uFrame&255)*1.7);vec3 S=vec3(0),W=vec3(0);
+uniform sampler2D tC;uniform float uPix;in vec2 uv;out vec4 o;void main(){ivec2 ip=ivec2(gl_FragCoord.xy);if(texelFetch(tC,ip,0).a<=0.)discard;vec3 P=rayOf(uv)*(uNear/texelFetch(tD,ip,0).r);float px=uPix*length(P)*1000.;const vec3 d=vec3(.78,.43,.28);const int N=16;float j=ign(gl_FragCoord.xy+float(uFrame&63)*5.588),a0=6.283*h12(gl_FragCoord.xy+float(uFrame&255)*1.7);vec3 S=vec3(0),W=vec3(0);
  for(int i=0;i<N;i++){float u=max(1.-(float(i)+j)/float(N),1e-4),g=1.+4.*u*(2.*u+sqrt(1.+4.*u*u)),n=pow(g,-1./3.),k=1.+g*n*n+n,r=3.*log(k/(4.*u))*d.r,an=a0+float(i)*2.39996;ivec2 q=ivec2(gl_FragCoord.xy+vec2(cos(an),sin(an))*r/px);vec4 s=texelFetch(tC,q,0);if(s.a<=0.)continue;vec3 X=rayOf((vec2(q)+.5)/uRes)*(uNear/texelFetch(tD,q,0).r);float r3=length(X-P)*1000.;vec3 w=(exp(-r3/d)+exp(-r3/(3.*d)))/d/((exp(-r/d.r)+exp(-r/(3.*d.r)))/d.r);S+=s.rgb*w;W+=w;}
  o=vec4(S/max(W,vec3(1e-4))*texelFetch(tG0,ip,0).rgb,0);}`);
 const pTAA=prog('taa',FSQ,`

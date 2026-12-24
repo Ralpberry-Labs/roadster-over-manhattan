@@ -39,6 +39,8 @@ It starts on autopilot, like the real thing. Take the wheel whenever you like an
 
 Let go of everything and it slows down and floats. On a phone the same controls are buttons under your thumbs.
 
+The two of them talk while you fly: 22 short conversations about first principles, simulations and stock prices, some of them only over Central Park or the harbour. They also have opinions about your driving. On autopilot the camera swings round to their faces for every other conversation.
+
 The car radio plays quietly: songs about New York as 30-second previews streamed from Apple Music, then the live streams of Hot 97 and WFUV. No music is stored here, so the radio needs a connection. Everything else works offline.
 
 ### Quality
@@ -74,23 +76,38 @@ Then open `dist/index.html`. It is one file. `node tools/fly.mjs ram` runs the c
 | The car, its thrusters and the two riders | `src/roadster.js`, `src/gas.js`, `src/people.js`, `src/riders.js`, `src/hero.js` |
 | Flying, autopilot and keeping clear of everything | `src/pilot.js`, `src/solid.js`, `src/fly.js` |
 | Page, controls, cameras, radio | `src/game.js`, `src/index.html`, `src/sound.js`, `data/radio.json` |
-| The 13 film shots, for the video tools only | `src/film.js` |
-| Score and sound effects, synthesised | `tools/score.mjs` |
-| Parody small talk: script, voices, mix | `tools/voice/` |
+| What they say next, remarks about your driving, lips that follow the sound | `src/talk.js`, `data/talk.json` |
+| Parody script, voices, mix | `tools/voice/` |
+| Film shots, for the video tools only | `src/film.js` |
+| Score and sound effects for the film, synthesised | `tools/score.mjs` |
 
-## Make the film
+## Make a video
 
-68.6 seconds, rendered from the same code. Needs `ffmpeg` and about 7 GB of free memory, so close other 3D pages first.
+Rendered from the same code. Needs `ffmpeg` and about 7 GB of free memory, so close other 3D pages first.
 
 ```bash
-node tools/cues.mjs                  # flight data for the sound
-node tools/score.mjs                 # score and sound effects
-python tools/voice/base.py KOKORO    # base voices, blended from stock computer voices
-python tools/voice/act.py FISH       # a speech model acts the lines
-python tools/voice/mix.py WHISPER    # picks takes, mixes the talk under the picture
+# the 68 second film with its own score
+node tools/cues.mjs && node tools/score.mjs
 node tools/film.mjs all 2560 1440 24 30
-sh tools/join.sh                     # film/uptown-and-straight-up.mp4 and a small copy
+sh tools/join.sh
+
+# the story cut: eight long takes over a song you own
+python tools/voice/story.py SONG 85.921
+sh tools/story.sh
 ```
+
+## Change what they say
+
+Edit `tools/voice/talk.py`, then:
+
+```bash
+cd tools/voice
+python act.py FISH_MODEL       # a speech model acts every line, a few takes each
+python hear.py WHISPER_MODEL   # a listener writes down what it hears
+python mix.py targets.json     # keeps the best takes, matches the tone, works out the lips
+```
+
+You need two short voice clips of your own in `tools/voice/ref/` (`E.wav` and `J.wav`) that say the two `REF` texts. Ours are not included.
 
 The tools start a hidden Chrome and stop it if the computer runs low on memory. Set `CHROME` if yours is not in the usual macOS place. The picture tools in `tools/*.sh` also need Python with NumPy and OpenCV.
 
@@ -106,7 +123,7 @@ The tools start a hidden Chrome and stop it if the computer runs low on memory. 
 - Radio: song previews and links from [Apple Music](https://music.apple.com/us), live streams of [Hot 97](https://www.hot97.com) and [WFUV](https://wfuv.org).
 - [earcut](https://github.com/mapbox/earcut), [esbuild](https://esbuild.github.io/), [puppeteer](https://pptr.dev/).
 
-The small talk is parody. Neither man said any of it, and the voices are comic impressions built from stock computer voices, not recordings or clones of theirs.
+The talk is parody. Neither man said any of it. The voices are comic impressions: made-up computer voices, tuned to match measured pitch, pace, pauses and tone. No recording of either man is in here or was used as a voice.
 
 Not made or endorsed by Elon Musk, Jensen Huang, Tesla or NVIDIA. The riders are 3D models built in code. The MIT license covers this code, not anyone's name, likeness or trademark.
 

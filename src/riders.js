@@ -85,9 +85,17 @@ void main(){vec4 q=sk4(uB)*vec4(a0,1.);gl_Position=uVP*vec4((uM*vec4(q.xyz/q.w,1
 // ---- idle rig. ctl: {t, lean, pitch, look:[yaw,pitch], wave}
 const rot=(ax,a)=>{const[x,y,z]=ax,c=Math.cos(a),s=Math.sin(a),t=1-c;return[t*x*x+c,t*x*y+s*z,t*x*z-s*y,0,t*x*y-s*z,t*y*y+c,t*y*z+s*x,0,t*x*z+s*y,t*y*z-s*x,t*z*z+c,0,0,0,0,1]};
 const about=(p,R)=>{const m=R.slice();m[12]=p[0]-(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]);m[13]=p[1]-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]);m[14]=p[2]-(m[2]*p[0]+m[6]*p[1]+m[10]*p[2]);return m};const mm=(a,b)=>M.mul(a,b);
+// small rotations as quaternions [x,y,z,w]
+const qm=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]],qc=q=>[-q[0],-q[1],-q[2],q[3]],slerp=(q,k)=>{const a=Math.acos(Math.min(1,q[3])),s=Math.sin(a);if(s<1e-4)return[0,0,0,1];const g=Math.sin(a*k)/s;return[q[0]*g,q[1]*g,q[2]*g,Math.cos(a*k)]},qMat=([x,y,z,w])=>[1-2*(y*y+z*z),2*(x*y+w*z),2*(x*z-w*y),0,2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x),0,2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y),0,0,0,0,1];
+const arcQ=(a,b)=>{a=V.norm(a);b=V.norm(b);const c=V.cross(a,b),w=1+V.dot(a,b),l=Math.hypot(...c,w);return[c[0]/l,c[1]/l,c[2]/l,w/l]};
+// from the raised arm he was modelled with to an elbow on the door, the forearm along the sill and the hand hanging over its edge
+const restArm=P=>{const S=P[B.uarmR],E0=P[B.farmR],W0=P[B.handR],u0=V.sub(E0,S),f0=V.sub(W0,E0);return[arcQ(u0,REST.u),arcQ(f0,REST.f),arcQ(f0,REST.h)]};
+export const REST={u:[-.200,.107,.087],f:[-.035,-.040,.235],h:[-.05,-.11,.20]};
 export function poseRider(r,c,first){r.prev.set(r.pose);const t=c.t,s=r.name==='elon'?0:2.1,P=r.meta.piv,loc=Array.from({length:NB},()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);const X=[1,0,0],Y=[0,1,0],Z=[0,0,1];const br=Math.sin(t*1.5+s)*.5+.5;const seq=(k,...l)=>{let R=loc[k];for(const[a,v]of l)R=mm(R,rot(a,v));loc[k]=about(P[k],R)};
  seq(B.spine,[Z,(c.lean||0)*.35],[X,(c.pitch||0)*.30+.006*Math.sin(t*.7+s)]);seq(B.chest,[X,-.010*br],[Z,(c.lean||0)*.30],[Y,(c.look?.[0]||0)*.12]);seq(B.neck,[Y,(c.look?.[0]||0)*.35],[X,(c.look?.[1]||0)*.4-(c.pitch||0)*.15]);seq(B.head,[Y,(c.look?.[0]||0)*.62],[X,(c.look?.[1]||0)*.6+.010*Math.sin(t*1.1+s)],[Z,-(c.lean||0)*.55+.012*Math.sin(t*.83+s)]);
- if(c.wave){const w=c.wave;seq(B.uarmR,[Z,w*(.24+.10*Math.sin(t*5.2))]);seq(B.farmR,[Z,w*(.26*Math.sin(t*5.2-.5))]);seq(B.handR,[Z,w*(.30*Math.sin(t*5.2-1.1))])}
+ /* his right arm rests on the door; it comes up to wave, and a little when he talks */
+ if(r.name==='jensen'){const w=c.wave||0,k=1-Math.min(1,w+.26*(c.beat||0)),o=w*w,[u,f,h]=r.arm||(r.arm=restArm(P)),ru=slerp(u,k),rf=slerp(f,k),rh=slerp(h,k);
+  /* each bone turns inside the one before it */const c1=qm(qc(ru),rf),c2=qm(qc(rf),rh);const put=(b,q,a)=>{loc[b]=about(P[b],mm(qMat(q),rot(Z,a)))};put(B.uarmR,ru,o*(.24+.10*Math.sin(t*5.2)));put(B.farmR,c1,o*.26*Math.sin(t*5.2-.5)+.05*(c.beat||0)*Math.sin(t*3.1));put(B.handR,c2,o*.30*Math.sin(t*5.2-1.1)+.03*Math.sin(t*.9))}
  if(c.steer&&r.name==='elon'){for(const[a,u]of[[B.farmL,1],[B.farmR,-1]])seq(a,[X,c.steer*.10*u])}
  const G=[];for(let i=0;i<NB;i++){G[i]=PAR[i]<0?loc[i]:mm(G[PAR[i]],loc[i]);r.pose.set(G[i],i*16)}if(first)r.prev.set(r.pose);animFace(r.E,t,c);if(first){r.E.pfc.set(r.E.fc);r.E.pgz=r.E.gz}}
 export const riders={list:[],wt:0,pwt:0,wind:1};
