@@ -85,4 +85,4 @@ The tools start a hidden Chrome and stop it if the computer runs low on memory. 
 
 Not made or endorsed by Elon Musk, Jensen Huang, Tesla or NVIDIA. The riders are 3D models built in code. The MIT license covers this code, not anyone's name, likeness or trademark.
 
-Made by Alps.
+Made by Ranju and Alps.
