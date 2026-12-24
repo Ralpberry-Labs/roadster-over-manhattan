@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Uptown &amp; Straight Up</title><meta name="theme-color" content="#0b0b0c">
+<style>
+:root{--k:#0b0b0c;--w:#fff;--y:#ffce1f;--e:#0062cf;--j:#8e5c33;--s:max(16px,env(safe-area-inset-left));font:500 15px/1.25 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--w)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0b0c;overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#c,#tt{position:fixed;inset:0;width:100%;height:100%;display:block}#c{touch-action:none;cursor:crosshair}#tt{pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.sign{background:var(--k);position:relative;padding:20px 20px 14px}.sign:before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:#fff}
+.b{display:inline-grid;place-items:center;border-radius:50%;width:1.42em;height:1.42em;font-weight:700;line-height:1;flex:none}.b.e{background:var(--e)}.b.j{background:var(--j)}
+#where{position:fixed;left:var(--s);top:max(16px,env(safe-area-inset-top));display:flex;gap:7px;align-items:center;font-size:26px;font-weight:700;letter-spacing:-.01em;max-width:min(560px,calc(100vw - 150px))}
+#where p{margin:0 0 0 5px;min-width:0}#pl{display:block;line-height:1.08}#pl2{display:block;font-size:14px;font-weight:500;color:rgba(255,255,255,.78);letter-spacing:0;min-height:1.2em}
+#dash{position:fixed;left:var(--s);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 28px);display:flex;gap:26px;font-weight:700;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+#dash div{display:flex;align-items:baseline;gap:7px}#dash b{font-size:54px;letter-spacing:-.035em;line-height:.9;font-variant-numeric:tabular-nums;min-width:2.1ch;text-align:right}#dash #h{min-width:2.6ch}#dash span{font-size:16px;font-weight:500}
+#map{position:fixed;right:var(--s);top:max(16px,env(safe-area-inset-top));width:108px;height:min(46vh,330px);background:rgba(11,11,12,.62)}
+#bar{position:fixed;right:var(--s);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 28px);display:flex;background:var(--k);padding-top:12px;font-weight:700}#bar:before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:#fff}
+#bar button{height:44px;padding:0 14px;white-space:nowrap}#bar button:hover,#go button:hover{color:var(--y)}#bar button[aria-pressed=true]{color:var(--y)}
+#fine{position:fixed;left:var(--s);right:var(--s);bottom:max(12px,env(safe-area-inset-bottom));font-size:12px;color:rgba(255,255,255,.82);text-shadow:0 0 5px rgba(0,0,0,.9);display:flex;justify-content:space-between;gap:16px}
+#say{position:fixed;left:50%;top:22%;transform:translateX(-50%);font-size:clamp(28px,5vw,56px);font-weight:700;letter-spacing:-.025em;text-shadow:0 2px 24px rgba(0,0,0,.5);opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;width:90vw}#say.on{opacity:1}
+#intro{position:fixed;left:var(--s);top:50%;transform:translateY(-50%);width:min(520px,calc(100vw - 32px));transition:opacity .4s}
+#intro h1{font-size:clamp(30px,4.6vw,46px);line-height:1.02;letter-spacing:-.03em;margin:0;text-wrap:balance}#intro .t{display:flex;gap:8px;font-size:30px;margin:4px 0 14px}#intro p{margin:12px 0 18px;color:rgba(255,255,255,.86);font-size:16px;max-width:42ch;text-wrap:pretty}
+.cta{display:flex;gap:10px;flex-wrap:wrap}.cta button{height:48px;padding:0 20px;font-weight:700;font-size:17px;background:var(--y);color:#111}.cta button+button{background:none;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}.cta button:hover{filter:brightness(1.12)}
+body:not([data-mode=tour]) #intro,body.begun #intro{opacity:0;pointer-events:none;visibility:hidden}
+#help{position:fixed;right:var(--s);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 96px);width:min(430px,calc(100vw - 32px));max-height:70vh;overflow:auto;display:none}body.help #help{display:block}#help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 14px}#help dt{font-weight:700}#help dd{margin:0;color:rgba(255,255,255,.84)}#help h2{font-size:18px;margin:4px 0 10px}
+#go{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;counter-reset:g}#go button{text-align:left;min-height:34px;counter-increment:g;display:flex;align-items:center;line-height:1.1}#go button:before{content:counter(g);flex:none;width:1.4em;color:rgba(255,255,255,.6);font-weight:700}
+#touch{display:none;position:fixed;right:var(--s);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 100px);flex-direction:column;gap:12px}#touch button{width:76px;height:76px;border-radius:50%;background:rgba(11,11,12,.7);font-weight:700;touch-action:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}#touch button:active{background:var(--y);color:#111}
+.src{display:none;font-size:12px;opacity:.75;margin:14px 0 0}
+body.lost #intro,body.lost #help,body.lost #dash,body.lost #touch{display:none}
+body.lost #c{visibility:hidden}
+@media(pointer:coarse){#touch{display:flex}body[data-mode=film] #touch,body[data-mode=tour]:not(.begun) #touch{display:none}#help .kb{display:none}body.help #touch{display:none}}
+body[data-mode=film] :is(#where,#dash,#map,#bar,#fine,#touch,#help),body.bare :is(#where,#dash,#map,#bar,#touch,#help){display:none!important}body.boot :is(#where,#dash,#map,#bar,#touch,#intro){visibility:hidden}
+#load{position:fixed;inset:0;background:#0b0b0c;display:grid;place-content:center;justify-items:center;gap:14px;transition:opacity .7s;font-weight:700;font-size:20px;text-align:center;padding:24px}#load .t{display:flex;gap:10px;font-size:44px}body:not(.boot) #load{opacity:0;pointer-events:none}
+@media(max-width:760px){.wide{display:none}#where{font-size:19px;max-width:calc(100vw - 112px)}#map{width:72px;height:30vh}#dash{gap:14px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 92px)}#dash b{font-size:38px}#bar{left:var(--s);justify-content:space-between}#bar button{padding:0 4px;font-size:clamp(11.5px,3.45vw,14px)}.src{display:block!important}#touch{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 170px)}#fine span:last-child{display:none}#intro{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 160px);transform:none}#touch button{width:66px;height:66px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body class="boot">
+<canvas id="c" width="1280" height="720" aria-label="A white Tesla Roadster with Elon Musk driving and Jensen Huang beside him, flying over Manhattan"></canvas><canvas id="tt" aria-hidden="true"></canvas>
+<div id="where" class="sign" aria-live="polite"><span class="b e" aria-hidden="true">E</span><span class="b j" aria-hidden="true">J</span><p><span id="pl">Manhattan</span><span id="pl2"></span></p></div>
+<canvas id="map" aria-hidden="true"></canvas>
+<div id="dash"><div><b id="v">0</b><span>mph</span></div><div><b id="h">0</b><span>ft up</span></div></div>
+<div id="bar"><button data-a="tour">Autopilot</button><button data-a="cam">Camera</button><button data-a="light">Daylight</button><button data-a="film">Film</button><button data-a="sound" id="snd" aria-pressed="false">Sound</button><button data-a="help">Places<span class="wide"> &amp; keys</span></button></div>
+<div id="help" class="sign"><h2>Jump to</h2><div id="go"></div><dl class="kb" style="margin-top:16px"><dt>Mouse, arrows or WASD</dt><dd>Steer and climb</dd><dt>Space or click</dt><dd>Boost</dd><dt>Shift</dt><dd>Brake and hover</dd><dt>C</dt><dd>Camera</dd><dt>T</dt><dd>Time of day</dd><dt>P</dt><dd>Autopilot</dd><dt>F</dt><dd>Play the film live</dd><dt>M</dt><dd>Sound</dd><dt>H</dt><dd>Hide everything</dd></dl><p class="src">Map: City of New York open data</p></div>
+<div id="intro" class="sign"><div class="t" aria-hidden="true"><span class="b e">E</span><span class="b j">J</span></div><h1>Uptown &amp; Straight Up</h1><p>Elon drives, Jensen waves, and all of Manhattan is below you. A fan-made tribute, drawn live by code.</p><div class="cta"><button data-a="fly">Take the wheel</button><button data-a="film">Watch the film</button></div></div>
+<div id="touch"><button id="bb">Boost</button><button id="bk">Brake</button></div>
+<div id="say" role="status"></div>
+<div id="fine"><span>Fan-made. Not made or endorsed by Elon Musk, Jensen Huang, Tesla or NVIDIA.</span><span>Map: City of New York open data</span></div>
+<div id="load"><div class="t" aria-hidden="true"><span class="b e">E</span><span class="b j">J</span></div><span id="lt">Building Manhattan</span></div>
+<script>
+// This page is very heavy, so it starts only in Chrome or Edge themselves. A browser inside another app adds that app's name to its own; those are turned away too.
+(()=>{const u=navigator.userAgent,m=/Chrome\/(\d+)/.exec(u),t=document.getElementById('lt'),say=s=>{window.__no=s;t.textContent=s};
+const other=(u.replace(/\([^)]*\)/g,'').match(/[\w.-]+(?=\/)/g)||[]).some(n=>!/^(Mozilla|AppleWebKit|(Headless)?Chrome|Safari|Edg)$/.test(n));
+if(!m||other||/Android|Mobile/.test(u))say('This flight only runs in Google Chrome or Microsoft Edge on a computer. Open this page there.');
+else if(+m[1]<159)say('Please update this browser first, then open this page again. It needs Chrome or Edge 159 or newer.')})();
+addEventListener('error',()=>{if(document.body.classList.contains('boot')&&!window.__no)document.getElementById('lt').textContent='The 3D view could not start here. Try a current Chrome or Edge on a computer with a graphics chip.'})</script><!--APP--></body></html>

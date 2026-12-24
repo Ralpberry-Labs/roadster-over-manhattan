@@ -1,0 +1,22 @@
+{
+  "name": "roadster-over-manhattan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A fan-made flight over a real-data Manhattan, written entirely in code.",
+  "dependencies": {
+    "earcut": "^3.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "puppeteer-core": "^24.0.0"
+  },
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/build.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ralpberry-Labs/roadster-over-manhattan.git"
+  }
+}
