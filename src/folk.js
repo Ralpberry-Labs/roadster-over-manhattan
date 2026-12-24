@@ -92,6 +92,7 @@ export async function loadFolk(z){const u=await unpack(z),dv=new DataView(u.buff
 export const stride=(w,c)=>who[w].L[c]||who[w].L[0];
 // ---- everyone who is out right now; sim.js fills this in, and each picture sorts them by distance
 const N0=9000,all=new Float32Array(N0*9);let nAll=0;
+export const folkNow=()=>[all,nAll];
 export const clear=()=>{nAll=0},count=()=>nAll;
 export function put(w,x,y,z,ry,pa,ca,pb,cb,bl,sc,sd){if(nAll>=N0)return;const o=nAll++*9;all[o]=x;all[o+1]=y;all[o+2]=z;all[o+3]=ry;all[o+4]=Math.floor(Math.max(0,Math.min(1,pb))*255)+(pa-Math.floor(pa))*.9998;all[o+5]=ca+16*cb+Math.max(0,Math.min(.998,bl));all[o+6]=sc;all[o+7]=sd;all[o+8]=w}
 export const LOD=[17,62,420];

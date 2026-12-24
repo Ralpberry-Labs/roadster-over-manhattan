@@ -2,7 +2,7 @@
 
 ![The Roadster passes the Statue of Liberty on its way to Manhattan](docs/harbour.jpg)
 
-Elon Musk drives, Jensen Huang waves, and a gas-thruster Roadster flies them over all of Manhattan. A fan-made tribute that runs in your browser and is drawn entirely by code: no game engine, no photo textures, no recorded sound.
+Elon Musk drives, Jensen Huang waves, and a gas-thruster Roadster flies them over all of Manhattan. A fan-made tribute that runs in your browser and is drawn entirely by code: no game engine and no photo textures.
 
 The streets, the buildings and their heights come from New York City's own open data. Everything on top of that is made here: the light, the clouds, the harbour and its ferries, the traffic, the New Yorkers, the leaves on the grass.
 
@@ -17,34 +17,46 @@ These pictures are film frames: the same code, drawn slowly at full quality. The
 
 ## Fly it
 
-Play it at **[roadster-over-manhattan.pages.dev](https://roadster-over-manhattan.pages.dev)**, in Google Chrome or Microsoft Edge 159 or newer on a computer.
+Play it at **[roadster-over-manhattan.pages.dev](https://roadster-over-manhattan.pages.dev)**: in Google Chrome or Microsoft Edge 159 or newer on a computer, or in the browser of a recent phone.
 
-To build it yourself you need Node 20.11 or newer, and Google Chrome or Microsoft Edge 159 or newer on a computer.
+It starts on autopilot, like the real thing. Take the wheel whenever you like and hand it back with P. The car looks a few seconds ahead all the time and steers around buildings, bridges, trees, traffic, people and the ground, whoever is flying, so you can aim it at anything.
+
+| Key | Does |
+| --- | --- |
+| W or ↑ | Go forward |
+| S or ↓ | Brake, then back up |
+| A, D or ←, → | Steer |
+| Space | Up: tap for a little, hold to climb |
+| Shift or X | Down: tap for a little, hold to sink |
+| Tap, then hold | Full speed, for up, down and forward |
+| E | Boost |
+| P | Autopilot on or off |
+| Mouse | Drag to look around, wheel to move closer or farther |
+| C, T, Q | Camera, time of day, quality |
+| R, M | Radio station, sound |
+| 1 to 9 | Jump to a landmark |
+| H, ? | Hide everything, show places and keys |
+
+Let go of everything and it slows down and floats. On a phone the same controls are buttons under your thumbs.
+
+The car radio plays quietly: songs about New York as 30-second previews streamed from Apple Music, then the live streams of Hot 97 and WFUV. No music is stored here, so the radio needs a connection. Everything else works offline.
+
+### Quality
+
+Every computer starts at Best. If the measured speed says it cannot keep up, the picture first gets a little softer and only then drops to High, Medium or Light. Press Q, or add `?q=0` (Light) to `?q=3` (Best) to the address, to fix a level. Phones time a few frames while loading and start at the best level they can hold.
+
+It is a heavy page: up to about 3 GB of graphics memory at Best, about 0.7 GB at Light. Phones were only tested in Chrome's phone mode on a Mac, not on real ones yet. Safari and Firefox on computers are turned away, because a Mac crashed during testing while the page was open in Safari's engine; the cause is not proven.
+
+### Build it
+
+You need Node 20.11 or newer.
 
 ```bash
 npm install
 npm run build
 ```
 
-Then open `dist/index.html` in Chrome or Edge. It is one file and works offline.
-
-This is a work in progress. The live flight uses about 3 GB of graphics memory, and on an Apple M5 Pro it runs at about 30 frames a second at 1280 × 760, lowering its own sharpness to keep up.
-
-There are four quality levels: Light, Medium, High and Best. The page guesses one from your computer and follows the measured speed from there. Press Q, or add `?q=0` to `?q=3` to the address, to fix one. Slow computers have not been tested yet.
-
-Safari, Firefox, phones and browsers inside other apps are turned away before any 3D starts. The page is heavy, and a Mac crashed during testing while it was open in Safari's engine. The cause is not proven, so it stays off there.
-
-## Controls
-
-| Key | Does |
-| --- | --- |
-| Mouse, arrows or W A S D | Steer and climb |
-| Space or click | Boost |
-| Shift | Brake and hover |
-| C, T, P, F, M | Camera, time of day, autopilot, film, sound |
-| Q | Quality: automatic, or Light to Best |
-| 1 to 9 | Jump to a landmark |
-| H, ? | Hide everything, show places and keys |
+Then open `dist/index.html`. It is one file. `node tools/fly.mjs ram` runs the crash test: a robot flies at walls on purpose while a second check looks for contact.
 
 ## How it is made
 
@@ -60,8 +72,9 @@ Safari, Firefox, phones and browsers inside other apps are turned away before an
 | Traffic and New Yorkers | `src/sim.js`, `src/cars.js`, `src/folk.js`, `tools/cars.py`, `tools/folk.py` |
 | Street and roof furniture | `src/life.js`, `src/props.js` |
 | The car, its thrusters and the two riders | `src/roadster.js`, `src/gas.js`, `src/people.js`, `src/riders.js`, `src/hero.js` |
-| Flying, autopilot, page | `src/game.js`, `src/fly.js`, `src/index.html` |
-| The 13 film shots | `src/film.js` |
+| Flying, autopilot and keeping clear of everything | `src/pilot.js`, `src/solid.js`, `src/fly.js` |
+| Page, controls, cameras, radio | `src/game.js`, `src/index.html`, `src/sound.js`, `data/radio.json` |
+| The 13 film shots, for the video tools only | `src/film.js` |
 | Score and sound effects, synthesised | `tools/score.mjs` |
 | Parody small talk: script, voices, mix | `tools/voice/` |
 
@@ -90,6 +103,7 @@ The tools start a hidden Chrome and stop it if the computer runs low on memory. 
 
 - Map: [NYC Open Data](https://opendata.cityofnewyork.us/) (building footprints, PLUTO, streets, sidewalks, plazas, parks, water, street trees) and the NYC 3D Building Model.
 - People: shaped from the [MakeHuman](https://static.makehumancommunity.org/) base body (CC0).
+- Radio: song previews and links from [Apple Music](https://music.apple.com/us), live streams of [Hot 97](https://www.hot97.com) and [WFUV](https://wfuv.org).
 - [earcut](https://github.com/mapbox/earcut), [esbuild](https://esbuild.github.io/), [puppeteer](https://pptr.dev/).
 
 The small talk is parody. Neither man said any of it, and the voices are comic impressions built from stock computer voices, not recordings or clones of theirs.

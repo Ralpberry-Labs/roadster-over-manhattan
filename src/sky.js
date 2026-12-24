@@ -1,5 +1,5 @@
 // Physically based atmosphere (transmittance + multiple-scattering tables) and ray-marched clouds, baked to a panorama.
-import{gl,prog,use,set,tex,fbo,to,tri,mip,FSQ,lib,V}from'./gl.js';
+import{gl,prog,use,set,tex,fbo,to,tri,mip,FSQ,lib,V,PHONE}from'./gl.js';
 lib.atmo=`
 const float RG=6360e3,RT=6460e3;uniform float uHaze;
 vec3 ext(float h,out vec3 ray,out float mie){ray=vec3(5.802,13.558,33.1)*1e-6*exp(-h/8000.);float m=exp(-h/1200.)*uHaze;mie=3.996e-6*m;return ray+4.44e-6*m+vec3(.65,1.881,.085)*1e-6*max(0.,1.-abs(h-25e3)/15e3);}
@@ -54,11 +54,11 @@ void main(){vec3 d=skyDir(uv);bool below=d.y<0.;vec3 dd=d;if(below)dd=normalize(
  if(below)L*=mix(1.,.30,smoothstep(0.,-.35,d.y));/* what the ground sees: soft patches of shade drifting over town */if(!below){vec2 g=dd.xz/max(dd.y,.02)*1280.;float a=vn(g*.00052+uWind*31.)*.62+vn(g*.00137+uWind*17.)*.27+vn(g*.0041)*.11,th=.66-.25*(uCov-.30);Tc=min(Tc,1.-smoothstep(th,th+.09,a)*smoothstep(9500.,6500.,length(g)));}o=vec4(max(L,vec3(0)),Tc);}`);
 const DN=prog('dn',FSQ,`uniform sampler2D tSky;in vec2 uv;out vec4 o;void main(){o=textureLod(tSky,uv,5.);}`);
 export const sky={};let tTr,tMs,n3,pano,small,cover,ready=false;
-function init(){tTr=tex(256,128,'RGBA16F');tMs=tex(32,32,'RGBA16F');const S=64;n3=tex(S,S,'RGBA8',{d:S,repeat:true});for(let i=0;i<S;i++){const f=fbo([{tex:n3,layer:i}]);to(f);use(NZ,{uZ:(i+.5)/S});tri();f.del()}pano=tex(4096,2048,'RGBA16F',{mips:true,repeatX:true});small=tex(64,32,'RGBA32F');cover=tex(512,512,'RGBA16F',{repeat:true});sky.f=fbo([pano]);sky.fs=fbo([small]);ready=true}
+const PW=PHONE?2048:4096;function init(){tTr=tex(256,128,'RGBA16F');tMs=tex(32,32,'RGBA16F');const S=64;n3=tex(S,S,'RGBA8',{d:S,repeat:true});for(let i=0;i<S;i++){const f=fbo([{tex:n3,layer:i}]);to(f);use(NZ,{uZ:(i+.5)/S});tri();f.del()}pano=tex(PW,PW/2,'RGBA16F',{mips:true,repeatX:true});small=tex(64,32,'RGBA32F');cover=tex(512,512,'RGBA16F',{repeat:true});sky.f=fbo([pano]);sky.fs=fbo([small]);ready=true}
 export const SUN0=22;
 export function bakeSky(sun,{haze=2.2,cov=.46,clouds=1,wind=[.13,.27]}={}){if(!ready)init();gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);const g={uHaze:haze,tTr,tMs,tN3:n3,uSun:sun,uSunE:[SUN0,SUN0,SUN0],uCov:cov,uClouds:clouds,uWind:wind};
   let f=fbo([tTr]);to(f);use(TR,g);tri();const px=new Float32Array(4),mu=sun[1]*.5+.5;gl.readPixels(Math.min(255,Math.floor(mu*256)),0,1,1,gl.RGBA,gl.FLOAT,px);f.del();f=fbo([tMs]);to(f);use(MS,g);tri();f.del();f=fbo([cover]);to(f);use(CV,g);tri();f.del();g.tCv=cover;
-  to(sky.f);use(PANO,g);gl.enable(gl.SCISSOR_TEST);for(let i=0;i<16;i++){gl.scissor(0,i*128,4096,128);tri();gl.flush()}gl.disable(gl.SCISSOR_TEST);mip(pano);
+  to(sky.f);use(PANO,g);gl.enable(gl.SCISSOR_TEST);for(let i=0;i<16;i++){gl.scissor(0,i*PW/32,PW,PW/32);tri();gl.flush()}gl.disable(gl.SCISSOR_TEST);mip(pano);
   to(sky.fs);use(DN,{tSky:pano});tri();const d=new Float32Array(64*32*4);gl.readPixels(0,0,64,32,gl.RGBA,gl.FLOAT,d);const sh=Array.from({length:9},()=>[0,0,0]);
   for(let y=0;y<32;y++)for(let x=0;x<64;x++){const q=((y+.5)/32)*2-1,e=Math.sign(q)*q*q*Math.PI/2,a=((x+.5)/64-.5)*2*Math.PI,ce=Math.cos(e),n=[Math.sin(a)*ce,Math.sin(e),-Math.cos(a)*ce],w=ce*(Math.PI*Math.abs(q))*(2/32)*(2*Math.PI/64);const b=[.282095,.488603*n[1],.488603*n[2],.488603*n[0],1.092548*n[0]*n[1],1.092548*n[1]*n[2],.315392*(3*n[2]*n[2]-1),1.092548*n[0]*n[2],.546274*(n[0]*n[0]-n[1]*n[1])];for(let k=0;k<9;k++)for(let c=0;c<3;c++)sh[k][c]+=d[(y*64+x)*4+c]*b[k]*w}
   const K=[.282095*Math.PI,.488603*2.0944,.488603*2.0944,.488603*2.0944,1.092548*.7854,1.092548*.7854,.315392*.7854,1.092548*.7854,.546274*.7854];sky.sh=new Float32Array(27);for(let k=0;k<9;k++)for(let c=0;c<3;c++)sky.sh[k*3+c]=sh[k][c]*K[k];

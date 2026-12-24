@@ -1,5 +1,5 @@
 // The two riders from the neck down: clothes, hands, belts and the 14-bone idle rig. Heads live in people.js.
-import{gl,prog,use,V,M,buf,lib,rng}from'./gl.js';import{Geo,MAT}from'./mesh.js';import{buildHead,heads,drawHeads,castHeads,animFace}from'./people.js';
+import{gl,prog,use,V,M,buf,lib,rng}from'./gl.js';import{Geo,MAT,thin}from'./mesh.js';import{buildHead,heads,drawHeads,castHeads,animFace}from'./people.js';import{R}from'./render.js';
 const NB=14,B={root:0,spine:1,chest:2,neck:3,head:4,clavL:5,uarmL:6,farmL:7,handL:8,clavR:9,uarmR:10,farmR:11,handR:12,legs:13};
 const PAR=[-1,0,1,2,3,2,5,6,7,2,9,10,11,0];
 const m3=(G,p)=>[G[0][0]*p[0]+G[0][1]*p[1]+G[0][2]*p[2],G[1][0]*p[0]+G[1][1]*p[1]+G[1][2]*p[2],G[2][0]*p[0]+G[2][1]*p[1]+G[2][2]*p[2]];
@@ -23,7 +23,7 @@ export function buildRider(r){const L=LOOK[r.name],mt=r.meta,g=new Geo(),bi=[],b
  // clothes: draped and tailored in tools/people (clothes.py, drape.py, dress.py)
  put(r.parts.jacket,L.jacket);put(r.parts.tee,{mat:MAT.CLOTH,col:L.tee,ro:.86,tint:33});put(r.parts.belt,{mat:MAT.DIFF,col:[.0085,.0085,.0092],ro:.7,tint:38});put(r.parts.metal,L.metal);
  put(smooth(r.parts.pants),{mat:MAT.CLOTH,col:L.pants,ro:.8,tint:34});put(smooth(r.parts.shoes),{mat:MAT.DIFF,col:L.shoes,ro:.45,tint:35});
- g.build();g.v0=g.vao();gl.bindVertexArray(g.v0);const att=(loc,arr)=>{const b=buf(new Uint8Array(arr));gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);return b};att(5,bi);gl.vertexAttribIPointer(5,4,gl.UNSIGNED_BYTE,0,0);att(6,bw);gl.vertexAttribPointer(6,4,gl.UNSIGNED_BYTE,true,0,0);att(8,mk);gl.vertexAttribPointer(8,4,gl.UNSIGNED_BYTE,true,0,0);gl.bindVertexArray(null);
+ g.build();g.v0=g.vao();/* lighter lists of the same corners for the shadows and for the view from the chase camera */g.lo=[.011,.026].map(c=>{const l=thin(g.p,g.i,c,i=>bi[i*4]*64+g.x[i*3+1]);return{b:buf(l,gl.ELEMENT_ARRAY_BUFFER),n:l.length,t:l.BYTES_PER_ELEMENT===4?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT}});gl.bindVertexArray(g.v0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);const att=(loc,arr)=>{const b=buf(new Uint8Array(arr));gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);return b};att(5,bi);gl.vertexAttribIPointer(5,4,gl.UNSIGNED_BYTE,0,0);att(6,bw);gl.vertexAttribPointer(6,4,gl.UNSIGNED_BYTE,true,0,0);att(8,mk);gl.vertexAttribPointer(8,4,gl.UNSIGNED_BYTE,true,0,0);gl.bindVertexArray(null);
  const q={name:r.name,g,meta:mt,look:L,pose:new Float32Array(NB*16),prev:new Float32Array(NB*16),t0:null};q.E=buildHead(r);return q}
 // ---- programs
 lib.ridervs=`
@@ -91,7 +91,8 @@ export function poseRider(r,c,first){r.prev.set(r.pose);const t=c.t,s=r.name==='
  if(c.steer&&r.name==='elon'){for(const[a,u]of[[B.farmL,1],[B.farmR,-1]])seq(a,[X,c.steer*.10*u])}
  const G=[];for(let i=0;i<NB;i++){G[i]=PAR[i]<0?loc[i]:mm(G[PAR[i]],loc[i]);r.pose.set(G[i],i*16)}if(first)r.prev.set(r.pose);animFace(r.E,t,c);if(first){r.E.pfc.set(r.E.fc);r.E.pgz=r.E.gz}}
 export const riders={list:[],wt:0,pwt:0,wind:1};
-export function drawRiders(Vm,Vp,pix){for(const r of riders.list){const L=r.E.L;use(pR,{uBase:L.base,uLipC:L.lip,uBeardC:L.beard,uScalpC:L.scalp,uWho:r.name==='jensen'?1:0,uMole:NOM,uNeck:r.meta.neckO,uM:Vm,uPM:Vp,uB:r.pose,uPB:r.prev});gl.bindVertexArray(r.g.v0);gl.drawElements(gl.TRIANGLES,r.g.ni,r.g.it,0)}heads.wt=riders.wt;heads.pwt=riders.pwt;heads.wind=riders.wind;drawHeads(Vm,Vp,pix)}
+const tris=(g,l)=>{const o=l?g.lo[l-1]:{b:g.ib,n:g.ni,t:g.it};gl.bindVertexArray(g.v0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.b);gl.drawElements(gl.TRIANGLES,o.n,o.t,0)};
+export function drawRiders(Vm,Vp,pix,far){for(const r of riders.list){const L=r.E.L;use(pR,{uBase:L.base,uLipC:L.lip,uBeardC:L.beard,uScalpC:L.scalp,uWho:r.name==='jensen'?1:0,uMole:NOM,uNeck:r.meta.neckO,uM:Vm,uPM:Vp,uB:r.pose,uPB:r.prev});tris(r.g,far?1:0)}heads.wt=riders.wt;heads.pwt=riders.pwt;heads.wind=riders.wind;drawHeads(Vm,Vp,pix)}
 const NOM=new Float32Array([9,9,9,.001,9,9,9,.001,9,9,9,.001,9,9,9,.001]);
-export function castBody(Vm,g0){for(const r of riders.list){use(pRS,{...g0,uM:Vm,uB:r.pose});gl.bindVertexArray(r.g.v0);gl.drawElements(gl.TRIANGLES,r.g.ni,r.g.it,0)}}
-export function shadowRiders(Vm,g0,i){castBody(Vm,g0);if(i===0)castHeads(Vm,g0)}
+export function castBody(Vm,g0,l=0){for(const r of riders.list){use(pRS,{...g0,uM:Vm,uB:r.pose});tris(r.g,l)}}
+export function shadowRiders(Vm,g0,i){if(i>1&&!R.film)return;castBody(Vm,g0,R.film?0:i+1);if(i===0)castHeads(Vm,g0)}

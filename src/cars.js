@@ -1,9 +1,11 @@
 // New York traffic. Cars, vans and lorry cabs are sculpted at real size by tools/cars.py; buses are run through curves here.
 // Glass and the cabins behind it, lamps, plates, door gaps, liveries and dirt are worked out per pixel.
-import{quality as QL}from'./quality.js';import{Geo,T}from'./mesh.js';import{gl,prog,use,tex,buf,rng,V}from'./gl.js';import{R}from'./render.js';import{unpack}from'./city.js';
+import{quality as QL}from'./quality.js';import{Geo,T,lite}from'./mesh.js';import{gl,prog,use,tex,buf,rng,V}from'./gl.js';import{R}from'./render.js';import{unpack}from'./city.js';
 const mix=(a,b,t)=>a+(b-a)*t,cl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 /* metres at which the close and the middle version of a car hand over; film frames look closer */
 export const VLOD=[34,150,1500],vq=()=>R.film?2.6:QL.q.far;
+/* name ending, from and to where each version is used; the page adds a very light one for cars that are only a few pixels long */
+export const CLOD=(end=1500)=>{const q=vq(),a=VLOD[0]*q,b=VLOD[1]*q,c=VLOD[1]*1.7*q;return R.film?[['',0,a],['M',a,b],['L',b,end]]:[['',0,a],['M',a,b],['L',b,c],['F',c,end]]};
 const SC={};
 export async function loadCars(z){const u=await unpack(z),n=new DataView(u.buffer,u.byteOffset).getUint32(4,true);for(const c of JSON.parse(new TextDecoder().decode(u.subarray(8,8+n)))){c.m=c.lods.map(([o,N,T])=>{const b=u.slice(8+n+o,8+n+o+N*20+T*6);return{N,h:new Int16Array(b.buffer,0,N*10),r:new Uint8Array(b.buffer,0,N*20),i:new Uint16Array(b.buffer,N*20,T*3)}});SC[c.name]=c}}
 // a mesh with finer normals than the city's props, since smooth paint shows every step
@@ -87,6 +89,7 @@ export function buildCars(G){
  const old=(name,S,ex)=>{[0,1,2].forEach(l=>{const o=new Shell();body(o,S,l);kit(o,S,l);ex(o,S,l);const g=o.build();g.car=new Float32Array([S.L/2,S.W/2,S.r,S.ra,S.zf,S.zr,S.sill[2]?.[1]??.5,S.belt.find(q=>q[0]>=0)?.[1]??1.2,...S.K2,...S.K3,...S.K4,S.c,S.bow,S.H,...S.K5]);g.pg=new Float32Array(68);g.lc=[0,0,0,0];g.lr=[0,0];g.blob=[S.W/2,S.L/2,0];G[name+['','M','L'][l]]=g})};
  old('bus',SPEC.bus,(o,S,l)=>{if(l>1)return;part(o,PART.white);soft(o,[0,3.18,-3.6],[1.9,.30,3.2],6,l?4:6);soft(o,[0,3.17,1.6],[1.7,.26,2.4],6,l?4:6);part(o,PART.black);for(const s of[1,-1]){let p=[s*1.24,2.62,5.98];for(const q of[[s*1.42,2.66,6.16],[s*1.46,2.40,6.24]]){o.bar(p,q,.02,6);p=q}soft(o,[s*1.46,2.24,6.24],[.22,.40,.10],4,l?4:6)}o.box([0,.46,6.13],[2.3,.16,.08])});
  old('school',SPEC.school,(o,S,l)=>{if(l>1)return;part(o,PART.black);o.box([0,.62,5.32],[2.3,.26,.10]);o.box([0,.66,-5.32],[2.3,.26,.10]);for(const s of[1,-1]){o.bar([s*1.2,2.2,3.5],[s*1.5,2.3,3.75],.018,6);soft(o,[s*1.52,2.06,3.75],[.20,.42,.10],4,l?4:6)}});
+ const far=k=>{const a=G[k+'L'],f=lite(a,.40,.27,.56);for(const n of['car','pg','lc','lr','blob'])f[n]=a[n];G[k+'F']=f};for(const k of['sedan','suv','limo','taxi','taxi2','police','van','truck','bus','school'])far(k);
  Object.assign(CARS,{sedan:0,suv:0,limo:0,taxi:1,taxi2:1,police:2,van:3,truck:4,bus:5,school:6});decals()}
 // lettering: taxi doors, roof numbers, destination signs, truck sides, plates
 function decals(){const c=document.createElement('canvas');c.width=2048;c.height=2048;const g=c.getContext('2d'),r=rng(31);const W=512,H=256;const tile=(i,f)=>{g.save();g.translate((i%4)*W,Math.floor(i/4)*H);g.beginPath();g.rect(0,0,W,H);g.clip();f();g.restore()};const F=(s,w=800,n='Helvetica Neue,Arial')=>g.font=`${w} ${s}px ${n}`;g.textAlign='center';g.textBaseline='middle';
