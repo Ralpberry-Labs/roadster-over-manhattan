@@ -1,12 +1,12 @@
 // How much to draw. Everybody starts at Best: computers, tablets and phones. The first second or two of the flight show whether this device can hold it.
 // If it cannot, it first draws fewer dots, and only when that is not enough does it draw less. Every visit starts at Best again.
-// ?q=0…3 in the address, or the Quality switch in the menu, fixes a level: it stays, fully sharp, until you choose Auto again.
+// ?q=0…3 in the address, or the Quality switch in the menu, fixes a level for this visit, fully sharp, until you choose Auto again. The next visit starts at Best again.
 export const LEVELS=[
  {n:'Light', px:.62e6,min:.55,up:1.6,far:.42,sh:1024,casc:2,spec:20,wave:8, blur:0},
  {n:'Medium',px:1.2e6,min:.55,up:1.8,far:.68,sh:1024,casc:3,spec:32,wave:11,blur:1},
  {n:'High',  px:2.1e6,min:.55,up:2,far:1,  sh:2048,casc:4,spec:56,wave:15,blur:1},
  {n:'Best',  px:3.7e6,min:.55,up:2,far:1.35,sh:2048,casc:4,spec:72,wave:19,blur:1}];
-const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+/* a level picked in the menu lasts for this visit only: the next visit starts at Best again */const store=(k,v)=>{try{const S=k==='quality'?sessionStorage:localStorage;if(k==='quality')localStorage.removeItem(k);if(v===undefined)return S.getItem(k);v===null?S.removeItem(k):S.setItem(k,v)}catch{return null}};
 const soft=gl=>{try{const e=gl.getExtension('WEBGL_debug_renderer_info');return/swiftshader|llvmpipe|software|basic render/i.test(e&&gl.getParameter(e.UNMASKED_RENDERER_WEBGL)||'')}catch{return false}};
 const HOUR=36e5;
 export const quality={level:3,fixed:false,soft:false,get q(){return LEVELS[this.level]},
