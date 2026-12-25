@@ -11,6 +11,8 @@ function heights(tx,tz){const N=TN+2*PAD,a=new Float32Array(N*N);for(let j=-1;j<
  const wide=()=>{const o=new Float32Array(TN*TN);for(let z=0;z<TN;z++)for(let x=0;x<TN;x++){let m=0;for(let j=-2;j<3;j++){const w=j*j===4?1:2,r=(z+PAD+j)*N+x+PAD;for(let i=-w;i<=w;i++){const v=a[r+i];if(v>m)m=v}}o[z*TN+x]=m}return o};return[grow(1),wide(),grow(3)]}
 // while the pilot only imagines a flight, squares that are not ready yet count as empty: working one out would make the picture stumble
 let ready=false;export const only=v=>{ready=v};
+// a landmark, tree or street object that arrived after the squares were worked out: they are worked out again, around the car first, as it needs them
+export function refresh(){tiles.clear();lk=-1;lt=null;L=null;FG=null}
 function tileAt(tx,tz){const k=key(tx,tz);if(k===lk)return lt;let t=tiles.get(k);if(!t){if(ready)return null;const[h,w,s]=heights(tx,tz);t={tx,tz,h,w,s,b:null,m:null,o:null};tiles.set(k,t);marksInto(t)}lk=k;lt=t;return t}
 // landmarks: which 2 m slices of height are taken in every 2 m square, so the car can fly under a bridge and through the arch
 let L=null;export function points(P,I,step,f){for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],n=Math.max(1,Math.ceil(Math.max(hypot(ux,uy,uz),hypot(vx,vy,vz),hypot(ux-vx,uy-vy,uz-vz))/step));for(let p=0;p<=n;p++)for(let q=0;q<=n-p;q++)f(P[a]+(ux*p+vx*q)/n,P[a+1]+(uy*p+vy*q)/n,P[a+2]+(uz*p+vz*q)/n)}}
