@@ -13,6 +13,6 @@ const out=await p.evaluate(async phone=>{game.stop();game.st.mute=1;const{st,car
  return o},phone);console.log(out.join('\n'));
 // the real keys through the browser, with the game running
 await p.evaluate(()=>{game.start();game.autopilot(true);game.go(1)});await new Promise(r=>setTimeout(r,800));const h=()=>p.evaluate(()=>game.car.y.toFixed(1)+' auto '+game.st.auto+' y '+game.hand.y);
-if(!phone)for(const k of['ArrowDown','ShiftLeft','KeyX']){await p.evaluate(()=>{game.autopilot(true);game.go(1)});await new Promise(r=>setTimeout(r,500));const a=await h();await p.keyboard.down(k);await new Promise(r=>setTimeout(r,3500));const c=await h();await p.keyboard.up(k);console.log('real key',k,a,'->',c)}
+if(!phone)for(const k of['KeyS','ArrowDown','ShiftLeft','KeyX']){await p.evaluate(()=>{game.autopilot(true);game.go(1)});await new Promise(r=>setTimeout(r,500));const a=await h();await p.keyboard.down(k);await new Promise(r=>setTimeout(r,3500));const c=await h();await p.keyboard.up(k);console.log('real key',k,a,'->',c)}
 else{const B=await p.evaluate(()=>[...document.querySelectorAll('[data-k]')].map(e=>{const r=e.getBoundingClientRect();return[e.dataset.k,r.x+r.width/2,r.y+r.height/2,getComputedStyle(e).display,getComputedStyle(e).visibility]}));console.log(JSON.stringify(B));const d=B.find(x=>x[0]==='down'&&x[3]!=='none');if(d){const a=await h(),t=await p.touchscreen.touchStart(d[1],d[2]);await new Promise(r=>setTimeout(r,3500));console.log('real thumb',a,'->',await h())}}
 process.exit(0);
