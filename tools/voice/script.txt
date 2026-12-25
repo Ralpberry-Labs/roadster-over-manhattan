@@ -1,0 +1,714 @@
+# What the two of them say. "# kind name place", then one line per spoken line:
+# who, how it follows the line before (quick, barge = cuts in, beat = after a comic silence) | how to play it | the words, with [sounds] where they happen
+
+# welcome luggage
+E quick | relaxed, quick, dry | So, it's, it's flying itself, basically.
+J quick | thrilled, big smile, fast | Nobody's driving! [laughing] You! Yes, you! You wanna fly? Take over, anytime!
+E beat | deadpan, mumbling | I'm, uh, I'm essentially luggage.
+J barge | bursting out laughing | [laughing] Ha ha ha! Put him in the back!
+# welcome biology
+J quick | delighted, amazed, fast | Oh my gosh, look at this! Nobody's flying this thing!
+E quick | dry, matter-of-fact | Well. Nobody biological.
+J quick | warm, inviting, fast | Okay, you! Take the wheel, anytime you want!
+E beat | amused, chuckling | [chuckling] Yeah, let's see how biology does.
+# welcome landing
+E quick | casual, quick | Yeah, so the car just, like, flies itself.
+J quick | warm, cheerful, fast | And YOU can take over, anytime you like. Okay?
+E beat | offhand, flat | Landing's a separate engineering problem.
+J quick | smile gone, alarmed | I'm sorry, what?
+# welcome luggage2
+J quick | teasing, quick | What exactly do you do here?
+E beat | deadpan | Historically? Quite a lot.
+J quick | laughing, warm | [laughing] Ha ha! Take over, please! Give him something to do!
+
+# scene cupholder
+J quick | suspicious, quick | Elon. Where's my cup holder?
+E quick | casual, not looking up | Oh. Deleted it.
+J quick | firm, quick | Okay. Put it back.
+E quick | suddenly happy | Oh, good!
+J beat | incredulous | GOOD?
+E quick | enthusiastic, tumbling over his words | Yeah, I mean, if you never have to add anything back, you, you haven't deleted enough.
+J quick | realizing it slowly | So I'm part of the experiment.
+E beat | giggling at himself | [giggling] Heh heh. You're, like, the test equipment.
+J barge | cracking up, loud | [laughing] Ha ha ha! It's HOT, Elon!
+# scene jacket
+E quick | curious, quick | Aren't you, like, insanely hot in that?
+J quick | proud | This? This is a very good jacket.
+E quick | genuinely curious | Right, but, where does the heat go?
+J beat | admitting it, low voice | Up my neck.
+E quick | delighted, giggling | [giggling] Oh, wow. You're passively cooled.
+J quick | mock-dignified, fast | I'm extremely comfortable, okay?
+E quick | thinking out loud | We could, we could put a fan in you.
+J barge | shouting with laughter | [laughing] IN me? Ha ha ha!
+# scene gary
+J quick | excited, pointing | Oh my gosh, look! A pigeon!
+E quick | impressed, quiet | He's, he's actually holding formation.
+J quick | sweet, waving | Hello, little buddy!
+E quick | dry, admiring | No lidar. No software updates.
+J barge | laughing loudly | [laughing] No PANTS!
+E beat | giggling, can't stop | [giggling] Heh heh heh. We should call him Gary.
+J quick | shouting happily | [shouting] Gary! Good evening, Gary!
+# scene bagel
+E quick | puzzled, serious | Why does a bagel have a hole?
+J quick | sighing, tired of this already | [sigh] Elon. Eat the bagel.
+E quick | earnest, stumbling | No, I mean, that's, that's potentially more bagel.
+J barge | passionate, fast | It's so it cooks evenly! Surface area!
+E beat | honestly surprised | Oh. Huh.
+J quick | triumphant, rising | Right? RIGHT? Somebody thought about this!
+E quick | impressed, quiet | That's, that's actually kind of brilliant.
+J beat | laughing, proud | [laughing] I just saved the bagel!
+# scene dishes
+J quick | warm, storytelling | You know what washing dishes teaches you?
+E quick | literal, dry | How to wash dishes?
+J quick | firm, slow on the last word | Never, ever, walk back empty handed. Okay? NEVER.
+E quick | cheerful | Oh, cool. Hold this.
+J beat | confused | What are you doing?
+E quick | matter-of-fact | Applying the lesson.
+J barge | laughing, protesting | [laughing] Ha ha! I'm already holding YOUR coffee!
+E beat | dry, satisfied | Yeah. Very high utilization.
+# scene scaffolding
+E quick | puzzled | That building has scaffolding on its scaffolding.
+J quick | mock-serious | That's the second generation.
+E quick | curious | When do they take it down?
+J beat | perfectly deadpan | Next year.
+E quick | caught, amused | Oh, come on.
+J quick | imitating a confident promise, teasing | Very confident. Very optimistic. Next YEAR!
+E quick | giggling, giving in | [giggling] Okay, that's, that's pretty good.
+J barge | losing it completely | [laughing] Ha ha ha! We're already taking orders!
+# scene tunnels
+E quick | disgusted, quick | I mean, just look at that traffic. It's, it's soul crushing.
+J quick | warning him | Don't.
+E quick | innocent | You could just go underneath.
+J barge | laughing, pointing at him | [laughing] I KNEW it! I knew it!
+E quick | carried away | And then, like, another level underneath that one.
+J quick | calling him back | Elon. Elon! Look where we are!
+E beat | honestly surprised | Oh, yeah.
+J quick | cracking up | [laughing] You already solved it!
+# scene math
+J quick | decisive, hungry | We should get pizza. Twelve.
+E quick | confused | There's, there's two of us.
+J quick | salesman, warm | The more you buy, the more you save. Right?
+E quick | dry, quick | That's not, that's not how numbers work.
+J quick | grand, playful | It's CEO math! It's not accurate. But it is CORRECT!
+E beat | thinking it through | So if we don't go at all, we, like, save infinity.
+J barge | gasping, horrified | [gasp] Don't you DARE!
+E quick | giggling | [giggling] Infinite savings. Heh heh.
+# scene reports
+E quick | amused, dry | Are you gonna wave at everybody?
+J quick | cheerful, waving | Absolutely! Hello! Hello!
+E quick | curious | How many direct reports do you have now?
+J quick | proud, fast | Sixty. No one on ones. Everybody hears everything!
+E quick | working it out | So you're, basically, a graphics card.
+J beat | roaring with laughter | [laughing] Ha ha ha! FINALLY! He understands me!
+E quick | dry | With a jacket.
+J quick | proud, grand | With a BEAUTIFUL jacket!
+# scene simulation
+E quick | suspicious | Wait. That's Gary again.
+J quick | shouting happily | [shouting] Gary!
+E quick | hushed, quick | Same speed. Same, same little head thing.
+J quick | warning | Oh, don't. Don't start.
+E quick | whispering | [whispering] They're reusing the pigeon.
+J beat | seriously, to the pigeon | Gary. Are you real?
+E quick | deadpan | He can't answer that.
+J barge | laughing very hard | [laughing] Ha ha ha! Neither can YOU!
+# scene signed
+J quick | fond, storytelling | You remember that computer I carried over to you?
+E quick | smiling | Yeah. You signed it.
+J quick | exaggerating, theatrical | My gosh, that thing was heavy. HEAVY!
+E quick | dry | Should've deleted some parts.
+J barge | outraged, loud | The parts WERE the computer!
+E beat | conceding | Right. That's, that's a constraint.
+J quick | laughing, affectionate | [laughing] Everything is a negotiation with you!
+E quick | quiet, amused | Except gravity.
+# scene physics
+J quick | playful, setting a trap | Remind me. Physics is the law.
+E quick | automatic, quick | And everything else is a recommendation. Yeah.
+J quick | sweetly | Okay. I recommend a cup holder.
+E quick | considering it | Is that, like, a strong recommendation?
+J quick | intense, slow | Extremely strong. The STRONGEST.
+E beat | trying not to giggle | [giggling] Still not physics.
+J quick | sighing, defeated | [sigh] Unbelievable.
+# scene requirement
+J quick | complaining | My coffee's getting cold.
+E quick | engineer mode, stumbling | Okay, but what's the, what's the actual requirement?
+J quick | counting them off | Hot coffee. Happy Jensen.
+E beat | flat | Drink faster.
+J quick | stunned | THAT'S your solution?
+E quick | pleased | I mean, zero parts. Zero cost.
+J barge | laughing, suffering | [laughing] Ha ha! I burned my TONGUE, Elon!
+# scene factory
+J quick | keynote voice, grand | You see that hot dog cart? That, my friend, is a factory.
+E quick | flat | It's a hot dog guy.
+J quick | building up | Raw material in. Intelligence OUT!
+E quick | dry | Hot dogs out.
+J quick | fast, unstoppable | Same thing! What's the throughput?
+E beat | looking closely | Two. He's, he's memory limited.
+J barge | gasping, thrilled | [gasp] He's got another GRILL!
+E quick | giggling, impressed | [giggling] Oh, wow. He's scaling.
+# scene thirty
+J quick | sincere, dramatic | Every single morning, I wake up and I think, we are thirty days from going out of business.
+E quick | dry | That's pretty optimistic.
+J quick | laughing in disbelief | [laughing] Optimistic?
+E quick | casual, mumbling | I mean, I usually start at, like, a ten percent chance it works.
+J quick | curious | The company?
+E beat | quiet, flat | The landing.
+J barge | gasping, shouting | [gasp] ELON!
+# scene game
+J quick | encouraging | You'd be good at this game.
+E quick | shrugging | It's, it's kind of easy though.
+J quick | teasing, loud | You're not doing anything!
+E quick | dry | Neither are you.
+J beat | horrified | Oh my gosh. We're the side characters.
+E quick | giggling | [giggling] We're like, we're the tutorial.
+J quick | dignified | Excuse me. I'm a BOSS.
+E beat | deadpan | Optional boss.
+J barge | exploding with laughter | [laughing] OPTIONAL? Ha ha ha!
+# scene pictures
+J quick | delighted, waving | Look! They're taking pictures of us!
+E quick | gently | No, that's, that's Gary.
+J beat | crushed, small voice | Oh.
+E quick | impressed | He's got incredible distribution.
+J quick | shouting, recruiting | [shouting] Gary! Come work with me! You'll have sixty colleagues!
+E quick | whispering | [whispering] He's leaving.
+J beat | hurt, softly | Gary?
+E quick | giggling | [giggling] He doesn't do meetings.
+# scene robot
+E quick | matter-of-fact, quick | At some point everybody's gonna have, like, a robot at home.
+J quick | getting excited | Dishes. Laundry. DINNER!
+E quick | casual | Bring you coffee.
+J beat | hopeful, slow | HOLD the coffee?
+E quick | realizing it | Oh. Yeah. Obviously.
+J quick | thrilled, fast | I'll take ten! When?
+E quick | confident, mumbling | Probably next year.
+J beat | sighing deeply | [sigh] Of course. Of COURSE it is.
+# scene suffering
+J quick | warm, heartfelt | You know what I wish for you, Elon? With all my heart?
+E quick | curious | What?
+J quick | loving, tender | Pain. And suffering.
+E beat | flat | Cool. Thanks.
+J quick | laughing, fatherly | [chuckling] It builds character!
+E quick | connecting the dots | So the cup holder was, like, a gift.
+J beat | seeing the trap | Oh, no. No no no.
+E quick | giggling | [giggling] You're welcome.
+J barge | losing it, shouting | [laughing] Give me the damn cup holder! Ha ha ha!
+# scene hard
+J quick | storytelling, lively | You know, every time, I ask myself one question. How hard can it be?
+E quick | agreeing | Yeah, same.
+J quick | leading him on | And is it hard?
+E quick | honest, quick | It's, it's always insanely hard.
+J quick | theatrical, rising | If I had known! If I had KNOWN, I never would've started!
+E beat | innocent | So how hard is parallel parking?
+J quick | brave, grand | How hard can it BE?
+E quick | giggling | [giggling] Oh no.
+J barge | laughing, horrified | [laughing] Oh NO!
+# scene couch
+J quick | impressed | You really slept at the factory?
+E quick | casual | I mean, you save the commute.
+J quick | shocked | On the FLOOR?
+E quick | reasonable, stumbling | Well, the couch was, it was a very narrow couch.
+J quick | patting the seat | This seat is so much better!
+E beat | deadpan | Yeah, we live here now.
+J quick | alarmed | Why would we live here?
+E quick | avoiding it | We, uh, we haven't figured out parking.
+J barge | laughing, shouting | [laughing] ELON!
+# scene squirrels park
+E quick | thoughtful | We'd need one of those on Mars.
+J quick | surprised | Central Park?
+E quick | dreaming, quick | Trees, grass, like, little animals.
+J quick | alarmed | New York SQUIRRELS?
+E beat | sincere | They're very entrepreneurial.
+J quick | deadly serious | Elon. They will take EVERYTHING.
+E quick | giggling | [giggling] Backup civilization. Run by squirrels.
+J barge | roaring | [laughing] With rent control! Ha ha ha!
+# scene freedom wtc
+J quick | soft, awed | Oh my gosh. Look at that.
+E beat | quiet, sincere | Yeah. One World Trade.
+J quick | warm, slow | What a thing to build.
+E quick | soft, thoughtful | I mean, people made that. With, like, their hands.
+J beat | tender | One person at a time.
+E beat | quiet, moved | It's pretty incredible.
+# scene likely
+E quick | thoughtful, quick | You know the most entertaining outcome is, like, weirdly the most likely?
+J quick | curious | So what happens to us?
+E beat | deadpan | Gary gets his own car.
+J quick | delighted, childlike | With little tiny SEATS!
+E quick | giggling while talking | [giggling] Little tiny cup holders.
+J beat | betrayed, loud | HE gets cup holders?
+E quick | laughing, helpless | [laughing] Heh heh heh. He asked nicely.
+# scene lunch
+J quick | accusing, playful | You never paid for lunch.
+E quick | mumbling an excuse | I thought I was, like, providing transportation.
+J quick | counting on his fingers | I ordered. I carried. I PAID.
+E quick | admiring | That's very vertically integrated.
+J quick | closing in | So what did YOU do?
+E beat | searching | Well, I mean...
+J barge | triumphant, laughing | [laughing] You didn't even DRIVE! Ha ha ha!
+E beat | small, beaten | That's, yeah. That's fair.
+# scene fortytwo
+J quick | philosophical, grand | Look at this city. What does it all MEAN?
+E quick | instantly | Forty two.
+J quick | impatient | Forty two WHAT?
+E quick | mumbling, quick | Yeah, so, that's, that's the hard part. The question.
+J beat | very calm | Okay. I have a question. Where are we landing?
+E quick | thinking hard | Huh. That's, that's way harder than the other one.
+J quick | warning | ELON.
+E quick | relieved, pointing | Oh, look, it's Gary!
+J barge | shouting through laughter | [laughing] ANSWER the QUESTION!
+# scene rent roofs
+J quick | admiring | Beautiful apartment. One tiny little window.
+E quick | curious | What does that, like, cost?
+J quick | dark, low voice | You don't wanna know.
+E quick | optimizing | You could delete the hallway.
+J quick | joining in, louder | Delete the BEDROOM!
+E quick | carried away | Sleep vertically.
+J barge | laughing hard | [laughing] They would charge you EXTRA for vertically!
+# scene run streets
+J quick | proud, fast | Look at them! Look how they walk! This is my kind of city!
+E quick | dry | They're walking into traffic.
+J quick | coaching, loud | Run! Don't walk! RUN!
+E quick | amused | They can't hear you.
+J quick | shouting out of the car | [shouting] Run! Don't walk!
+E beat | giggling, surprised | [giggling] Oh, wow. That guy's actually running.
+J barge | roaring, proud | [laughing] Ha ha ha! He's gonna do GREAT!
+# scene tokens
+J quick | mysterious, playful | What do you see down there?
+E quick | flat | Taxis.
+J quick | keynote, thrilled | I see TOKENS! Everything is a token!
+E quick | squinting | That one's, that one's a bus.
+J quick | unstoppable | A very LONG token!
+E beat | giggling | [giggling] What's Gary?
+J quick | whispering, tender | [whispering] Gary is priceless.
+# scene prototype
+J quick | looking around the car | How many of these have you built?
+E quick | casual | This one.
+J beat | stunned | ONE?
+E quick | explaining, quick | I mean, prototypes are easy. Production is, like, a thousand times harder.
+J quick | slowly, worried | So we're sitting in the EASY one.
+E quick | flat | Yeah.
+J quick | nervous chuckle | [chuckling] And who tested it?
+E beat | giggling, changing the subject | [giggling] How's your coffee?
+J barge | laughing, horrified | [laughing] I'M testing it? I'm TESTING it!
+# scene nextyear
+J quick | businesslike | So when can people buy one of these?
+E quick | confident | Next year.
+J quick | narrowing his eyes | Which year?
+E beat | dry | The next one.
+J barge | laughing, pointing | [laughing] That's a variable! That is a ROLLING variable!
+E quick | giggling, pleased | [giggling] It's, it's dynamically allocated.
+# scene buttons
+J quick | looking for it | Is there a landing button?
+E beat | evasive, mumbling | So, we, uh, we deleted a few buttons.
+J quick | alarmed | WHICH buttons?
+E quick | giggling | [giggling] Nonessential ones.
+J barge | laughing in disbelief | [laughing] Essential to WHOM? Ha ha ha!
+# scene dinner high
+J quick | soft, hushed | Listen. You hear that?
+E quick | quiet | What?
+J quick | tender, amazed | Eight million people. All having dinner.
+E beat | quiet, sincere | Yeah. That's, yeah. That's pretty cool, actually.
+J beat | wistful, warm | We should've had dinner.
+E quick | dry | You had coffee.
+J barge | cracking up | [laughing] I HELD coffee! I never got to DRINK it!
+# scene sun high
+E quick | admiring, quick | The sun is, like, a free fusion reactor. It just, it just works.
+J quick | mock-critical | It goes down EVERY day.
+E quick | conceding, dry | Yeah, the uptime's like fifty percent.
+J barge | outraged, laughing | [laughing] FIFTY? You're fired!
+E beat | giggling | [giggling] You can't fire the sun.
+J quick | grand | Watch me.
+
+# sight billboard times
+J quick | excited, pointing | Look! A billboard inside a billboard!
+E quick | dry | Recursive advertising.
+J barge | laughing | [laughing] They're advertising the BILLBOARD!
+# sight banana times
+E quick | puzzled | Why is that banana taking selfies?
+J quick | patient | That's a man, Elon.
+E beat | small | Oh.
+J quick | laughing | [laughing] There's another one!
+# sight hello times
+J quick | shouting, thrilled | [shouting] Hello, New York!
+E quick | dry | They're waving at the car.
+J barge | offended, loud | They're waving at the JACKET!
+E quick | chuckling | [chuckling] Yeah, the jacket's more famous.
+# sight antenna empire
+J quick | curious | What's that thing on top?
+E quick | flat | An antenna.
+J quick | hopeful | Can we get internet?
+E beat | sly | Depends how aggressively we ask.
+# sight lobby empire
+J quick | amazed | Imagine building THAT.
+E quick | impressed | Yeah. And, like, before computers.
+J beat | teasing | You would've slept in the lobby.
+E quick | chuckling | [chuckling] Probably the thirty seventh floor.
+# sight topbit empire
+E quick | eager | I could put, like, internet on that.
+J barge | firm, fast | No. Leave the building alone.
+E quick | giggling, pleading | [giggling] Just the top bit.
+# sight steel chrysler
+J quick | awed | Oh my gosh. Look at that steel!
+E quick | admiring | Stainless. That's, that's a great material.
+J quick | warning | Do NOT turn it into a truck.
+E beat | giggling | [giggling] Too late. Mentally.
+# sight birds chrysler
+E quick | impressed | Those birds are pretty cool.
+J quick | admiring | Steel. TIMELESS design.
+E quick | dry | Unlike leather.
+J barge | gasping, offended | [gasp] Excuse me? [laughing] Ha ha!
+# sight corner flatiron
+J quick | curious | Who gets that corner office?
+E quick | dry | A very thin executive.
+J quick | laughing | [laughing] Standing SIDEWAYS!
+E quick | giggling | [giggling] Extremely lean management.
+# sight slice flatiron
+J quick | delighted | Somebody built a pizza slice!
+E quick | looking around | Where's, where's the rest of it?
+J quick | laughing | [laughing] That's Manhattan real estate!
+# sight chess arch
+J quick | excited | Oh! Chess! You play?
+E quick | unimpressed | The map's too small.
+J barge | outraged | It's CHESS!
+E quick | mumbling | There's, like, no fog of war.
+# sight fountain arch
+E quick | critical | That's a pretty inefficient shower.
+J quick | shocked | That is a FOUNTAIN, Elon!
+E beat | small | Oh.
+J quick | laughing | [laughing] Look at your FACE!
+# sight leather soho
+J quick | gasping with joy | [gasp] Leather jackets!
+E quick | instantly | Nope.
+J barge | shouting, pleading | ELON!
+E quick | giggling | [giggling] You're, you're wearing one!
+# sight sleeves soho
+E quick | shocked, quiet | Four hundred dollars for that shirt?
+J quick | defending it | It's a nice shirt!
+E beat | baffled | It doesn't even have sleeves.
+J quick | laughing | [laughing] They deleted the PARTS!
+# sight cables bridge
+J quick | dreamy | Look at those cables. Beautiful.
+E quick | casual | You could probably delete a few.
+J barge | horrified, fast | No! Leave Brooklyn ALONE!
+E quick | giggling | [giggling] Okay, okay.
+# sight walkers bridge
+J quick | cheering | Look at them all walking!
+E quick | impressed | They're, they're faster than the cars.
+J quick | laughing, thrilled | [laughing] Accelerated PEDESTRIANS!
+# sight tower wtc
+J quick | soft, awed | Oh, wow. Look at that.
+E beat | quiet, sincere | Yeah. That's really beautiful.
+J quick | warm | What a city.
+# sight glass wtc
+E quick | quiet | Look at the light on that glass.
+J quick | soft, delighted | The whole sky's in there.
+E beat | sincere | Yeah. That's, that's really something.
+# sight maam liberty
+J quick | charming, loud | Hello, ma'am!
+E quick | impressed | She's, she's been holding that a while.
+J quick | awed | Incredible endurance!
+E beat | giggling | [giggling] Excellent battery life.
+# sight torch liberty
+E quick | thoughtful | That's a very large flashlight.
+J barge | correcting him, loud | That's a TORCH!
+E beat | serious | Does it have, like, settings?
+J quick | laughing, helpless | [laughing] Oh my gosh.
+# sight wave liberty
+J quick | shouting | [shouting] Hello, Lady Liberty!
+E beat | gently | She's not gonna wave back.
+J quick | laughing | [laughing] Her hands are FULL!
+# sight trees park
+J quick | delighted | Look at those TREES!
+E quick | dry | Pretty good graphics.
+J barge | exasperated | That's NATURE!
+E beat | conspiratorial, low | That's, that's what they want you to think.
+# sight boats park
+J quick | charmed | Look! Little boats!
+E quick | dry | Manual propulsion.
+J quick | laughing | [laughing] They're on a DATE!
+E beat | understanding | Ah. So it's, it's slow on purpose.
+# sight rowing park
+E quick | concerned | That guy's going backwards.
+J quick | patient | That's how you ROW!
+E beat | disapproving | Terrible user interface.
+# sight seagull water
+E quick | squinting | Gary?
+J quick | gently | That's a seagull.
+E beat | thinking | Gary's diversified.
+J quick | laughing | [laughing] Into maritime operations!
+# sight ferry water
+J quick | delighted | Look at that ferry! It's ORANGE!
+E quick | explaining, quick | It's basically, like, a bus that floats.
+J barge | laughing | [laughing] It's a BOAT!
+E beat | flat | Yeah. We agree.
+# sight barrels roofs
+J quick | curious | What's in those barrels?
+E quick | fond | Water. It's just, it's gravity.
+J beat | suspicious | No electronics?
+E quick | in love | Beautiful, isn't it?
+J quick | chuckling | [chuckling] You're in LOVE.
+# sight tomatoes roofs
+J quick | gasping | [gasp] They've got tomatoes up here!
+E quick | practical | We could land there.
+J barge | protective, loud | NOT on the tomatoes!
+E beat | dry | Okay. Still no landing site.
+# sight picnic roofs
+J quick | charmed | Oh! They're having lunch!
+E quick | casual | Nice.
+J beat | pointed | Speaking of lunch.
+E quick | escaping, fast | Look, another building!
+J barge | laughing, shouting | [laughing] You OWE me!
+# sight option traffic
+E quick | grim | This is why we need tunnels.
+J quick | patient, loud | We're FLYING, Elon.
+E beat | chuckling | Right. [chuckling] Also an option.
+# sight lane traffic
+J quick | offended | He's honking at US!
+E quick | baffled | What's he want me to do?
+J barge | laughing | [laughing] Move up a LANE!
+E quick | mild | Okay.
+# sight wings traffic
+J quick | salesman | We should sell them wings!
+E quick | thinking ahead | Then we'd have, like, traffic up here.
+J beat | realizing | Oh.
+E quick | giggling | [giggling] And then we dig tunnels.
+# sight fans crowd
+J quick | waving, thrilled | Hello! Hello, everybody!
+E quick | amused | You're, you're really enjoying this.
+J quick | happy | They love the jacket!
+E beat | gently | They're pointing at the car.
+J barge | laughing | [laughing] AND the jacket!
+# sight drop crowd
+E quick | reporting | That guy dropped his bagel.
+J quick | gasping with sympathy | [gasp] Oh, buddy!
+E quick | dry | Gary's on it.
+J barge | laughing hard | [laughing] Look at him RUN!
+# sight double crowd
+J quick | thrilled | That guy has my jacket!
+E quick | looking closer | He's got, he's got your hair too.
+J quick | laughing | [laughing] Excellent taste!
+E beat | puzzled | Why is he selling hot dogs?
+# sight corn high
+J quick | awed | Look at the whole island!
+E quick | dreamy | The taxis look like corn.
+J beat | laughing in disbelief | [laughing] CORN?
+E quick | giggling | [giggling] Angry little corn.
+# sight solved high
+E quick | satisfied | From up here, traffic looks solved.
+J quick | grand | EVERYTHING looks solved!
+E beat | quiet | Except landing.
+J quick | laughing, begging | [laughing] Stop SAYING that!
+# sight sink night
+J quick | soft, amazed | Look. Millions of little lights.
+E quick | quiet | It's, it's like a giant motherboard.
+J beat | curious | What's that dark rectangle?
+E quick | chuckling | [chuckling] That's the heat sink.
+# sight story night
+J quick | content, soft | What a beautiful evening.
+E quick | content | Yeah.
+J beat | casual | Where are we landing?
+E quick | evasive | So, funny story.
+J barge | laughing, shouting | [laughing] ELON!
+# sight parked night
+J quick | moved | Beautiful. Absolutely beautiful.
+E quick | absent-minded | Where did we park?
+J beat | slowly | Elon. We're IN the car.
+E quick | giggling | [giggling] Oh. Yeah.
+
+# remark coffee dodge
+J quick | gasping, then thrilled | [gasp] Oh! Beautiful!
+E quick | dry | Didn't even spill your coffee.
+# remark nice dodge
+E quick | flat | Nice.
+J barge | laughing, shocked | [laughing] NICE?
+# remark pigeon dodge
+J quick | alarmed | Gary!
+E barge | quick | Different pigeon!
+# remark relative dodge
+J quick | breathless | That was CLOSE!
+E beat | mild | That's, that's a relative term.
+# remark duck dodge
+J quick | laughing at himself | [laughing] Why did I DUCK?
+# remark leather dodge
+J quick | panicked | Watch the LEATHER!
+E quick | chuckling | [chuckling] It's inside the car.
+# remark again dodge
+J quick | thrilled | Again! Do that AGAIN!
+E barge | fast | No, no, no.
+# remark path dodge
+E quick | impressed | Ooh. Good pathfinding.
+J quick | laughing | [laughing] Good EVERYTHING!
+# remark mostly dodge
+J quick | gasping | [gasp] My coffee!
+E quick | reassuring | It's, it's mostly still coffee.
+# remark manners dodge
+J quick | laughing, amazed | [laughing] It has MANNERS!
+# remark burning nitro
+J quick | shouting over the noise | [shouting] What are we BURNING?
+E quick | giggling | [giggling] Electricity's reputation.
+# remark vroom nitro
+E quick | giggling like a kid | [giggling] Heh heh heh. Vroom.
+J quick | laughing | [laughing] You're TWELVE!
+# remark more nitro
+J quick | shouting, ecstatic | [shouting] More!
+E barge | quick, laughing | That's all the more there is!
+# remark compute nitro
+J quick | shouting with joy | [laughing] NOW that's accelerated computing!
+# remark need nitro
+E quick | giggling | That's, that's completely unnecessary.
+J barge | laughing, shouting | [laughing] Absolutely NECESSARY!
+# remark airbag nitro
+J quick | shouting | [shouting] My jacket is inflating!
+E quick | giggling | [giggling] You're, like, a balloon.
+# remark software nitro
+J quick | loud, confused | Where's that noise coming from?
+E quick | giggling | [giggling] Software.
+# remark horses nitro
+J quick | shouting | [shouting] How many horses is this?
+E quick | mumbling | They're, they're digital.
+# remark landing dive
+J quick | gasping | [gasp] Is this LANDING?
+E barge | quick | No. Different thing.
+# remark whee dive
+E quick | giggling, childlike | [giggling] Wheee!
+J barge | laughing, shouting | [laughing] Don't WHEE me!
+# remark stomach dive
+J quick | laughing, shouting | [laughing] My stomach's still UPSTAIRS!
+# remark float dive
+E quick | fascinated | Oh. Floating coffee.
+J barge | gasping, shouting | [gasp] CATCH it!
+# remark up climb
+J quick | gasping | [gasp] Where are we GOING?
+E quick | calm | Up. Initially.
+# remark mars climb
+J quick | shouting | [shouting] Mars!
+E quick | chuckling | [chuckling] Little bit further.
+# remark pizza climb
+J quick | shouting, desperate | Elon! The PIZZA'S down there!
+# remark rocket climb
+E quick | giggling | [giggling] Very rocket.
+J quick | laughing | [laughing] Very UNCOMFORTABLE!
+# remark past fast
+J quick | turning around | Was that a bagel shop?
+E quick | dry | Past tense.
+# remark wind fast
+E quick | impressed | We're, we're overtaking the wind.
+J quick | laughing | [laughing] POOR wind!
+# remark read fast
+J quick | laughing, loud | [laughing] I can't READ anything!
+# remark lost fast
+J quick | worried | Where's Gary?
+E quick | giggling | [giggling] Finally lost him.
+# remark yes warp
+J quick | screaming over the wind | [shouting] How fast are we going?
+E beat | giggling | [giggling] Yes.
+# remark pretty warp
+E quick | understated | Okay, that's, that's pretty fast.
+J barge | laughing, shouting | [laughing] PRETTY?
+# remark brooklyn warp
+J quick | shouting | [shouting] Was that Brooklyn?
+E quick | calm | It was.
+# remark hair warp
+J quick | shouting, laughing | [shouting] I left my hair in Harlem!
+# remark early warp
+E quick | thoughtful | We're basically, like, early now.
+J quick | shouting, laughing | [laughing] For WHAT?
+# remark throw low
+J quick | gasping | [gasp] Pizza! Right THERE!
+E quick | thinking | Can they, like, throw it?
+# remark walking low
+E quick | friendly | Hey, Gary.
+J quick | laughing | [laughing] He's WALKING! Go, Gary!
+# remark parking low
+J quick | shouting with joy | Parking space! PARKING space!
+E quick | awkward | We don't, we don't have parking.
+# remark sir low
+J quick | calling out | Beautiful jacket, sir!
+E quick | chuckling | [chuckling] Of course.
+# remark buffering idle
+J quick | tapping the dashboard | Are we buffering?
+E quick | serene | We're, we're contemplating.
+# remark when idle
+J quick | patient | When are we landing?
+E beat | instantly | Next year.
+# remark double idle
+E quick | content | Nice.
+J beat | laughing | [laughing] We're double parked. VERTICALLY.
+# remark home idle
+E quick | dry | Gary's back.
+J quick | laughing | [laughing] Gary, go HOME!
+# remark cup bank
+J quick | gasping | [gasp] My CUP!
+E quick | giggling | [giggling] Hold it harder!
+# remark lean bank
+J quick | laughing, sliding over | [laughing] HELLO, Elon!
+E quick | polite | Hello.
+# remark banking bank
+E quick | satisfied | Beautiful banking.
+J quick | instantly | Speaking of banking. LUNCH.
+# remark legacy driver
+E quick | intrigued | Oh. Human input.
+J quick | laughing | [laughing] LEGACY technology!
+# remark ours driver
+E quick | relaxed | Your problem now.
+J barge | laughing | [laughing] OUR problem!
+# remark boss driver
+J quick | cheering | Okay! You're the BOSS!
+E beat | dry | Apparently.
+# remark employee driver
+J quick | welcoming | Oh! Hello, new employee!
+E quick | chuckling | [chuckling] There's no onboarding.
+# remark runway driver
+J quick | begging | Pizza! Take us for PIZZA!
+E quick | practical | We'd need a, we'd need a runway.
+# remark physics driver
+E quick | helpful | Physics is mandatory.
+J barge | laughing | [laughing] So is STEERING!
+# remark civil auto
+E quick | relieved | Ah. Civilization.
+J quick | chuckling | [chuckling] Sorry, human.
+# remark wave auto
+J quick | happy sigh | [exhale] I can wave again!
+# remark something auto
+J quick | alarmed | Nobody's driving!
+E quick | chuckling | [chuckling] SOMETHING is driving.
+# remark hands auto
+E quick | pleased | Look, no hands.
+J quick | laughing | [laughing] Me NEITHER!
+# remark budget edge
+E quick | mild | So that's, that's the end of the map.
+J quick | gasping | [gasp] It ENDS?
+E quick | giggling | [giggling] Budget.
+# remark back edge
+J quick | confused | Where did Manhattan GO?
+E quick | calm | We're, uh, we're going back.
+# remark hey faces
+J quick | delighted, to the camera | Oh! HELLO!
+E quick | shy | Hey.
+# remark hair faces
+J quick | worried, quick | How's my hair?
+E beat | looking closely | It's, it's rendered.
+# remark natural faces
+E quick | muttering | They're looking at us.
+J quick | whispering, then laughing | [whispering] Act natural. [laughing] Ha ha!
+# remark travel jump
+E quick | impressed | Oh, cool. Fast travel.
+J quick | laughing | [laughing] My STOMACH didn't load!
+# remark think jump
+J quick | bewildered | How did we get here?
+E quick | gently | Don't, don't think about it.
+# remark sun light
+J quick | gasping | [gasp] What happened to the SUN?
+E quick | calm | Somebody pressed a button.
+# remark setting light
+E quick | musing | Time's just, like, a setting.
+J quick | laughing | [laughing] Is my coffee OLDER now?
+# remark song radio
+J quick | delighted | Oh, I LOVE this song!
+E quick | nodding along | Yeah, it's pretty good.
+
+# video open sunrise
+J quick | soft, delighted, breathless | Oh my gosh. Look at New York.
+E beat | quiet, amused | Yeah. Reality's got, like, pretty good graphics.
+# video end night
+J quick | chuckling, tired | [chuckling] Landing when?
+E beat | trying not to giggle | [giggling] Next year.
+J barge | warm belly laugh | [laughing] Ha ha ha!

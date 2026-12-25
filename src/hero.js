@@ -1,5 +1,5 @@
 // Draws the car and its two riders with their own close-up shadow map and baked contact shading.
-import{gl,prog,use,set,tex,fbo,to,V,Q,M,buf,lib,rng}from'./gl.js';import{R,boxVis}from'./render.js';import{lite}from'./mesh.js';import{buildCar,NOZ,RN}from'./roadster.js';import{loadRiders,buildRider,poseRider,riders,drawRiders,shadowRiders,castBody}from'./riders.js';import{heads,bakeHeads,headShadows,noHeads,drawLens}from'./people.js';
+import{gl,prog,use,set,tex,fbo,to,V,Q,M,buf,lib,rng,sheet,paint}from'./gl.js';import{R,boxVis}from'./render.js';import{lite}from'./mesh.js';import{buildCar,NOZ,RN}from'./roadster.js';import{loadRiders,buildRider,poseRider,riders,drawRiders,shadowRiders,castBody}from'./riders.js';import{heads,bakeHeads,headShadows,noHeads,drawLens}from'./people.js';
 lib.herovs=`
 layout(location=0) in vec3 a0;layout(location=1) in vec4 a1;layout(location=2) in uvec4 i2;
 #define a2 vec4(i2)
@@ -21,9 +21,9 @@ void main(){vec3 n=normalize(vN);if(!gl_FrontFacing&&dot(n,uCam-vP)<0.)n=-n;vec3
    float w=max(.0022,px*.5);float k=1.-smoothstep(w,w+max(px,.0012),g);c*=1.-.90*k*min(1.,.0032/max(px,.0032)*1.6);ro=mix(ro,.8,k);}
  if(t==20){vec2 u=(abs(n.y)>.6?vO.xz:abs(n.x)>.6?vO.zy:vO.xy)*160.;float w=mod(floor(u.x)+floor(u.y)+floor((u.x+u.y)*.5),2.);c*=mix(1.,.6+.8*w,1.-smoothstep(.001,.004,px));m=2.;}
  else if(t==21){vec2 u=vU;float st=1.-smoothstep(.0,.0025+px,abs(fract(vO.x*14.)-.5)/14.);c*=.92+.10*vn(vO.xz*90.+vO.y*70.);c*=1.-.18*st;n=normalize(n+.10*(vec3(vn(vO.xy*420.),vn(vO.yz*420.),vn(vO.zx*420.))-.5));}
- else if(t==22){vec2 u=vec2(-(vO.x)/.33+.5,(vO.y-.736)/.155+.5);if(n.z*0.+u.y>0.&&u.y<1.){float a=texture(tScr,vec2(u.x*.5+.5,u.y*.25+.0)).r;c=mix(c,vec3(.10),a*.9);}}
- else if(t==23){float a=atan(vO.x,vO.z);float r=length(vO.xz);if(r>.335){float g=smoothstep(.35,.5,abs(fract(vO.y*22.)-.5));float g2=step(.86,fract(a*22.+vO.y*9.));c*=1.-.6*max(g*0.+step(.43,abs(fract(vO.y*18.)-.5)),g2);}else{float a2=texture(tScr,vec2(fract(-a/6.283*3.)*.5,.25+(r-.285)/.045*.12)).r*step(.287,r)*step(r,.330);c=mix(c,vec3(.12),a2*.6);}}
- else if(t==25){vec2 u=vU;vec3 s=texture(tScr,vec2(u.x*.5,1.-.5+u.y*.5)).rgb;e=s*s*1.5;c=vec3(.01);}
+ else if(t==22){vec2 u=vec2(-(vO.x)/.33+.5,(vO.y-.736)/.155+.5);if(n.z*0.+u.y>0.&&u.y<1.){float a=TX(tScr,vec2(u.x*.5+.5,u.y*.25+.0)).r;c=mix(c,vec3(.10),a*.9);}}
+ else if(t==23){float a=atan(vO.x,vO.z);float r=length(vO.xz);if(r>.335){float g=smoothstep(.35,.5,abs(fract(vO.y*22.)-.5));float g2=step(.86,fract(a*22.+vO.y*9.));c*=1.-.6*max(g*0.+step(.43,abs(fract(vO.y*18.)-.5)),g2);}else{float a2=TX(tScr,vec2(fract(-a/6.283*3.)*.5,.25+(r-.285)/.045*.12)).r*step(.287,r)*step(r,.330);c=mix(c,vec3(.12),a2*.6);}}
+ else if(t==25){vec2 u=vU;vec3 s=TX(tScr,vec2(u.x*.5,1.-.5+u.y*.5)).rgb;e=s*s*1.5;c=vec3(.01);}
  gb(c,m,n,max(ro,.02),e,ao,1.,vPr);}`);
 export const pHeroS=prog('heros',`
 #include common
@@ -51,10 +51,10 @@ export function bakeAO(list,R0=2.6,dirs=96){let tot=0;for(const g of list){g.g.a
   to(fA);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);use(pA,{tP,tN,tD:D,uL:L,uDir:d});gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3)}gl.disable(gl.BLEND);
  to(fA);const px=new Float32Array(AOW*H*4);gl.readPixels(0,0,AOW,H,gl.RGBA,gl.FLOAT,px);for(const{g}of list){if(!g.nv)continue;const a=new Float32Array(g.nv);for(let i=0;i<g.nv;i++){const o=(g.ao0+i)*4;a[i]=px[o+1]>0?Math.pow(px[o]/px[o+1],.9):.4}const b=buf(a);gl.bindVertexArray(g.v0);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(7);gl.vertexAttribPointer(7,1,gl.FLOAT,false,0,0);gl.bindVertexArray(null)}for(const t of[tP,tN,acc,D])gl.deleteTexture(t.t)}
 export const I=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
-function screenTex(){const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,1024,512);
+function screenTex(){const[c,g]=sheet(1024,512);g.fillStyle='#000';g.fillRect(0,0,1024,512);
  // dash screen, left half top
  const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#0b1a2c');gr.addColorStop(1,'#04070c');g.fillStyle=gr;g.fillRect(0,0,512,256);g.strokeStyle='#1f4a78';g.lineWidth=2;for(let i=0;i<14;i++){g.beginPath();g.moveTo(180+i*24,0);g.lineTo(140+i*24,256);g.stroke()}for(let i=0;i<9;i++){g.beginPath();g.moveTo(170,i*30);g.lineTo(512,i*30+14);g.stroke()}g.strokeStyle='#3fd0ff';g.lineWidth=6;g.beginPath();g.moveTo(210,250);g.lineTo(290,160);g.lineTo(380,130);g.lineTo(440,30);g.stroke();g.fillStyle='#fff';g.font='700 64px Helvetica';g.fillText('142',24,90);g.font='500 20px Helvetica';g.fillStyle='#8fb7d8';g.fillText('MPH  ·  FLIGHT',26,120);g.fillText('ALT 184 M',26,160);g.fillText('GAS 87%',26,190);
- g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='300 92px "Avenir Next Condensed","Arial Narrow",Helvetica';g.fillText('R D S T R',768,448);g.font='600 34px Helvetica';g.fillText('ROADSTER   ·   325/30',256,350);return tex(1024,512,'RGBA8',{src:c,flip:true,mips:true,aniso:8})}
+ g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='300 92px "Avenir Next Condensed","Arial Narrow",Helvetica';g.fillText('R D S T R',768,448);g.font='600 34px Helvetica';g.fillText('ROADSTER   ·   325/30',256,350);return paint(c,'RGBA8',{flip:true,mips:true,aniso:8})}
 export const hero={p:[0,60,0],q:[0,0,0,1],pp:null,pq:null,spin:0,steer:0,thr:1,extra:[],on:false,wing:1};
 const wheelM=(M0,i,sp,st)=>{const s=i&1?-1:1,z=i<2?1.48:-1.48,y=i<2?.35:.365,x=(i<2?.965:.99)*s;const a=i<2?st:0;const c=Math.cos(a),q=Math.sin(a),cs=Math.cos(sp),sn=Math.sin(sp);/* lathe +y -> outward x */const ax=[s*c,0,-s*q],up=[0,1,0],fw=V.cross(ax,up);const e1=V.add(V.mul(up,cs),V.mul(fw,sn)),e2=V.cross(e1,ax);return M.mul(M0,new Float32Array([...e1,0,...ax,0,...e2,0,x,y,z,1]))};
 export function initHero(){const c=buildCar(4);const vao=g=>{g.build();g.v0=g.vao();return g},vao2=g=>{g.v0=g.vao();return g};vao(c.body);vao(c.glass);c.wheels.forEach(vao);c.lb=LS.map(q=>q&&vao2(lite(c.body,q)));c.lw=c.wheels.map(w=>vao2(lite(w,.05)));hero.car=c;hero.scr=screenTex();const list=[{g:c.body},...[0,1,2,3].slice(0,0)];hero.bake=()=>{const wl=[0,2].map(i=>({g:c.wheels[i>>1],m:wheelM(I,i,0,0)}));const hd=riders.list.map(({E})=>({g:{v0:E.va,ni:E.ni,it:gl.UNSIGNED_INT,nv:0},m:new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,...E.O,1])}));bakeAO([{g:c.body},...wl,...riders.list.map(r=>({g:r.g})),...hd]);bakeHeads(riders.list.map(r=>r.E),[c.body,...riders.list.map(r=>r.g)])};

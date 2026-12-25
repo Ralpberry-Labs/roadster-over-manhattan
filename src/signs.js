@@ -1,13 +1,13 @@
-import{tex}from'./gl.js';
-export function signs(){const c=document.createElement('canvas');c.width=2048;c.height=2048;const g=c.getContext('2d');g.scale(2,2);g.fillStyle='#000';g.fillRect(0,0,1024,1024);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
+import{sheet,paint}from'./gl.js';
+export function signs(){const[c,g]=sheet(2048,2048);g.scale(2,2);g.fillStyle='#000';g.fillRect(0,0,1024,1024);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
  const N=['DELI & GRILL','BAGELS','PIZZA','COFFEE','HARDWARE','FLOWERS','BOOKS','TAILOR','WINE & SPIRITS','PHARMACY','BARBER','LAUNDROMAT','DINER','SHOE REPAIR','GROCERY','OPTICAL','RAMEN','BAKERY','LOCKSMITH','NAILS','CLEANERS','STATIONERY','JEWELRY','ESPRESSO BAR','TACOS','NOODLE HOUSE','RECORDS','FURNITURE','FRAMES','ICE CREAM','STEAK HOUSE','JAZZ CLUB','THEATRE','GALLERY','CAMERA','BICYCLES','PARKING','STORAGE','LIGHTING','TILE & STONE','FISH MARKET','BUTCHER','SALAD CO.','JUICE','PHO','SUSHI','DUMPLINGS','FALAFEL','CARPETS','UPHOLSTERY','PIANOS','CIGARS','NEWS','TOYS','HATS','UNIFORMS','EAST SIDE BANK','CREDIT UNION','YOGA','HOTEL'];
  const F=['900 40px Helvetica','700 38px Georgia','italic 700 40px Georgia','800 40px Futura','700 40px "Avenir Next"','700 42px "Gill Sans"','700 38px "American Typewriter"','900 38px "Arial Narrow"'];
  N.forEach((s,i)=>{g.save();g.translate((i%4)*256+128,Math.floor(i/4)*64+33);g.font=F[(i*5+(i>>3))%F.length];const w=g.measureText(s).width;g.scale(Math.min(1.25,238/w),1);g.fillText(s,0,0);g.restore()});
  /* the last row is the Washington Arch's own words */['LET US RAISE A STANDARD TO','WHICH THE WISE AND THE HONEST','CAN REPAIR · THE EVENT IS IN','THE HAND OF GOD · WASHINGTON'].forEach((s,i)=>{g.save();g.translate(i*256+128,15*64+33);g.font='700 30px "Trajan Pro","Times New Roman",serif';g.scale(238/g.measureText(s).width,1.25);g.fillText(s,0,0);g.restore()});
- return tex(2048,2048,'R8',{src:c,flip:true,mips:true,aniso:8})}
+ return paint(c,'R8',{flip:true,mips:true,aniso:8})}
 
 // everything painted, printed or sprayed in the city: 16 tiles with see-through parts, drawn here
-export function prints(){const c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d');let sd=77;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+export function prints(){const[c,g]=sheet(2048,2048);let sd=77;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
  const T=(i,f)=>{g.save();g.beginPath();g.rect((i%4)*512,(i>>2)*512,512,512);g.clip();g.translate((i%4)*512,(i>>2)*512);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';f();g.restore()};
  const fat='900 %px "Arial Rounded MT Bold","Marker Felt","Cooper Black",Impact,sans-serif',mk='700 %px "Marker Felt","Chalkduster","Comic Sans MS",cursive';const F=(f,n)=>f.replace('%',n);
  const cloud=(col,n=26)=>{g.fillStyle=col;for(let i=0;i<n;i++){g.beginPath();g.arc(60+r()*392,150+r()*220,40+r()*52,0,7);g.fill()}};
@@ -32,4 +32,4 @@ export function prints(){const c=document.createElement('canvas');c.width=c.heig
  T(13,()=>{const L=g.createLinearGradient(0,0,0,512);L.addColorStop(0,'#f7f7f5');L.addColorStop(1,'#cfd8dc');g.fillStyle=L;g.fillRect(0,0,512,512);g.fillStyle='#17212b';g.font='300 84px "Avenir Next",Helvetica';g.fillText('linen',256,150);g.fillStyle='#8aa29e';g.fillRect(96,250,320,150);g.fillStyle='#dfe6e0';g.fillRect(96,235,320,60);g.fillStyle='#17212b';g.font='400 26px "Avenir Next",Helvetica';g.fillText('beds, delivered to your walk-up',256,452)});
  T(14,()=>{g.fillStyle='#1b1033';g.fillRect(0,0,512,512);for(let i=0;i<90;i++){g.fillStyle=`rgba(255,255,255,${.2+.8*r()})`;g.fillRect(r()*512,r()*330,2,2)}g.fillStyle='#ff5c8a';g.beginPath();g.arc(256,360,120,Math.PI,0);g.fill();g.fillStyle='#ffe29a';g.font='900 66px Futura,Helvetica';g.fillText('NIGHTLINE',256,130);g.font='700 40px Futura,Helvetica';g.fillText('98.7 FM',256,200);g.fillStyle='#0e0820';g.fillRect(0,360,512,152)});
  T(15,()=>{g.fillStyle='#0d6b4f';g.fillRect(0,0,512,512);g.fillStyle='#fffbe8';g.font='900 82px "Arial Rounded MT Bold",Helvetica';g.fillText('green',256,170);g.fillText('grocer',256,256);g.fillStyle='#ffb703';for(let i=0;i<9;i++){g.beginPath();g.arc(72+i*46,392+(i%2)*26,30,0,7);g.fill()}g.fillStyle='#fffbe8';g.font='600 27px Helvetica';g.fillText('open till late, every corner',256,470)});
- return tex(2048,2048,'RGBA8',{src:c,flip:true,mips:true,aniso:8})}
+ return paint(c,'RGBA8',{flip:true,mips:true,aniso:8})}

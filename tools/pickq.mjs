@@ -1,0 +1,11 @@
+// Taps through the quality switch on a phone and checks that the choice sticks, also after a reload: node tools/pickq.mjs
+import{chrome}from'./chrome.mjs';import path from'path';const root=path.resolve(import.meta.dirname,'..');
+const b=await chrome({headless:'new',protocolTimeout:50000});setTimeout(()=>{console.log('TIME');b.process().kill('SIGKILL');process.exit(2)},70000);const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message.slice(0,300)));
+await p.setUserAgent('Mozilla/5.0 (Linux; Android 16; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Mobile Safari/537.36');await p.setViewport({width:844,height:390,deviceScaleFactor:3,isMobile:true,hasTouch:true});const wait=ms=>new Promise(r=>setTimeout(r,ms)),up=()=>p.waitForFunction('window.ready||window.failed||window.__no',{timeout:60000,polling:100});
+const S=()=>p.evaluate(()=>[game.quality.level,game.quality.fixed,...game.fps().slice(0,4).map(v=>+v.toFixed(2)),[...document.querySelectorAll('[data-q]')].map(b=>b.getAttribute('aria-checked')==='true'?b.textContent:'').join(''),document.getElementById('say').textContent]);
+const tap=async s=>{const e=await p.$(s);await e.tap();await wait(700)};let bad=0;const ok=(n,c,s)=>{if(!c)bad++;console.log((c?'ok    ':'WRONG ')+n,JSON.stringify(s))};
+await p.goto(process.env.URL||'file://'+root+'/dist/index.html');await up();await wait(1500);let s=await S();ok('starts on Auto',!s[1]&&s[6]==='Auto',s);
+await tap('#bar [data-a=help]');await p.screenshot({path:root+'/shots/pickq.jpg',type:'jpeg',quality:86});
+await tap('[data-q="0"]');s=await S();ok('Light',s[0]===0&&s[1]&&s[6]==='Light',s);await tap('[data-q="3"]');await wait(1500);s=await S();const full=844*3*.99;ok('Best, every dot of the screen',s[0]===3&&s[1]&&s[4]>=full&&s[6]==='Best',s);await wait(4000);s=await S();ok('still Best after a while',s[0]===3&&s[4]>=full,s);
+await p.reload();await up();await wait(1200);s=await S();ok('still Best after a reload',s[0]===3&&s[1]&&s[4]>=full&&s[6]==='Best',s);
+await p.evaluate(()=>{document.body.classList.remove('quiet')});await tap('#bar [data-a=help]');await tap('[data-q=""]');s=await S();ok('Auto again',!s[1]&&s[6]==='Auto',s);console.log(bad?bad+' WRONG':'ALL RIGHT',JSON.stringify(b.stats()));b.process().kill('SIGKILL');process.exit(bad?1:0);

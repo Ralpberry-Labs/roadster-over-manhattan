@@ -21,7 +21,7 @@ float jn(float d,float w,float px){return smoothstep(w+px*.6,w-px*.6,abs(d))*min
 /* 0 white 1 lane dash 2 yellow 4 cycle lane 5 arrow 6 bus lane 7 hatching | 8 wheel paths and oil 9 trench repair 10 manhole 11 gully grate 12 steel plate 13 BUS 14 ONLY 15 cellar doors 16 subway grating 17 kerb damp */
 void main(){int k=int(vK.z);float al=1.;vec2 p=vP.xz,q=vU/vK.xy,m=vU-vK.xy*.5;float w=fbm(p*2.7+vK.w*9.)*.62+vn(p*19.)*.38;float d=length(vP-uCam),px=d*uPix/max(.08,abs(vP.y-uCam.y)/d),ro=.75,mt=M_DIFF,nf=1.-smoothstep(.008,.05,px);vec3 n=vec3(0,1,0),c=vec3(.62,.62,.59);
  if(k<8||k==13||k==14){if(k==1&&mod(vU.y,12.)>3.05)discard;if(k==2)c=vec3(.56,.33,.03);if(k==4)c=vec3(.085,.21,.105);if(k==5){float ax=abs(q.x-.5);bool on=q.y<.62?ax<.09:ax<(1.-q.y)*1.1;if(!on)discard;}if(k==6)c=vec3(.33,.088,.060);if(k==7&&(fract((vU.x+vU.y)*.55)>.42&&vU.x>.12&&vU.x<vK.x-.12))discard;
-  if(k>=13){vec2 g=k==13?vec2(2.,2.):vec2(3.,2.);float a=texture(tDec,(g+vec2(q.x,1.-q.y))*vec2(.25,.125)).a;if(a<.5)discard;}
+  if(k>=13){vec2 g=k==13?vec2(2.,2.):vec2(3.,2.);float a=TX(tDec,(g+vec2(q.x,1.-q.y))*vec2(.25,.125)).a;if(a<.5)discard;}
   float wear=k==4||k==6?.24:.34+.2*vK.w;float cr=abs(vn(p*.95+vec2(vn(p*3.1+3.),vn(p*3.1+5.))*.55)-.5);if(px<.10){if(w<wear||cr<.012)discard;}else{al=.80;}c*=.62+.46*w;c*=1.-.25*nf*vn(p*37.);}
  else if(k==8){// where the tyres run the stones are polished pale, between them oil drips
   float x=q.x-.5,tr=exp(-pow((abs(x)-.27)/.085,2.)),oil=exp(-pow(x/.10,2.));float v=.5+.5*fbm(vec2(vU.x*1.3,vU.y*.09)+vK.w*30.);al=(tr*.36+oil*.46)*v*(.45+.75*w);c=tr*.36>oil*.46?vec3(.150,.146,.138):vec3(.026,.025,.024);ro=tr>oil?.70:.55;al*=smoothstep(0.,6.,vU.y)*smoothstep(0.,6.,vK.y-vU.y);}
@@ -115,7 +115,7 @@ function gen(b){const A={};const r=rng(b.cx*7349+b.cz*911+17);const nearS=Math.a
 export function signal(e,node){const n=city.N[node],d=dirAt(e,city.inc[node].find(q=>q[0]===e)[1]);const ns=Math.abs(d[1])>Math.abs(d[0]);const wave=fr(n[1]/(64*10.5)*(e.dir===2?1:1)+n[0]*.0011);return fr(wave+(ns?0:.5))*.9999}
 const dist=(b,p)=>Math.hypot(Math.max(b[0]-p[0],0,p[0]-b[3]),Math.max(b[2]-p[2],0,p[2]-b[5]));
 let last=0;
-export function ensure(p,all){const l=[];for(const b of blocks.values()){const d=Math.hypot(Math.max(0,Math.abs(b.cx-p[0])-128),Math.max(0,Math.abs(b.cz-p[2])-128));b.d=d;if(d<1500&&!b.L)l.push(b);else if(d>2600&&b.L){dropBlobs(b.vb);gl.deleteBuffer(b.vb);for(const k in b.L)for(const v of['v','v2','v3','v4'])if(b.L[k][v])gl.deleteVertexArray(b.L[k][v]);b.L=null}}l.sort((a,b)=>a.d-b.d);const t0=performance.now();let c=0;for(const b of l){gen(b);c++;if(!all&&performance.now()-t0>(b.d<300?9:4))break}return l.length-c}
+export function ensure(p,all,reach=1500){const l=[];for(const b of blocks.values()){const d=Math.hypot(Math.max(0,Math.abs(b.cx-p[0])-128),Math.max(0,Math.abs(b.cz-p[2])-128));b.d=d;if(d<reach&&!b.L)l.push(b);else if(d>2600&&b.L){dropBlobs(b.vb);gl.deleteBuffer(b.vb);for(const k in b.L)for(const v of['v','v2','v3','v4'])if(b.L[k][v])gl.deleteVertexArray(b.L[k][v]);b.L=null}}l.sort((a,b)=>a.d-b.d);const t0=performance.now();let c=0;for(const b of l){gen(b);c++;if(!all&&performance.now()-t0>(b.d<300?9:4))break}return l.length-c}
 export function steamNear(p,r){const o=[];for(const b of blocks.values())if(b.steam&&b.L&&b.d<r+200)for(const s of b.steam){if(Math.hypot(s[0]-p[0],s[2]-p[2])<r)o.push(s)}return o}
 let act=[];
 function prep(p){ensure(p,R.film);act=[];for(const b of blocks.values())if(b.L&&b.d<2000)act.push(b);act.sort((a,b)=>a.d-b.d)}

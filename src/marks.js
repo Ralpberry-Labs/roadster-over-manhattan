@@ -1,8 +1,8 @@
 // Hand-built landmarks: the bridges, the Chrysler crown, Washington Arch, Liberty, and the screens of Times Square.
-import{gl,use,prog,buf,V,tex,rng,lerp}from'./gl.js';import{Geo,MAT,pInst,pInstS}from'./mesh.js';import{R,boxVis}from'./render.js';import{G}from'./props.js';import{LIB}from'./shore.js';import{flatiron}from'./flat.js';import{arch}from'./arch.js';import{initTimes,drawTimes}from'./times.js';
+import{gl,use,prog,buf,V,tex,rng,lerp}from'./gl.js';import{Geo,MAT,pInst,pInstS,slim}from'./mesh.js';import{R,boxVis}from'./render.js';import{G}from'./props.js';import{LIB}from'./shore.js';import{flatiron}from'./flat.js';import{arch}from'./arch.js';import{initTimes,drawTimes}from'./times.js';
 import{queue,state,add as put3,flush}from'./pick.js';import{useCar,blobs,CLOD}from'./cars.js';
 const{DIFF,GLASS,PAINT,METAL,GOLD}=MAT;const list=[];
-const add=(g,p,bb,o={})=>{g.build();g.v0=g.vao(buf(new Float32Array([p[0],p[1],p[2],o.ry||0,1,1,1,0])));list.push({g,bb,p,ry:o.ry||0,far:o.far||1e9,noSh:o.noSh})};R.marks=list;
+const add=(g,p,bb,o={})=>{slim(g.build(),true);g.v0=g.vao(buf(new Float32Array([p[0],p[1],p[2],o.ry||0,1,1,1,0])));list.push({g,bb,p,ry:o.ry||0,far:o.far||1e9,noSh:o.noSh})};R.marks=list;
 const STONE={mat:DIFF,col:[.40,.345,.275],ro:.9,tint:26,em:0},STEEL=c=>({mat:DIFF,col:c,ro:.6,tint:28,em:0}),ROAD={mat:DIFF,col:[.075,.074,.073],ro:.9,tint:27,em:0};
 // a wall pierced by arches, extruded between z0 and z1
 function archWall(o,x0,x1,y0,y1,z0,z1,opens,N=18){const top=(q,x)=>{const h=q.w/2,u=Math.min(1,Math.abs(x-q.x)/h);return q.point?q.s+q.r*Math.sqrt(Math.max(0,1-Math.pow(u,1.45))):q.s+q.r*Math.sqrt(Math.max(0,1-u*u))};const cuts=[x0];for(const q of opens)cuts.push(q.x-q.w/2,q.x+q.w/2);cuts.push(x1);

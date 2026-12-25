@@ -1,6 +1,6 @@
 // Everything the car must not touch, as numbers: buildings, landmarks, street furniture, trees, traffic, people, boats and birds.
 // hit(x,y,z,t) answers one question fast: is the car's place free, t seconds from now? The pilot in pilot.js asks it thousands of times a second.
-import{R}from'./render.js';import{G}from'./props.js';import{raw,hAt}from'./fly.js';import{CARS}from'./cars.js';import{movers}from'./sim.js';import{folkNow}from'./folk.js';import{boatsNow}from'./boats.js';import{bridgeCars}from'./marks.js';
+import{R}from'./render.js';import{G}from'./props.js';import{raw,hAt,boxes}from'./fly.js';import{CARS}from'./cars.js';import{movers}from'./sim.js';import{folkNow}from'./folk.js';import{boatsNow}from'./boats.js';import{bridgeCars}from'./marks.js';
 const TS=256,TN=128,PAD=4,BIN=2,Y0=-4,WORDS=9,floor=Math.floor,hypot=Math.hypot;
 // how much room the car wants: sideways from an object, below its wheels, above its wheels
 export const ROOM={side:1.75,under:.9,over:1.9,ground:1,roof:2.2,head:1.5};
@@ -9,7 +9,9 @@ const tiles=new Map(),key=(x,z)=>(x+512)*1024+z+512;let lk=-1,lt=null;
 function heights(tx,tz){const N=TN+2*PAD,a=new Float32Array(N*N);for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const q=raw(tx+i,tz+j),x0=Math.max(0,i*TN+PAD),x1=Math.min(N,(i+1)*TN+PAD),z0=Math.max(0,j*TN+PAD),z1=Math.min(N,(j+1)*TN+PAD);for(let z=z0;z<z1;z++)for(let x=x0;x<x1;x++)a[z*N+x]=q[(z-PAD-j*TN)*TN+x-PAD-i*TN]}
  const grow=r=>{const b=new Float32Array(N*N),o=new Float32Array(TN*TN);for(let z=0;z<N;z++)for(let x=PAD;x<N-PAD;x++){let m=0;for(let k=-r;k<=r;k++)m=Math.max(m,a[z*N+x+k]);b[z*N+x]=m}for(let z=0;z<TN;z++)for(let x=0;x<TN;x++){let m=0;for(let k=-r;k<=r;k++)m=Math.max(m,b[(z+PAD+k)*N+x+PAD]);o[z*TN+x]=m}return o};
  const wide=()=>{const o=new Float32Array(TN*TN);for(let z=0;z<TN;z++)for(let x=0;x<TN;x++){let m=0;for(let j=-2;j<3;j++){const w=j*j===4?1:2,r=(z+PAD+j)*N+x+PAD;for(let i=-w;i<=w;i++){const v=a[r+i];if(v>m)m=v}}o[z*TN+x]=m}return o};return[grow(1),wide(),grow(3)]}
-function tileAt(tx,tz){const k=key(tx,tz);if(k===lk)return lt;let t=tiles.get(k);if(!t){const[h,w,s]=heights(tx,tz);t={tx,tz,h,w,s,b:null,m:null,o:null};tiles.set(k,t);marksInto(t)}lk=k;lt=t;return t}
+// while the pilot only imagines a flight, squares that are not ready yet count as empty: working one out would make the picture stumble
+let ready=false;export const only=v=>{ready=v};
+function tileAt(tx,tz){const k=key(tx,tz);if(k===lk)return lt;let t=tiles.get(k);if(!t){if(ready)return null;const[h,w,s]=heights(tx,tz);t={tx,tz,h,w,s,b:null,m:null,o:null};tiles.set(k,t);marksInto(t)}lk=k;lt=t;return t}
 // landmarks: which 2 m slices of height are taken in every 2 m square, so the car can fly under a bridge and through the arch
 let L=null;export function points(P,I,step,f){for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],n=Math.max(1,Math.ceil(Math.max(hypot(ux,uy,uz),hypot(vx,vy,vz),hypot(ux-vx,uy-vy,uz-vz))/step));for(let p=0;p<=n;p++)for(let q=0;q<=n-p;q++)f(P[a]+(ux*p+vx*q)/n,P[a+1]+(uy*p+vy*q)/n,P[a+2]+(uz*p+vz*q)/n)}}
 const marks=()=>L||(L=(R.marks||[]).map(m=>({m,done:false})));
@@ -40,16 +42,16 @@ export function track(p){mk=0;mh.fill(-1);ox=p[0]-MN*MC/2;oz=p[2]-MN*MC/2;live=p
  for(const g of ships.gulls||[])if(Math.abs(g[1]-p[1])<40)madd(g[0],g[2],2,g[1]-2.4,g[1]+1.4,g[3],g[4])}
 // ---- the one question. 0 = free, 1 building or ground, 2 landmark, 3 street or roof object, tree, 4 something that moves
 export let why=0;
-export function hit(x,y,z,t=0){const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,tz),lx=x-tx*TS,lz=z-tz*TS,c=(lz/2|0)*TN+(lx/2|0),h=T.h[c];if(y<(h>0?h+ROOM.roof:ROOM.ground)-.02)return why=1;
+export function hit(x,y,z,t=0){const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,tz);if(!T)return y<ROOM.ground-.02?why=1:0;const lx=x-tx*TS,lz=z-tz*TS,c=(lz/2|0)*TN+(lx/2|0),h=T.h[c];if(y<(h>0?h+ROOM.roof:ROOM.ground)-.02)return why=1;
  if(T.b){const w=T.b.get(c);if(w){const a=Math.max(0,floor((y-ROOM.under-Y0)/BIN)),b=floor((y+ROOM.over-Y0)/BIN);for(let i=a;i<=b;i++)if(w[i>>5]>>>(i&31)&1)return why=2}}
  const O=T.o;if(O){let e=O.head[(lz/4|0)*64+(lx/4|0)];while(e>=0){const j=e*5,d=O.d,dx=lx-d[j],dz=lz-d[j+1];if(y<d[j+4]&&y>d[j+3]&&dx*dx+dz*dz<d[j+2])return why=3;e=O.next[e]}}
  if(mk){const i=floor((x-ox)/MC),j=floor((z-oz)/MC);if(i>=0&&j>=0&&i<MN&&j<MN){let e=mh[j*MN+i];while(e>=0){const q=e*8,dx=x-md[q],dz=z-md[q+1];if(t>=md[q+5]&&t<md[q+6]&&y<md[q+4]&&y>md[q+3]&&dx*dx+dz*dz<md[q+2])return why=4;e=mn[e]}}}
  for(const s of ships){const dx=x-s.x-s.d[0]*s.v*t,dz=z-s.z-s.d[1]*s.v*t,u=Math.abs(dx*s.d[0]+dz*s.d[1]),w=Math.abs(dx*s.d[1]-dz*s.d[0]);if(u<s.l+3&&w<s.w+3&&y<s.h+2)return why=4}
  return 0}
 // the surface under the car: street, roof or whatever it would come down on
-export function floorAt(x,y,z){const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,tz),h=T.h[((z-tz*TS)/2|0)*TN+((x-tx*TS)/2|0)];return h>0?h+ROOM.roof:ROOM.ground}
+export function floorAt(x,y,z){const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,tz);if(!T)return ROOM.ground;const h=T.h[((z-tz*TS)/2|0)*TN+((x-tx*TS)/2|0)];return h>0?h+ROOM.roof:ROOM.ground}
 // how close to a wall: 0 plenty of room, 1 a bit close, 2 too close for comfort
-export function close(x,y,z){const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,tz),c=((z-tz*TS)/2|0)*TN+((x-tx*TS)/2|0);return T.w[c]>y-1.5?2:T.s[c]>y-1.5?1:0}
+export function close(x,y,z){const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,tz);if(!T)return 0;const c=((z-tz*TS)/2|0)*TN+((x-tx*TS)/2|0);return T.w[c]>y-1.5?2:T.s[c]>y-1.5?1:0}
 // the last check, with the car's real outline: would it actually touch something here?
 const CW=1.05,CL=2.3,CH=1.35,OUT=[[CW,CL],[CW,0],[CW,-CL],[0,-CL],[-CW,-CL],[-CW,0],[-CW,CL],[0,CL],[0,0]];
 export function touch(x,y,z,yaw){const c=Math.cos(yaw),s=Math.sin(yaw);if(y<.12)return why=1;for(const[u,v]of OUT){const X=x+u*c+v*s,Z=z-u*s+v*c;if(hAt(X,Z)>y-.15)return why=1;const tx=floor(X/TS),tz=floor(Z/TS),T=tileAt(tx,tz);if(T.m){const w=T.m.get(((Z-tz*TS)/2|0)*TN+((X-tx*TS)/2|0));if(w){const a=Math.max(0,floor((y-Y0)/BIN)),b=floor((y+CH-Y0)/BIN);for(let i=a;i<=b;i++)if(w[i>>5]>>>(i&31)&1)return why=2}}}
@@ -58,8 +60,11 @@ export function touch(x,y,z,yaw){const c=Math.cos(yaw),s=Math.sin(yaw);if(y<.12)
  if(mk)for(let i=-1;i<2;i+=2)for(let j=-1;j<2;j+=2){const a=floor((x+i*2-ox)/MC),b=floor((z+j*2-oz)/MC);if(a<0||b<0||a>=MN||b>=MN)continue;let e=mh[b*MN+a];while(e>=0){const q=e*8;if(md[q+5]<=0&&y<md[q+4]-(md[q+7]?ROOM.head:ROOM.under)+.1&&y+CH>md[q+3]+ROOM.over-.1&&near(x-md[q],z-md[q+1],md[q+7]||.2))return why=4;e=mn[e]}}
  return 0}
 // the highest roof within about seven metres
-export function roofAt(x,z){const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,tz);return T.s[((z-tz*TS)/2|0)*TN+((x-tx*TS)/2|0)]}
+export function roofAt(x,z){const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,tz);if(!T)return farAt(x,z);return T.s[((z-tz*TS)/2|0)*TN+((x-tx*TS)/2|0)]}
+// the whole city in rough strokes: the highest thing in and around every 32 m square, for a fast car that has to look kilometres ahead
+const FC=32,FX=-5200,FZ=-18000,FW=350,FH=910;let FG=null;function rough(){FG=new Float32Array(FW*FH);const add=(h,a,b,c,d,m=16)=>{const x0=Math.max(0,floor((a-m-FX)/FC)),x1=Math.min(FW-1,floor((c+m-FX)/FC)),z0=Math.max(0,floor((b-m-FZ)/FC)),z1=Math.min(FH-1,floor((d+m-FZ)/FC));for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const i=z*FW+x;if(FG[i]<h)FG[i]=h}};boxes(add);for(const m of R.marks||[]){const b=m.bb;add(b[4],b[0],b[2],b[3],b[5])}for(const c of R.treeCells||[])add(18,c.bb[0],c.bb[2],c.bb[3],c.bb[5],0)}
+export function farAt(x,z){if(!FG)rough();const i=floor((x-FX)/FC),j=floor((z-FZ)/FC);return i<0||j<0||i>=FW||j>=FH?0:FG[j*FW+i]}
 // get the neighbourhood ready a little at a time, always ahead of the car: at most one job per frame
-export function warm(p,f=[0,0,0],all){const cx=floor((p[0]+f[0]*120)/TS),cz=floor((p[2]+f[2]*120)/TS);let n=0;for(const l of marks()){const b=l.m.bb;if(!l.done&&p[0]>b[0]-900&&p[0]<b[3]+900&&p[2]>b[2]-900&&p[2]<b[5]+900){carve(l);if(!all)return 1;n++}}
+export function warm(p,f=[0,0,0],all,v=0){const a=Math.min(560,Math.max(120,v*1.7)),cx=floor((p[0]+f[0]*a)/TS),cz=floor((p[2]+f[2]*a)/TS);let n=0;for(const l of marks()){const b=l.m.bb;if(!l.done&&p[0]>b[0]-900&&p[0]<b[3]+900&&p[2]>b[2]-900&&p[2]<b[5]+900){carve(l);if(!all)return 1;n++}}
  for(let r=0;r<3;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const k=key(cx+i,cz+j);let t=tiles.get(k);if(!t){if(!all){if(raw(cx+i,cz+j,true))return 1;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(raw(cx+i+a,cz+j+b,true))return 1}t=tileAt(cx+i,cz+j);if(!all)return 1;n++}if(r<2&&(!t.o||!t.full&&performance.now()-(t.at||0)>700)){fill(t);t.at=performance.now();if(!all)return 1;n++}}
  if(tiles.size>90)for(const[k,t]of tiles)if(hypot(t.tx-cx,t.tz-cz)>6){tiles.delete(k);lk=-1}return n}

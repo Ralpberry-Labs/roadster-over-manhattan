@@ -1,5 +1,5 @@
 // Real blades of grass and curled fallen leaves around the camera. Nothing is stored: every blade is placed by arithmetic, on whatever the ground map says is lawn.
-import{quality as QL}from'./quality.js';import{gl,prog,use,tex,fbo,to,lib}from'./gl.js';import{R,boxVis}from'./render.js';
+import{quality as QL}from'./quality.js';import{gl,prog,use,tex,fbo,to,lib,PHONE}from'./gl.js';import{R,boxVis}from'./render.js';
 const pCls=prog('cls',`
 #include common
 layout(location=0) in vec4 a0;uniform vec3 uCM;flat out float fC;void main(){fC=a0.w;gl_Position=vec4((a0.xz-uCM.xy)/uCM.z*2.,.5+a0.y*.1,1.);}`,`
@@ -42,7 +42,7 @@ in vec3 vN,vP;in vec2 vU;flat in vec4 vK;${LS}
 void main(){float rb,s=shape(vU,vK.x*7.-floor(vK.x*7.),rb);if(s<0.)discard;float h=vK.z,g=vK.w,t=vK.x*7.-floor(vK.x*7.);vec3 c=t>.86?vec3(.50,.36,.035):h<.42?vec3(.40,.225,.045):h<.66?vec3(.30,.115,.032):h<.84?vec3(.205,.125,.062):vec3(.40,.31,.085);c*=.55+.75*g;c=mix(c,c*vec3(1.35,1.30,1.05),smoothstep(.030,.008,rb));c*=1.-.45*smoothstep(.10,.0,s);c=mix(c,vec3(.075,.045,.022),smoothstep(.62,.78,vn(vU*3.1+vK.xy*40.))*.75);vec3 n=normalize(vN);if(dot(n,uCam-vP)<0.){n=-n;c=c*.75+vec3(.05,.045,.03);}gb(c,M_LEAF,n,.6,vec3(0),.85,1.,vP);}`);
 const pLfS=prog('fallens',LV,`in vec2 vU;flat in vec4 vK;${LS}
 void main(){float r,s=shape(vU,vK.x*7.-floor(vK.x*7.),r);if(s<0.)discard;}`);
-const S=8,SZ=176,TX=1600;let t,f,cm=null,city,polys=[],tiles=new Map(),vao;
+const S=8,SZ=176,TX=PHONE?800:1600;let t,f,cm=null,city,polys=[],tiles=new Map(),vao;
 export function initGrass(c){city=c;t=tex(TX,TX,'R16F',{near:true});const d=tex(TX,TX,'DEPTH_COMPONENT32F',{near:true});f=fbo([t],d);vao=gl.createVertexArray();
  for(const[cl,q]of c.ground)if(cl>=3&&cl<=5){const b=[1e9,1e9,-1e9,-1e9];for(let i=0;i<q.length;i+=2){b[0]=Math.min(b[0],q[i]);b[1]=Math.min(b[1],q[i+1]);b[2]=Math.max(b[2],q[i]);b[3]=Math.max(b[3],q[i+1])}polys.push([cl,q,b])}
  (R.pre||(R.pre=[])).push(map);R.parts.push({draw,shadow})}

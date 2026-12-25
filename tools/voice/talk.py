@@ -1,112 +1,28 @@
-# The parody talk. Every word is ours, built on ideas the two really like to talk about. The voices are computer-made: designed voices, shaped to measured numbers
-# (pitch, pace, pauses, throat size, tone). No recording of either man is used as a voice.
-# (name, where it fits best, [(who, how to play it, line), ...])
-E,J='E','J'
-SCENES=[
-('lunch',None,[(J,'amused, suspicious, drawing it out',"So... when you said, let's grab lunch... you meant, at altitude."),
- (E,'deadpan, thoughtful, halting',"Well, if you... if you reason from first principles, um... lunch is just energy intake. The altitude is a free variable."),
- (J,'laughing, warm',"I washed dishes at Denny's. I promise you, nobody, nobody ever ordered by altitude!")]),
-('tunnel','streets',[(E,'thoughtful, halting, low-key',"The thing about a city is, it's a... it's a three-dimensional object, with a two-dimensional transport system. So, um... obviously, you get traffic."),
- (J,'teasing',"And your solution was tunnels."),
- (E,'flat, sincere',"Right. And then I thought, what's... what's the opposite of a tunnel?"),
- (J,'delighted with his own pun, laughing',"You got bored of boring!"),
- (E,'amused in spite of himself',"That's... okay. That's pretty good.")]),
-('wings',None,[(J,'curious, a little nervous',"No propeller. No wings. What is holding us up?"),
- (E,'matter-of-fact',"The best part is no part. Um... so we deleted the wings."),
- (J,'suspicious',"And what did you add?"),
- (E,'deadpan',"Confidence, mostly."),
- (J,'laughing, admitting it',"You know what? I've shipped products on that!")]),
-('simulation','high',[(E,'philosophical, slow, halting',"I think the odds that we're in base reality are, uh... one in billions. I mean, look at this. It's... it's suspiciously well rendered."),
- (J,'proud, playful',"Of course it is! Who do you think sold them the chips?"),
- (E,'considering it seriously',"Huh. That would explain the frame rate."),
- (J,'gleeful salesman',"The more universes you simulate... the more you save!")]),
-('thirty',None,[(J,'sincere, confiding',"You know, every morning, I still wake up and think... we are thirty days from going out of business."),
- (E,'dry',"You're worth more than most countries."),
- (J,'exasperated, funny',"That is exactly what makes it stressful! Countries don't have earnings calls!")]),
-('resilience',None,[(J,'earnest, fatherly',"Resilience. You can't teach it. You have to suffer... a little."),
- (E,'flat',"I've, um... I've slept on a factory floor."),
- (J,'gently teasing',"I said, a little.")]),
-('roadmap',None,[(J,'businesslike, playful',"So, when does this ship?"),
- (E,'confident, flat',"Next year."),
- (J,'skeptical, amused',"In which reference frame?"),
- (E,'thinking it through out loud, halting',"I mean, if you're... if you're going near the speed of light, um... it's basically tomorrow."),
- (J,'deadpan',"So the roadmap is relativistic.")]),
-('sun','high',[(E,'admiring, slow',"The sun is, uh... it's a giant fusion reactor in the sky. And it just works. No maintenance."),
- (J,'mock-serious warning',"Careful. That is a competitor, with zero marginal cost."),
- (E,'dry, adding to it',"And a, um... a four and a half billion year track record."),
- (J,'leaning in, sly',"Okay. But does it do inference?")]),
-('intelligence',None,[(J,'keynote speaker, building up',"You used to put in coal, and out came electricity. And so now, you put in electricity... and out comes intelligence!"),
- (E,'dry',"Some of it."),
- (J,'laughing',"Some of it! The rest is social media."),
- (E,'awkward',"I, um... I own one of those."),
- (J,'sweetly',"I know. I was being polite.")]),
-('jacket',None,[(E,'analytical, flat',"The jacket is adding, um... about three percent drag."),
- (J,'mock offended, proud',"The jacket is load-bearing! I take it off... and the stock drops."),
- (E,'concerned, in engineering mode',"That's, um... that's a single point of failure.")]),
-('grass','park',[(J,'full of wonder',"Eight hundred acres of grass. In the most expensive city on Earth. And nobody optimized it away!"),
- (E,'quiet, sincere',"Yeah. It's, um... it's the one part I wouldn't delete."),
- (J,'touched, teasing',"Look at you. Sentimental!"),
- (E,'low, quick',"Don't... don't tell the robots.")]),
-('liberty','harbor',[(J,'moved, smiling',"Two immigrants. In a flying car. Over the Statue of Liberty!"),
- (E,'dry',"Yeah. It's, um... it's almost too on the nose."),
- (J,'laughing',"The writers of this simulation are not subtle!")]),
-('backup',None,[(E,'earnest, visionary, halting',"You want consciousness to be, um... multi-planetary. You want a backup."),
- (J,'bright, cheerful',"I love backup! Backup is two data centers.")]),
-('demand',None,[(E,'grave, halting',"A.I. is, um... it's either the best thing that ever happens to us, or... or the last thing."),
- (J,'cheerful businessman',"So, strong demand in both cases!"),
- (E,'dry',"That's, uh... that's one way to read it.")]),
-('deadlines',None,[(J,'proud, teaching',"We never ask, how fast is the competition. We ask, how fast is physics?"),
- (E,'flat',"That's, um... that's what I do with deadlines."),
- (J,'laughing, correcting him',"No, no, no. With deadlines, you ask, how fast is fiction.")]),
-('brakes',None,[(E,'matter-of-fact',"If you're not adding back ten percent of the parts, you're, um... you're not deleting enough."),
- (J,'wary',"And what did you have to add back?"),
- (E,'flat',"The brakes."),
- (J,'alarmed',"When?"),
- (E,'honest, a little sheepish',"Um... pretty recently.")]),
-('hard',None,[(J,'self-mocking, warm',"How hard can it be! I ask myself that every single time. And every time, the answer is... so much harder than that."),
- (E,'dry, agreeing',"Yeah. Ignorance is, um... it's a renewable resource.")]),
-('aliens','high',[(J,'curious',"You ever wonder why we've never met any aliens?"),
- (E,'grave, then dry',"Well, either we're alone, which is, um... kind of terrifying. Or... they looked at our group chat."),
- (J,'laughing',"And left us on read!")]),
-('leadership',None,[(J,'gleeful showman',"You see? The more you fly... the more you save!"),
- (E,'dry',"That's... that's not how money works."),
- (J,'serene',"It's not arithmetic. It's leadership.")]),
-('physics',None,[(J,'storyteller, playful',"Moore's Law is finished, you know. And so we stopped waiting for physics... and we started negotiating with it."),
- (E,'genuinely curious',"How's, uh... how's that going?"),
- (J,'sighing, amused',"Physics has very good lawyers.")]),
-('weather',None,[(J,'proud',"I have sixty people reporting to me. No one-on-ones!"),
- (E,'deadpan',"I just, um... I walk around until something's on fire."),
- (J,'curious',"And then?"),
- (E,'deadpan',"Then I... I delete that part."),
- (J,'laughing',"That is not management. That is weather!")]),
-('land',None,[(J,'suddenly careful',"So... how do we land?"),
- (E,'it slowly dawns on him',"That's, um... that's a version two feature.")]),
-]
-# quick reactions to what the car does: (what happens, lines)
-QUIPS=[
-('dodge',[(J,'startled',"Was that a building?"),(E,'flat',"It's, uh... it was a test case.")]),
-('dodge',[(J,'breathless, relieved',"Whoa! That was close!"),(E,'calm',"It was within tolerance.")]),
-('dodge',[(J,'alarmed',"Is it supposed to do that?"),(E,'unbothered',"It's a feature. As of, um... just now.")]),
-('dodge',[(E,'pleased',"See? It, um... it dodged."),(J,'shaky laugh',"My heart did not!")]),
-('dodge',[(J,'laughing, amazed',"I just saw a man eating lunch in there!"),(E,'vindicated, dry',"See? Lunch.")]),
-('dive',[(J,'alarmed, laughing',"Why are we going down so fast?!"),(E,'calm',"Gravity's free. I like free.")]),
-('dive',[(J,'queasy, funny',"My stomach is still on the ninetieth floor!"),(E,'reassuring, flat',"It'll, um... it'll sync.")]),
-('climb',[(J,'thrilled',"Up and to the right! My favorite direction!"),(E,'small chuckle',"Yeah. Mine too.")]),
-('climb',[(E,'calm',"That's, uh... that's about two g."),(J,'straining, joking',"Tell that to my jacket!")]),
-('driver',[(J,'suddenly suspicious',"Wait. Who's driving?"),(E,'deadpan',"Um... someone on the internet."),(J,'worried',"I want my jacket insured.")]),
-('auto',[(E,'relaxed',"Okay. Autopilot's on."),(J,'smug',"Good. I trust the computer. I know who made it.")]),
-('fast',[(J,'thrilled, shouting over the wind',"Now this... is accelerated computing!")]),
-('fast',[(J,'laughing nervously',"What does that button do?!"),(E,'deadpan',"That one? It's, um... it's mostly for morale.")]),
-('low',[(J,'hushed',"Are we allowed to be this low?"),(E,'reasonable',"There's no... there's no law about it. Because nobody thought of it.")]),
-]
-# two short lines for the opening of the story video, which leave the song room
-VIDEO=[(J,'amused, suspicious',"When you said, let's grab lunch... you meant, at altitude?"),(E,'deadpan, thoughtful',"Well, um... altitude is a free variable.")]
-# every line under one number: s<scene>_<line>, q<remark>_<line>, v<line>
-LINES=[(f's{i:02d}_{k}',*l) for i,(_,_,t) in enumerate(SCENES) for k,l in enumerate(t)]+[(f'q{i:02d}_{k}',*l) for i,(_,t) in enumerate(QUIPS) for k,l in enumerate(t)]+[(f'v00_{k}',*l) for k,l in enumerate(VIDEO)]
-# what the two voices say in the short clip that carries their sound (ref/E.wav, ref/J.wav)
-REF={'E':"I mean, the... the way I think about it is, um... you start with the physics. You know, what does the physics say is possible? And then, uh... everything else is, is basically a recommendation. So, um... people will tell you it can't be done. But that's... that's actually not a law of nature. It's, it's just an opinion. Um... yeah. So... we did it anyway.",
-'J':"And so, this is the part that I love. This is the incredible part, okay? For the very first time... for the very first time, the computer understands what you mean. Not, not just what you typed. What you mean! And so everything, everything changes. Right? The way you design. The way you build. And, you know, people ask me, is it hard? It's very hard! That's why it's great."}
-MOOD={'E':'low-key, speaking slowly, searching for words','J':'warm, lively, short punchy phrases'}
-if __name__=='__main__':print(len(LINES),'lines,',sum(len(l[3].split()) for l in LINES),'words')
-# words the speech model would say wrong, spelled the way they sound
-SAY={'s17_2':'And left us on red!'}
+# Reads script.txt. LINES: every spoken line with its number, who, how it follows, how to play it, the words on screen and the words for the speech model
+import re,os
+E,J='E','J';D=os.path.dirname(os.path.abspath(__file__))
+def read(f=D+'/script.txt'):
+    P=[];cur=None
+    for l in open(f,encoding='utf8'):
+        l=l.strip()
+        m=re.match(r'# (welcome|scene|sight|remark|video) (\S+) ?(\S*)$',l)
+        if m:cur=dict(kind=m[1],id=m[2],at=m[3],L=[]);P.append(cur)
+        elif re.match(r'[EJ] (quick|barge|beat) \|',l):a,how,t=[q.strip() for q in l.split('|')];w,g=a.split();cur['L'].append((w,g,how,t))
+    return P
+PIECES=read()
+# on the screen there are no stage directions
+shown=lambda t:re.sub(r'\s+',' ',re.sub(r'\[.*?\]\s*','',t)).strip()
+# words in capitals carry the stress; the speech model gets them small, or it would spell them out
+def spoken(how,t):
+    # filler words run into the sentence, the way people really say them; every comma would be a pause
+    for a,b in((r', like, ',' like '),(r', like ',' like '),(r'\blike, ','like '),(r'\bI mean, ','I mean '),(r', basically\b',' basically'),(r'\b(So|Well|Right|And|But), ',r'\1 '),(r', though\b',' though'),(r', actually\b',' actually')):t=re.sub(a,b,t)
+    t=re.sub(r"\b([A-Z][A-Z']+[A-Z])\b(?!\.)",lambda m:m[1] if m[1] in('CEO',) else '[emphasis] '+m[1].lower(),t);t=re.sub(r'\bCEO\b','C E O',t);t=re.sub(r'(\[emphasis\]) i\'m',r"\1 I'm",t);t=re.sub(r'(^|[.!?] |\] )(\[emphasis\] )([a-z])',lambda m:m[1]+m[2]+m[3].upper(),t);return f'[{how}] {t}'
+KEY={'welcome':'w','scene':'s','sight':'p','remark':'r','video':'v'}
+LINES=[];n={}
+for p in PIECES:
+    k=KEY[p['kind']];i=n[k]=n.get(k,-1)+1;p['key']=f'{k}{i:02d}'
+    for j,(w,g,how,t) in enumerate(p['L']):LINES.append((f"{p['key']}_{j}",w,g,how,shown(t),spoken(how,t)))
+if __name__=='__main__':
+    from collections import Counter
+    print(len(PIECES),'pieces',dict(Counter(p['kind'] for p in PIECES)),len(LINES),'lines',sum(len(l[4].split()) for l in LINES),'words',Counter(l[1] for l in LINES));print(Counter(p['at'] for p in PIECES if p['kind'] in('sight','remark')))
+    for l in LINES[:9]+LINES[60:66]+LINES[-5:]:print(l)

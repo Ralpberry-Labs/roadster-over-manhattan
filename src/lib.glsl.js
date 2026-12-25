@@ -1,7 +1,9 @@
 import{lib}from'./gl.js';
 lib.common=`
 #define PI 3.14159265
-uniform vec3 uCam,uPCam,uSun,uSunE;uniform mat4 uVP,uPVP,uVPn;uniform vec2 uRes;uniform float uT,uNight,uNear;uniform int uFrame;
+/* a picture on a surface, as fine as the finished picture can show it (uBias is below 0 when the scene is drawn smaller) */
+#define TX(s,u) texture(s,u,uBias)
+uniform vec3 uCam,uPCam,uSun,uSunE;uniform mat4 uVP,uPVP,uVPn;uniform vec2 uRes;uniform float uT,uNight,uNear,uBias;uniform int uFrame;
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -68,9 +70,10 @@ vec3 sky(vec3 d,float l){return textureLod(tSky,skyUV(d),l).rgb;}
 vec3 irr(vec3 n){return max(vec3(0),uSH[0]+uSH[1]*n.y+uSH[2]*n.z+uSH[3]*n.x+uSH[4]*n.x*n.y+uSH[5]*n.y*n.z+uSH[6]*(3.*n.z*n.z-1.)+uSH[7]*n.x*n.z+uSH[8]*(n.x*n.x-n.y*n.y));}
 `;
 // The city as a height field: exact for extruded buildings, so light and reflections can be traced through it.
+const H2=!!globalThis.__phone;
 lib.trace=`
 uniform sampler2D tHA,tHB,tAA,tAB,tSA,tSB;uniform vec2 uOA,uOB;
-const float SA=2048.;const vec2 SB=vec2(2048.,6144.);
+/* the maps on phones have a quarter of the points */const float SA=2048.,CA=${H2?'2.':'1.'},CB=${H2?'8.':'4.'};const vec2 SB=vec2(${H2?'1024.,3072.':'2048.,6144.'});
 int marchH(sampler2D hm,vec2 org,float cell,vec2 sz,vec3 ro,vec3 rd,float tmax,int its,inout float t,inout vec3 n){
  vec2 p=(ro.xz-org)/cell,d=rd.xz/cell;d=mix(d,vec2(1e-7),lessThan(abs(d),vec2(1e-7)));vec2 sg=sign(d),inv=1./d;int L=2;int ax=abs(d.x)>abs(d.y)?0:1;
  for(int i=0;i<its;i++){vec2 q=p+d*t+sg*.002;if(q.x<0.||q.y<0.||q.x>=sz.x||q.y>=sz.y)return 0;if(t>tmax)return 2;float cs=float(1<<L);vec2 c=floor(q/cs);vec2 tt=((c+step(0.,d))*cs-p)*inv;float tx=min(tt.x,tt.y);
@@ -80,16 +83,16 @@ int marchH(sampler2D hm,vec2 org,float cell,vec2 sz,vec3 ro,vec3 rd,float tmax,i
   else{if(y0>h&&rd.y<0.)t=max(t,min((h+.01-ro.y)/rd.y,tx));L--;}}
  return 3;}
 // 1 = hit, else sky
-bool traceCity(vec3 ro,vec3 rd,float tmax,int its,out float t,out vec3 n){t=0.;n=vec3(0,1,0);int r=marchH(tHA,uOA,1.,vec2(SA),ro,rd,tmax,its,t,n);if(r==1)return true;if(r==0)r=marchH(tHB,uOB,4.,SB,ro,rd,tmax,its,t,n);if(r==1)return true;/* out of steps deep between buildings: a shaded facade, neither sky nor sunlit (n = 0 says so) */if(r==3&&ro.y+rd.y*t<160.){n=vec3(0);return true;}return false;}
-float shH(vec2 p){vec2 a=(p-uOA)/SA;if(all(greaterThan(a,vec2(.01)))&&all(lessThan(a,vec2(.99))))return textureLod(tSA,a,0.).r;vec2 b=(p-uOB)/(SB*4.);vec2 e=min(b,1.-b);/* past the edge of the city data nothing casts a shadow: fade out, never smear the last row */return textureLod(tSB,b,0.).r-smoothstep(.03,.0,min(e.x,e.y*3.))*700.;}
+bool traceCity(vec3 ro,vec3 rd,float tmax,int its,out float t,out vec3 n){t=0.;n=vec3(0,1,0);int r=marchH(tHA,uOA,CA,vec2(SA/CA),ro,rd,tmax,its,t,n);if(r==1)return true;if(r==0)r=marchH(tHB,uOB,CB,SB,ro,rd,tmax,its,t,n);if(r==1)return true;/* out of steps deep between buildings: a shaded facade, neither sky nor sunlit (n = 0 says so) */if(r==3&&ro.y+rd.y*t<160.){n=vec3(0);return true;}return false;}
+float shH(vec2 p){vec2 a=(p-uOA)/SA;if(all(greaterThan(a,vec2(.01)))&&all(lessThan(a,vec2(.99))))return textureLod(tSA,a,0.).r;vec2 b=(p-uOB)/(SB*CB);vec2 e=min(b,1.-b);/* past the edge of the city data nothing casts a shadow: fade out, never smear the last row */return textureLod(tSB,b,0.).r-smoothstep(.03,.0,min(e.x,e.y*3.))*700.;}
 /* rivers lie below the streets the height map starts from */float sunVisH(vec3 p){float d=max(p.y,1.5)-shH(p.xz);return smoothstep(-1.5,1.5,d);}
-vec4 albH4(vec2 p){vec2 a=(p-uOA)/SA;vec4 c=all(greaterThan(a,vec2(0)))&&all(lessThan(a,vec2(1)))?textureLod(tAA,a,0.):textureLod(tAB,(p-uOB)/(SB*4.),0.);return vec4(c.rgb*c.rgb,c.a);}
+vec4 albH4(vec2 p){vec2 a=(p-uOA)/SA;vec4 c=all(greaterThan(a,vec2(0)))&&all(lessThan(a,vec2(1)))?textureLod(tAA,a,0.):textureLod(tAB,(p-uOB)/(SB*CB),0.);return vec4(c.rgb*c.rgb,c.a);}
 vec3 albH(vec2 p){return albH4(p).rgb;}
 `;
 // the walls of light in Times Square: what a lamp screen shows at this moment, and which one a ray meets first
 lib.led=`
 uniform sampler2D tLed;uniform int uLN;uniform vec4 uLA[40],uLB[40];
-vec3 ledT(vec2 o,vec2 s,vec2 u,vec4 g){u=clamp(u,.003,.997);vec2 k=s/vec2(8.,6.);vec3 c=textureGrad(tLed,(o+vec2(u.x,1.-u.y)*s)/vec2(8.,6.),g.xy*k,g.zw*k).rgb;return c*c;}
+vec3 ledT(vec2 o,vec2 s,vec2 u,vec4 g){u=clamp(u,.003,.997);vec2 k=s/vec2(8.,6.);vec3 c=textureGrad(tLed,(o+vec2(u.x,1.-u.y)*s)/vec2(8.,6.),g.xy*k*exp2(uBias),g.zw*k*exp2(uBias)).rgb;return c*c;}
 // moving pictures; q runs from -a..a and -1..1
 vec3 ledV(int m,vec2 q,float a,float t){
  if(m==0){vec3 c=vec3(.0015,.002,.006);for(int k=0;k<2;k++){vec2 g=q*(k==0?22.:46.),i=floor(g),f=fract(g)-.5;float s=h12(i+float(k)*71.),r=length(f-(h22(i+3.)-.5)*.7);c+=smoothstep(.13,.02,r)*step(k==0?.93:.86,s)*mix(vec3(1.,.86,.70),vec3(.78,.88,1.),h12(i+9.))*(.35+1.1*pow(h12(i+5.),3.))*(.8+.2*sin(t*2.+s*999.));}vec2 p=q-vec2(.15*a,-2.35);float r=length(p),an=atan(p.x,p.y);if(r<2.05){float n=fbm(vec2(an*3.+t*.02,r*4.)),l=fbm(vec2(an*5.+t*.02,r*6.)+20.);c=mix(vec3(.01,.06,.20),vec3(.06,.12,.05),smoothstep(.50,.56,l));c=mix(c,vec3(.80,.88,1.),smoothstep(.48,.72,n));c*=smoothstep(1.2,2.05,r)*1.2;}c+=vec3(.12,.42,1.)*exp(-abs(r-2.05)*8.)*1.5;vec2 e=q-vec2(.15*a+sin(.35)*2.07,-2.35+cos(.35)*2.07);return c+vec3(1.,.85,.6)*.035/(.012+dot(e,e));}
@@ -114,7 +117,7 @@ vec3 ledCol(float w,vec2 u,vec2 sz,vec4 g){int kd=int(w);float sd=fract(w);vec3 
 // and the share of a glint or of the half-dome above a surface that a screen fills is worked out exactly, so nothing speckles.
 lib.tiles=`
 uniform sampler2D tLT;uniform int uLN;uniform vec4 uLA[40],uLB[40];
-vec3 ledAt(int k,vec2 u,float l){l=clamp(l,0.,8.);float e=.5*exp2(ceil(l))/256.;u=clamp(u,e,1.-e);return textureLod(tLT,(vec2(k%8,k/8)+u)/vec2(8.,5.),l).rgb;}
+vec3 ledAt(int k,vec2 u,float l){l=clamp(${H2?'l-1.,0.,7.':'l,0.,8.'});float e=.5*exp2(ceil(l))/${H2?'128.':'256.'};u=clamp(u,e,1.-e);return textureLod(tLT,(vec2(k%8,k/8)+u)/vec2(8.,5.),l).rgb;}
 bool ledHit(vec3 ro,vec3 rd,float tm,float blur,out vec3 c){float b=tm+4.;int k=-1;vec2 uu;for(int i=0;i<uLN;i++){vec3 d=uLA[i].xyz-ro;vec2 U=uLB[i].xy;vec3 N=vec3(-U.y,0,U.x);float dn=dot(rd,N);if(dn>-1e-3)continue;float t=dot(d,N)/dn;if(t<0.||t>b)continue;vec3 q=rd*t-d;vec2 v=vec2(dot(q.xz,U),q.y)/uLB[i].zw;if(abs(v.x)<1.&&abs(v.y)<1.){b=t;k=i;uu=v;}}
  if(k<0)return false;vec2 s=128.*(blur+.0012)*b/uLB[k].zw;c=ledAt(k,uu*.5+.5,.5*log2(max(s.x*s.y,1e-4)));return true;}
 vec3 edgeF(vec3 a,vec3 b){float x=dot(a,b),y=abs(x),v=(.8543985+(.4965155+.0145206*y)*y)/(3.4175940+(4.1616724+y)*y);return cross(a,b)*(x>0.?v:.5*inversesqrt(max(1.-x*x,1e-7))-v);}
