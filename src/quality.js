@@ -9,6 +9,8 @@ export const LEVELS=[
 /* a level picked in the menu lasts for this visit only: the next visit starts at Best again */const store=(k,v)=>{try{const S=k==='quality'?sessionStorage:localStorage;if(k==='quality')localStorage.removeItem(k);if(v===undefined)return S.getItem(k);v===null?S.removeItem(k):S.setItem(k,v)}catch{return null}};
 const soft=gl=>{try{const e=gl.getExtension('WEBGL_debug_renderer_info');return/swiftshader|llvmpipe|software|basic render/i.test(e&&gl.getParameter(e.UNMASKED_RENDERER_WEBGL)||'')}catch{return false}};
 const HOUR=36e5;
+// on a computer Best draws up to this many dots: a large sharp screen gets nearly all of its own. If that is too much for the machine, the flight shows it within a second or two and it draws fewer
+export const BIG=6.2e6;export function roomy(phone){if(!phone)LEVELS[3].px=BIG}
 export const quality={level:3,fixed:false,soft:false,get q(){return LEVELS[this.level]},
  init(gl){const tries=globalThis.__tries||0;if(tries)store('quality',null);const f=new URLSearchParams(location.search).get('q')??store('quality');if(f!==null&&f!==''&&LEVELS[+f]){this.level=+f;this.fixed=true;return this}
   /* two things are remembered for a while, or they would happen again on every visit: a graphics chip that gave up, and a phone that ran out of room while starting */
@@ -28,9 +30,9 @@ const FINE=.75;
 // what one picture costs at a level, next to Best with the same number of dots; and how much of the time goes with the dots, before the device has shown it
 const RICH=[.60,.74,.90,1],DOTS=.6;
 // where to start: ms = one small picture behind the loading screen. It only tells the weak from the strong; the flight itself shows the rest within a second or two
-export function first(ms,phone,top=3){const slow=ms/(phone?60:45),l=slow<1?3:slow<2?2:slow<4?1:0;return{level:Math.min(top,l),scale:phone?.75:.85}}
+export function first(ms,phone,top=3){const slow=ms/(phone?60:45),l=slow<1?3:slow<2?2:slow<4?1:0;/* a computer that is quick enough for Best starts with every dot of it */return{level:Math.min(top,l),scale:phone?.75:l===3?1:.85}}
 // while flying: tell it how long every picture took (see) and now and then how much of that was work and not waiting for the screen (busy). It answers with what to change, or null
-export class Keeper{constructor(phone,top=3){this.P=PACE(phone);this.top=top;this.ema=16;this.dots=DOTS;this.full=phone?1.4e6:3.7e6;this.reset()}
+export class Keeper{constructor(phone,top=3){this.P=PACE(phone);this.top=top;this.ema=16;this.dots=DOTS;this.full=phone?1.4e6:BIG;this.reset()}
  reset(scale=1){this.scale=scale;this.L=[];this.W=[];this.sum=this.age=this.fails=this.rest=this.calm=this.cap=0;this.same=1;this.up=this.down=null;this.skip=3}
  busy(ms){this.W.push(ms);if(this.W.length>5)this.W.shift()}
  /* time for one picture at level l with share s of its dots, next to the same at Best with all of them */
