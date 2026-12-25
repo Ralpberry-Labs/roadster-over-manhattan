@@ -35,8 +35,8 @@ function drive(dt){const held=read(dt),ask=hand.nitro||hand.go>.5&&TAP.go.on,bur
  else{want.route=null;want.k=1;want.w=-hand.x;
   // up and down
   const full=Math.abs(y)>.82,s=Math.sign(y);if(s!==st.hs&&y)st.hold=0;if(y)st.hs=s;st.hold=full?st.hold+dt:Math.max(0,st.hold-dt*5);const grow=(hand.fast?28:0)+Math.max(0,st.hold-.55)*14;
-  /* a tap leaves a few metres to go, which run out softly */if(st.hop)st.hop-=car.u*dt;if(Math.abs(y)>.05||Math.abs(st.hop)<.05)st.hop=0;else if(car.dodge)st.hop*=Math.exp(-dt*1.5);
-  want.u=st.hop?clamp(st.hop*1.7,-7,7):y*(12+v*.16+grow);want.u=Math.min(want.u,(CEIL-car.y)*.6);want.down=y<-.3;/* it lifts off gently, but stops a fast climb or dive quickly */car.uu=Math.max(15+grow*.55,Math.abs(car.u)*1.5+10);
+  /* a tap leaves a few metres to go, which run out softly */if(st.hop)st.hop-=car.u*dt;/* the stick's smoothing still trails after a tap: only a real press cancels the step */if(hand.lift||Math.abs(st.hop)<.05)st.hop=0;else if(car.dodge)st.hop*=Math.exp(-dt*1.5);
+  want.u=st.hop?clamp(st.hop*1.7,-12,9):y*(12+v*.16+grow);want.u=Math.min(want.u,(CEIL-car.y)*.6);want.down=y<-.3;/* it lifts off gently, but stops a fast climb or dive quickly */car.uu=Math.max(15+grow*.55,Math.abs(car.u)*1.5+10);
   // with the wheel let go it keeps to the middle of the street by itself, gently
   st.lane+=((hand.x||y<-.3?0:1)-st.lane)*(1-Math.exp(-dt*(hand.x?9:1.2)));want.lane=st.lane<.05?0:st.lane;
   // forward and back
@@ -128,7 +128,7 @@ export function initGame(a,c){QL.init(gl);api=a;city=c;streets(c);bakeMap();ligh
  document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();wake();chosen(QL.pick(b.dataset.q===''?null:+b.dataset.q));b.blur()}));
  document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();wake();act[b.dataset.a]();b.blur()}));const go$=$('#go');GO.forEach((g,i)=>{const b=document.createElement('button');b.textContent=g[0];b.onclick=()=>{wake();go(i);document.body.classList.remove('help');b.blur()};go$.append(b)});
  const K={KeyC:'cam',KeyT:'light',KeyM:'sound',KeyR:'radio',KeyP:'auto',KeyQ:'qual',KeyH:'hud',Slash:'help'};
- onHop(n=>{if(st.auto)autopilot(false);st.hop=clamp(st.hop+n,-20,20)});onButton(n=>act[n]());
+ onHop(n=>{if(st.auto)autopilot(false);st.hop=clamp(st.hop+n,-48,24)});onButton(n=>act[n]());
  initInput({wake,begin:()=>{},keydown:c=>{if(/^Digit[1-9]$/.test(c))go(+c[5]-1);else if(c==='Escape')document.body.classList.remove('help');else if(K[c])act[K[c]]()},zoom:k=>{st.zoom=clamp(st.zoom*k,.6,2.6)}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)letGo();sound.hide(document.hidden)});
  // the browser took the graphics chip away: say so, and come back by itself once it is free (not in a loop)
