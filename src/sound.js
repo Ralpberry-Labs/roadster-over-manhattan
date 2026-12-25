@@ -15,14 +15,16 @@ function build(){const A=window.AudioContext||window.webkitAudioContext;if(!A)re
  fetchTalk();return true}
 // ---- the talk. Every piece is a short stereo recording, Elon on the left track and Jensen on the right, so they can laugh into each other's words.
 // It is unpacked only when its turn comes. where = ['park','high',...]; flip = you look at them from the front, so left and right swap
-let bytes=null,asked=false;async function fetchTalk(){if(asked)return;asked=true;try{bytes=window.__TALK?window.__TALK():new Uint8Array(await(await fetch(window.__TALKURL||'talk.bin')).arrayBuffer())}catch{asked=false}}
+let bytes=null,asked=false,url=null;async function fetchTalk(){if(asked)return;asked=true;url=window.__TALKURL||'talk.bin';try{bytes=window.__TALK?window.__TALK():new Uint8Array(await(await fetch(url,{priority:'low'})).arrayBuffer())}catch{asked=false}}
+/* one piece: cut from the whole recording once that is here, else just its own bytes from the server (a server that sends everything instead is fine too). So the first line can play while the rest is still on its way */
+async function part(p){if(bytes)return bytes.slice(p.o,p.o+p.n);const r=await fetch(url,{headers:{Range:`bytes=${p.o}-${p.o+p.n-1}`}});if(!r.ok)throw new Error('talk '+r.status);const b=new Uint8Array(await r.arrayBuffer());if(r.status===206)return b;bytes=b;return b.slice(p.o,p.o+p.n)}
 let cur=null,held=null,ahead=null,next=0,told=0;const hush=()=>{if(cur){try{cur.src.stop()}catch{}}cur=held=null};
 export const react=k=>{if(ac&&on&&awake)event(k,ac.currentTime)};
-const unpack=p=>ac.decodeAudioData(bytes.slice(p.o,p.o+p.n).buffer);
+const unpack=async p=>ac.decodeAudioData((await part(p)).buffer);
 function play(p,b,from,flip){const src=ac.createBufferSource(),t=ac.currentTime+.02,g=ac.createGain();src.buffer=b;const sp=ac.createChannelSplitter(2);src.connect(g).connect(sp);for(const[ch,x]of[[0,-.24],[1,.24]]){const n=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();if(n.pan)n.pan.value=flip?-x:x;sp.connect(n,ch);n.connect(N.vi)}
  if(from>0){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.03)}src.start(t,from);cur={p,b,src,g,t0:t-from,n:told,end:t-from+p.d};duck(p.d-from);return cur}
 function start(p,flip,from=0){const me=start.id=(start.id||0)+1;next=ac.currentTime+4;unpack(p).then(b=>{if(me!==start.id||!on)return;play(p,b,from,flip);next=cur.end+(held?.9:p.k==='remark'?2.5:3.5+4*Math.random())}).catch(()=>{next=ac.currentTime+2})}
-export function chat(where=[],flip,max=64){if(!ac||!on||ac.state!=='running'||!bytes)return null;const t=ac.currentTime;if(!next)next=t+1.1;
+export function chat(where=[],flip,max=64){if(!ac||!on||ac.state!=='running'||!asked)return null;const t=ac.currentTime;if(!next)next=t+1.1;
  if(cur){const T=t-cur.t0;/* a remark does not wait for the end of the conversation, only for the line that is being said; afterwards they pick it up again */if(cur.p.k!=='remark'&&waiting(t)){const L=cur.p.l,i=L.findIndex(l=>l[1]>T),clear=!L.some(l=>l[1]<=T&&l[2]>T+.12);if(i>0&&clear&&t<cur.end-.3){const q=remark(t);if(q){if(L.length-i>1&&cur.p.k==='scene')held=[cur.p,Math.max(0,L[i][1]-.05)];cur.g.gain.setTargetAtTime(0,t,.02);try{cur.src.stop(t+.12)}catch{}cur=null;start(q,flip)}}}if(cur&&t>cur.end+.45)cur=null}
  else if(waiting(t)&&next-t>.25&&next-t<9&&!start.busy)next=t;
  if(!cur&&t>=next){const q=remark(t);if(q)start(q,flip);else if(held){const[p,f]=held;held=null;start(p,flip,f)}else{const p=pick(t,where);if(p){told++;start(p,flip)}else next=t+6}}
@@ -64,4 +66,4 @@ export const sound={get on(){return on},
  chime(up){if(!ac||!on||ac.state!=='running')return;const t=ac.currentTime;(up?[587,880]:[880,587]).forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.setValueAtTime(0,t+i*.13);v.gain.linearRampToValueAtTime(.16,t+i*.13+.02);v.gain.exponentialRampToValueAtTime(.001,t+i*.13+.55);o.connect(v).connect(N.out);o.start(t+i*.13);o.stop(t+i*.13+.6)})},
  set(v,b,h){if(!ac||!on)return;const t=ac.currentTime,s=Math.min(1,v/125);N.wg.gain.setTargetAtTime(.010+s*s*.13,t,.2);N.wf.frequency.setTargetAtTime(300+s*1500,t,.2);N.jg.gain.setTargetAtTime(.014+b*.045,t,.12);N.jf.frequency.setTargetAtTime(700+b*2600,t,.12);N.cg.gain.setTargetAtTime(.22*Math.exp(-h/90),t,.5);for(const[o,q]of N.os)o.frequency.setTargetAtTime(q*(1+s*.7+b*.25),t,.25)},
  // for the tests
- peek:()=>({state:ac&&ac.state,on,awake,sta,talk:!!bytes,piece:cur&&cur.p.i,told,list:list&&list.length,playing:!!playing||!!el,vol:N.rg&&N.rg.gain.value,ac,N})};
+ peek:()=>({state:ac&&ac.state,on,awake,sta,talk:asked,whole:!!bytes,piece:cur&&cur.p.i,told,list:list&&list.length,playing:!!playing||!!el,vol:N.rg&&N.rg.gain.value,ac,N})};

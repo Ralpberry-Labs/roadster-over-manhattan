@@ -27,7 +27,7 @@ def piece(p):
     for c in (0,1):
         S=np.abs(librosa.stft(y[:,c],n_fft=2048,hop_length=SR//FPS));f=np.arange(1025)*SR/2048;E=lambda a,b:np.sqrt((S[(f>=a)&(f<b)]**2).sum(0));lo=E(250,1100);mx=lo.max()
         jaw=np.clip(lo/(np.percentile(lo[lo>mx*.08],92)+1e-9),0,1)**.7 if mx>1 else lo*0;M+=[jaw,np.where(jaw>.12,np.clip(1-E(1300,3200)/(lo+1e-6)/.45,0,1),.5)]
-    with tempfile.TemporaryDirectory() as T:sf.write(T+'/a.wav',y,SR,subtype='PCM_16');subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',T+'/a.wav','-c:a','aac','-b:a','72k','-movflags','+faststart',T+'/a.m4a'],check=True);b=open(T+'/a.m4a','rb').read()
+    with tempfile.TemporaryDirectory() as T:sf.write(T+'/a.wav',y,SR,subtype='PCM_16');subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',T+'/a.wav','-c:a','aac','-b:a','56k','-movflags','+faststart',T+'/a.m4a'],check=True);b=open(T+'/a.m4a','rb').read()
     return dict(k=p['kind'],i=p['id'],a=p['at'],d=round(N/SR,2),l=[[w,round(a,2),round(a+len(x)/SR,2),s,ws,round(z,2)] for w,a,x,s,ws,z in r]),b,(np.stack(M,1)*255).round().astype(np.uint8)
 if __name__=='__main__':
     P=[];B=b'';M=[];f=0;Q=[p for p in PIECES if p['kind']!='video' and all(f"{p['key']}_{j}" in PK for j in range(len(p['L'])))]

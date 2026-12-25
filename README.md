@@ -49,6 +49,10 @@ Every device starts at Best, phones and tablets too. While you fly it measures h
 
 Phones load a lighter set of the riders, the street cars and the statue, and phones with little memory also get smaller shadow maps and pictures.
 
+### Loading, the open-world way
+
+The flight starts before the city is complete. The first file holds everything within two kilometres of Times Square and every tower over a hundred metres; the rest of Manhattan (`data/city2.bin`) and the landmarks, bridges and boats arrive in the background once you are in the air, a slice per picture, unpacked by a worker thread (`src/cityworker.js`). The talk comes line by line as it is needed. A service worker (`dist/site/sw.js`) keeps the files on the device, so the next visit opens from the kept copy and needs almost nothing from the network.
+
 It is a heavy page: up to about 3 GB of graphics memory at Best on a large screen, a few hundred MB on a phone. Phones were only tested in Chrome's phone mode on a Mac, not on real ones yet. Safari and Firefox on computers are turned away, because a Mac crashed during testing while the page was open in Safari's engine; the cause is not proven.
 
 ### Build it
@@ -66,7 +70,7 @@ Then open `dist/index.html`. It is one file. `node tools/fly.mjs ram` runs the c
 
 | Part | File |
 | --- | --- |
-| Buildings, streets and trees from public city data | `tools/prep.mjs`, `data/city.bin`, `src/city.js` |
+| Buildings, streets and trees from public city data | `tools/prep.mjs`, `data/city.bin`, `data/city2.bin`, `src/citydata.js`, `src/city.js`, `src/cityworker.js` |
 | Renderer in plain WebGL2: traced bounce light, reflections, sun shafts, soft shadows | `src/render.js`, `src/lib.glsl.js` |
 | Sky and clouds | `src/sky.js` |
 | Windows with rooms behind them, brick, stone, shopfronts | `src/facade.glsl.js`, `src/signs.js` |
