@@ -21,7 +21,7 @@ Play it at **[roadster-over-manhattan.pages.dev](https://roadster-over-manhattan
 
 It starts at dusk and on autopilot. Touch any control and the car is yours; press P to hand it back. The car looks a few seconds ahead all the time and steers around buildings, bridges, trees, traffic, people and the ground, whoever is flying, so you can aim it at anything.
 
-When you drive, nothing drives for you: the car goes where you point it and stops where it touches a building, a street object or another car. People are the one exception, they step aside with a little jump and nobody is ever run over. Left alone it sinks slowly and settles on whatever is below; once it stands, W drives it along the street like a car, Space lifts it off again. Autopilot still flies and dodges by itself.
+When you drive, nothing drives for you: the car goes where you point it and stops where it touches a building, a street object or another car. People are the one exception, they step aside with a little jump and nobody is ever run over. Left alone it sinks slowly and settles on whatever is below; once it stands, W drives it along the street like a car, Space lifts it off again (so does a second tap on W or the arrow up, held, or the nitro). Autopilot still flies and dodges by itself.
 
 | Key | Does |
 | --- | --- |
