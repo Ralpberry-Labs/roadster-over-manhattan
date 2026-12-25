@@ -21,17 +21,18 @@ Play it at **[roadster-over-manhattan.pages.dev](https://roadster-over-manhattan
 
 It starts at dusk and on autopilot. Touch any control and the car is yours; press P to hand it back. The car looks a few seconds ahead all the time and steers around buildings, bridges, trees, traffic, people and the ground, whoever is flying, so you can aim it at anything.
 
-When you drive, nothing drives for you: the car goes where you point it and stops where it touches a building, a street object or another car. People are the one exception, they step aside with a little jump and nobody is ever run over. Left alone it sinks slowly and settles on whatever is below; once it stands, W drives it along the street like a car, Space lifts it off again (so does a second tap on W or the arrow up, held, or the nitro). Autopilot still flies and dodges by itself.
+When you drive, nothing drives for you: the car goes where you point it and stops where it touches a building, a street object or another car. People are the one exception, they step aside with a little jump and nobody is ever run over. Only Up holds it in the air: without it, W or not, it sinks slowly and settles on whatever is below; once it stands, W drives it along the street like a car, Space or W, then W held lifts it off again. Autopilot still flies and dodges by itself.
 
 | Key | Does |
 | --- | --- |
 | W or ↑ | Go forward. Keep holding: it never stops getting faster. W, then W held: up |
 | S | Brake, then back up. S, then S held: down |
 | A, D or ←, → | Steer |
-| Space | Up: tap for a little, hold for more and more |
+| Space | Up: tap for a little, hold for more and more. Without it the car sinks slowly |
 | ↓, Shift or X | Down, the same way, right where you are: it waits only for people and cars |
 | Tap, then hold | Full speed at once: Space up, Shift down |
 | E or N | Nitro |
+| K | The controls on the screen, on or off; the Controls button does the same |
 | P | Autopilot on or off |
 | Mouse | Drag to look around, wheel to move closer or farther |
 | C, T, Q | Camera, time of day, quality |
@@ -39,7 +40,7 @@ When you drive, nothing drives for you: the car goes where you point it and stop
 | 1 to 9 | Jump to a landmark |
 | H, ? | Hide everything, show places and keys |
 
-Let go of everything and it slows down and floats. On a phone the left thumb is a stick (left, right, up, down) and the right thumb has Go, Brake and Nitro. Gamepads work too.
+Let go of everything and it slows down and sinks. On a phone the left thumb is a stick (left, right, up, down) and the right thumb has Go, Brake, Nitro, Up and Down; all of it is always on the screen. On a computer the Controls button shows the same controls, and they work with the mouse too. Gamepads work too.
 
 A full tank of nitro burns for seven seconds and fills up again in six. Flying close past something at speed tops it up. It works on autopilot too. If your device is set to reduce motion, the camera stays calm.
 
