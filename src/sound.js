@@ -63,6 +63,7 @@ export const sound={get on(){return on},
  // nothing plays on from a tab you are not looking at
  hide(h){if(!ac)return;if(h){ac.suspend();el&&el.pause()}else if(on&&awake){ac.resume();el&&el.play().catch(()=>{})}},
  // the soft two-note sign that the autopilot has taken over, or let go
+ /* something was struck: one short dull knock, louder the faster */thud(k=1){if(!ac||!on||ac.state!=='running')return;const t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(44,t+.16);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.1+.28*k,t+.012);v.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(v).connect(N.out);o.start(t);o.stop(t+.26)},
  chime(up){if(!ac||!on||ac.state!=='running')return;const t=ac.currentTime;(up?[587,880]:[880,587]).forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.setValueAtTime(0,t+i*.13);v.gain.linearRampToValueAtTime(.16,t+i*.13+.02);v.gain.exponentialRampToValueAtTime(.001,t+i*.13+.55);o.connect(v).connect(N.out);o.start(t+i*.13);o.stop(t+i*.13+.6)})},
  set(v,b,h){if(!ac||!on)return;const t=ac.currentTime,s=Math.min(1,v/125);N.wg.gain.setTargetAtTime(.010+s*s*.13,t,.2);N.wf.frequency.setTargetAtTime(300+s*1500,t,.2);N.jg.gain.setTargetAtTime(.014+b*.045,t,.12);N.jf.frequency.setTargetAtTime(700+b*2600,t,.12);N.cg.gain.setTargetAtTime(.22*Math.exp(-h/90),t,.5);for(const[o,q]of N.os)o.frequency.setTargetAtTime(q*(1+s*.7+b*.25),t,.25)},
  // for the tests
