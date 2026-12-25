@@ -47,7 +47,7 @@ The Roadster is electric, but it sounds like a V8 with a turbo. No recording is 
 
 The two of them talk while you fly, about cup holders, leather jackets and first principles. They react to your driving and to what is going by, from the banana taking selfies on Times Square to the tomatoes on the roofs. More than 140 short pieces, most of them only a few seconds long. On autopilot the camera swings round to their faces for every other conversation.
 
-The car radio plays quietly: songs about New York as 30-second previews streamed from Apple Music, then the live streams of Hot 97 and WFUV. No music is stored here, so the radio needs a connection. Everything else works offline.
+The car radio plays quietly: songs about New York, plus hits by Kanye West and Drake, as 30-second previews streamed from Apple Music, then the live streams of Hot 97 and WFUV. No music is stored here, so the radio needs a connection. Everything else works offline.
 
 ### Quality
 
