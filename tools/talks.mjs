@@ -1,0 +1,7 @@
+// Do the two start talking on the finished website? node tools/talks.mjs   (the browser is muted)
+import{chrome}from'./chrome.mjs';import http from'http';import fs from'fs';import path from'path';const D=path.resolve(import.meta.dirname,'..')+'/dist/site',TYPE={html:'text/html; charset=utf-8',js:'text/javascript',json:'application/json'};
+const s=http.createServer((q,r)=>{const u=q.url.split('?')[0],f=D+(u==='/'?'/index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':TYPE[f.split('.').pop()]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});await new Promise(r=>s.listen(0,'127.0.0.1',r));
+const b=await chrome({headless:'new',protocolTimeout:60000});setTimeout(()=>{console.log('TIME');b.process().kill('SIGKILL');process.exit(2)},70000);const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.setViewport({width:640,height:360});
+await p.goto(`http://127.0.0.1:${s.address().port}/?q=0`,{waitUntil:'domcontentloaded'});await p.waitForFunction('window.ready||window.failed',{timeout:45000,polling:100});console.log('pieces of talk known at the start:',await p.evaluate(()=>game.sound.peek().lines));await p.mouse.click(320,180);let k=null;
+for(let i=0;i<40&&!(k&&k.piece);i++){await new Promise(r=>setTimeout(r,500));k=await p.evaluate(()=>game.sound.peek())}
+console.log(k&&k.piece?'they talk: piece '+k.piece:'NO TALK',JSON.stringify(k),'errors',errs.length,errs.slice(0,2).join(' | '));b.process().kill('SIGKILL');process.exit(k&&k.piece&&!errs.length?0:1);

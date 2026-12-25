@@ -1,6 +1,6 @@
 // What you hear: the engine, wind, jets, the city below, the two of them talking, and the car radio turned down low.
 // Sound is on from the start. Browsers only allow it after the first click, tap or key, so that is when it begins.
-import{PHONE}from'./gl.js';import{next as pick,remark,waiting,event,mouth,phrase,SHUT}from'./talk.js';import{Motor,cook}from'./motor.js';import SONGS from'../data/radio.json';
+import{PHONE}from'./gl.js';import{next as pick,remark,waiting,event,mouth,phrase,SHUT,count}from'./talk.js';import{Motor,cook}from'./motor.js';import SONGS from'../data/radio.json';
 let ac=null,N={},on=true,awake=false;const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};if(store('sound')==='0')on=false;
 const noise=(c,s=2,brown)=>{const b=c.createBuffer(1,c.sampleRate*s,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=brown?(l+.02*w)/1.02:w;d[i]=brown?l*3.5:w}const n=c.createBufferSource();n.buffer=b;n.loop=true;n.start();return n};
 const gain=(v,to)=>{const q=ac.createGain();q.gain.value=v;q.connect(to);return q},filt=(t,fr,q,to,g)=>{const b=ac.createBiquadFilter();b.type=t;b.frequency.value=fr;b.Q.value=q;if(g!==undefined)b.gain.value=g;b.connect(to);return b};
@@ -66,4 +66,4 @@ export const sound={get on(){return on},
  chime(up){if(!ac||!on||ac.state!=='running')return;const t=ac.currentTime;(up?[587,880]:[880,587]).forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.setValueAtTime(0,t+i*.13);v.gain.linearRampToValueAtTime(.16,t+i*.13+.02);v.gain.exponentialRampToValueAtTime(.001,t+i*.13+.55);o.connect(v).connect(N.out);o.start(t+i*.13);o.stop(t+i*.13+.6)})},
  set(v,b,h){if(!ac||!on)return;const t=ac.currentTime,s=Math.min(1,v/125);N.wg.gain.setTargetAtTime(.010+s*s*.13,t,.2);N.wf.frequency.setTargetAtTime(300+s*1500,t,.2);N.jg.gain.setTargetAtTime(.014+b*.045,t,.12);N.jf.frequency.setTargetAtTime(700+b*2600,t,.12);N.cg.gain.setTargetAtTime(.22*Math.exp(-h/90),t,.5);for(const[o,q]of N.os)o.frequency.setTargetAtTime(q*(1+s*.7+b*.25),t,.25)},
  // for the tests
- peek:()=>({state:ac&&ac.state,on,awake,sta,talk:asked,whole:!!bytes,piece:cur&&cur.p.i,told,list:list&&list.length,playing:!!playing||!!el,vol:N.rg&&N.rg.gain.value,ac,N})};
+ peek:()=>({lines:count(),state:ac&&ac.state,on,awake,sta,talk:asked,whole:!!bytes,piece:cur&&cur.p.i,told,list:list&&list.length,playing:!!playing||!!el,vol:N.rg&&N.rg.gain.value,ac,N})};

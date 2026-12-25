@@ -2,9 +2,10 @@
 // data/talk.json: p = pieces {k kind, i name, a place or event, d seconds, o+n where its sound lies in talk.bin, f first mouth frame, l lines}.
 // A line is [who, from second, to second, words, when each word starts in twentieths of a second, when the words end and only laughter is left]; lines may overlap, they cut each other off.
 // m = the mouths, 25 frames a second: Elon's jaw and lips, Jensen's jaw and lips.
+// On the website this table is not part of the program: it arrives beside it as its own small file (tools/build.mjs puts an empty one here) and setTalk takes it in before the game starts.
 import D from '../data/talk.json';
-export const PIECES=D.p,of=k=>PIECES.filter(q=>q.k===k);
-const bin=typeof atob==='function'?atob(D.m):'',FPS=25,N=bin.length>>2;
+export let PIECES=[];let bin='',N=0;const FPS=25;export const of=k=>PIECES.filter(q=>q.k===k);
+export function setTalk(d){PIECES=d.p;bin=typeof atob==='function'?atob(d.m):'';N=bin.length>>2}if(D.p)setTalk(D);export const count=()=>PIECES.length;
 const at=(j,k)=>j<N?bin.charCodeAt(j*4+k)/255:0;
 export const SHUT={jaw:0,purse:0,spread:0};
 // t seconds into a piece: jaw 0..1, lips round (purse) or wide (spread)
@@ -25,7 +26,7 @@ export function event(k,t){if(first||t-last<(BIG.test(k)?6:11)||t-(lastOf[k]??-9
 export const waiting=t=>!!wait&&t-wait.t<(/driver|auto/.test(wait.k)?6:2.5);
 const least=(L,t)=>{const o=shuffle(L.slice()).sort((a,b)=>old(b,t)-old(a,t));return o[0]};
 export function remark(t){if(!waiting(t)){wait=null;return null}const k=wait.k;wait=null;const q=least(PIECES.filter(q=>q.k==='remark'&&q.a===k),t);if(!q)return null;said.set(q,t);last=lastOf[k]=t;return q}
-export function next(t,where){if(first){first=false;const q=least(of('welcome'),t);said.set(q,t);return q}
+export function next(t,where){if(!PIECES.length)return null;if(first){first=false;const q=least(of('welcome'),t);said.set(q,t);return q}
  // what they are flying past goes first, each only once in a while; conversations fill the time between
  const see=of('sight').filter(q=>where.includes(q.a)&&old(q,t)>600);see.sort((a,b)=>where.indexOf(a.a)-where.indexOf(b.a));
  if(see.length&&(sinceSight>0||Math.random()<.5)){const top=see.filter(q=>q.a===see[0].a),q=top[Math.random()*top.length|0];sinceSight=0;said.set(q,t);return q}
