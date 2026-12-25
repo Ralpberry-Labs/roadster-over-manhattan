@@ -15,7 +15,7 @@ function build(){const A=window.AudioContext||window.webkitAudioContext;if(!A)re
  fetchTalk();return true}
 // ---- the talk. Every piece is a short stereo recording, Elon on the left track and Jensen on the right, so they can laugh into each other's words.
 // It is unpacked only when its turn comes. where = ['park','high',...]; flip = you look at them from the front, so left and right swap
-let bytes=null,asked=false,url=null;async function fetchTalk(){if(asked)return;asked=true;url=window.__TALKURL||'talk.bin';try{bytes=window.__TALK?window.__TALK():new Uint8Array(await(await fetch(url,{priority:'low'})).arrayBuffer())}catch{asked=false}}
+let bytes=null,asked=false,url=null;async function fetchTalk(){if(asked)return;asked=true;url=window.__TALKURL||'talk.bin';try{bytes=typeof window.__TALK==='function'?window.__TALK():new Uint8Array(await(await fetch(url,{priority:'low'})).arrayBuffer())}catch{asked=false}}
 /* one piece: cut from the whole recording once that is here, else just its own bytes from the server (a server that sends everything instead is fine too). So the first line can play while the rest is still on its way */
 async function part(p){if(bytes)return bytes.slice(p.o,p.o+p.n);const r=await fetch(url,{headers:{Range:`bytes=${p.o}-${p.o+p.n-1}`}});if(!r.ok)throw new Error('talk '+r.status);const b=new Uint8Array(await r.arrayBuffer());if(r.status===206)return b;bytes=b;return b.slice(p.o,p.o+p.n)}
 let cur=null,held=null,ahead=null,next=0,told=0;const hush=()=>{if(cur){try{cur.src.stop()}catch{}}cur=held=null};
