@@ -17,7 +17,7 @@ These pictures are film frames: the same code, drawn slowly at full quality. The
 
 ## Fly it
 
-Play it at **[roadster-over-manhattan.pages.dev](https://roadster-over-manhattan.pages.dev)**: in Google Chrome or Microsoft Edge 159 or newer on a computer, or in the browser of a recent phone.
+Play it at **[roadster-over-manhattan.pages.dev](https://roadster-over-manhattan.pages.dev)**, on any phone or computer, in any browser. Without a graphics chip the processor draws the city.
 
 It starts at dusk and on autopilot. Touch any control and the car is yours; press P to hand it back. The car looks a few seconds ahead all the time and steers around buildings, bridges, trees, traffic, people and the ground, whoever is flying, so you can aim it at anything.
 
