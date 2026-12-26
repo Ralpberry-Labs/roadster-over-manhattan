@@ -1,6 +1,6 @@
 import{inside as within}from'./inside.js';// Traffic that follows signals and keeps its distance, and people who walk, wait and cross.
 import{queue,state,add as put3,flush}from'./pick.js';import{gl,use,prog,buf,rng,V,holder}from'./gl.js';import{pInst,pInstS}from'./mesh.js';import{G}from'./props.js';import{R,boxVis}from'./render.js';import{at,lanesOf,signal,dirAt,VEH,VLOD}from'./life.js';import{useCar,useCarS,blobs,CLOD}from'./cars.js';import{seats,STEPS}from'./times.js';import{put as person,clear as nobody,stride,CLIP as C,folkNow}from'./folk.js';
-const fr=x=>x-Math.floor(x);let city,T=0,lanes=new Map(),peds=[],act=new Set(),rand=rng(99),pact=new Set();const RAD=760,PR=330;
+const fr=x=>x-Math.floor(x);let city,T=0,lanes=new Map(),peds=[],act=new Set(),rand=rng(99),pact=new Set();/* how far around the camera there is traffic, and people. A slow processor (R.lean, game.js) gets fewer of both, and thinks for them half as often */let RAD=760,PR=330,TICK=1/30,thin=false;
 const LEN={sedan:4.9,suv:4.65,limo:5.7,taxi:4.9,taxi2:4.65,police:4.65,van:6,truck:7.4,bus:12.3,school:10.7};
 const key=(e,d,l)=>e.i*32+(d>0?16:0)+l;
 const outs=(node,from)=>city.inc[node].filter(([f,s])=>f!==from&&f.w>=6&&(f.dir===0||(f.dir===1)===(s===0)));
@@ -68,7 +68,7 @@ export function initSim(c){city=c;for(const k of VEH){const cap=2500;const b=gl.
  for(const[cl,f,holes]of c.ground){if(cl!==5&&cl!==3)continue;const b=bb(f),A=(b[1]-b[0])*(b[3]-b[2]);if(A<150)continue;let big=0;if(cl===3){const l=inLawn(b);if(!l)continue;big=(l[1]-l[0])*(l[3]-l[2])>4e5?1:0}
   const st=[0,...holes.map(h=>h*2),f.length],ts=Math.hypot((b[0]+b[1])/2,(b[2]+b[3])/2)<330;for(let x=b[0];x<b[1];x+=120)for(let z=b[2];z<b[3];z+=120)pl.push({f,st,x0:x,x1:Math.min(x+120,b[1]),z0:z,z1:Math.min(z+120,b[3]),den:ts?1/5.5:big?1/75:cl===5?1/24:1/32,sd:sd++})}
  R.parts.push({draw,shadow});R.peek=peek}
-const hv={x:0,z:0,t:-1,hx:0,hz:1,v:0};let lastP=null;export function simTo(t,p,warm){const far=!lastP||Math.hypot(lastP[0]-p[0],lastP[2]-p[2])>500;if(far){wrecks.length=0;act.clear();pact.clear();lanes.clear();peds=[];fresh=true;for(const q of pl)q.on=0}if(far||Math.hypot(lastP[0]-p[0],lastP[2]-p[2])>25){populate(p,far?warm??14:0);lastP=[...p]}if(far||T>t+1||t-T>2)T=T;const tg=t-off;if(far||Math.abs(tg-T)>2){off=t-T}let n=0;while(T+1/30<=t-off&&n++<8)step(1/30);pack(t-off-T,p);R.sigT=T}
+const hv={x:0,z:0,t:-1,hx:0,hz:1,v:0};let lastP=null;export function simTo(t,p,warm){if(!!R.lean!==thin){thin=!!R.lean;RAD=thin?420:760;PR=thin?170:330;TICK=thin?1/15:1/30;if(lastP)populate(p)}const far=!lastP||Math.hypot(lastP[0]-p[0],lastP[2]-p[2])>500;if(far){wrecks.length=0;act.clear();pact.clear();lanes.clear();peds=[];fresh=true;for(const q of pl)q.on=0}if(far||Math.hypot(lastP[0]-p[0],lastP[2]-p[2])>25){populate(p,far?warm??14:0);lastP=[...p]}if(far||T>t+1||t-T>2)T=T;const tg=t-off;if(far||Math.abs(tg-T)>2){off=t-T}let n=0;while(T+TICK<=t-off&&n++<8)step(TICK);pack(t-off-T,p);R.sigT=T}
 const sm=t=>t*t*(3-2*t),ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 // the same instant again, a hair earlier or later: used inside one film frame so that everything that moves blurs like it should
 export function nudge(t,p){pack(t-off-T,p)}

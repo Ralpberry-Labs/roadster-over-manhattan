@@ -1,5 +1,5 @@
 import{inside as within}from'./inside.js';// Fills the city: rooftops, facades, kerbs, markings. Generated per 256 m block, only near the camera.
-import{quality as QL}from'./quality.js';import{queue,state,add as put3,flush}from'./pick.js';import{gl,use,prog,buf,rng,V,lib,pack,holder}from'./gl.js';import{Geo,pInst,pInstS,lite}from'./mesh.js';import{build,G}from'./props.js';import{R,boxVis}from'./render.js';import{screens}from'./times.js';import{CARS,useCar,useCarS,blobs,dropBlobs,VLOD,CLOD,vq}from'./cars.js';
+import{quality as QL}from'./quality.js';import{queue,state,add as put3,flush,near}from'./pick.js';import{gl,use,prog,buf,rng,V,lib,pack,holder}from'./gl.js';import{Geo,pInst,pInstS,lite}from'./mesh.js';import{build,G}from'./props.js';import{R,boxVis}from'./render.js';import{screens}from'./times.js';import{CARS,useCar,useCarS,blobs,dropBlobs,VLOD,CLOD,vq}from'./cars.js';
 const fr=x=>x-Math.floor(x);export const h11=p=>{p=fr(p*.1031);p*=p+33.33;p*=p+p;return fr(p)};export const h12=(x,y)=>{let a=fr(x*.1031),b=fr(y*.1031),c=fr(x*.1031);const d=a*(b+33.33)+b*(c+33.33)+c*(a+33.33);a+=d;b+=d;c+=d;return fr((a+b)*c)};
 // the same layout rules as the facade shader, so objects land on real windows
 export function layout(sd,st,ty,fh,L,Y0,Y1,shop){const seed=sd/65535*97,r1=h11(seed+.3),r2=h11(seed*1.9+4.1),r3=h11(seed*2.7+8.7),r4=h11(seed*4.3+2.9),r=h11(seed*7.13+1.7);let bw=1.8,ww=.98,sl=.72,wh=Math.min(fh-1.2,2),G=3.6,iron=false,grp=0,shf=0,sub=0;
@@ -48,7 +48,7 @@ export function initLife(c){city=c;build();lighten();const key=(x,z)=>Math.floor
  // how far each street end is pulled back from the crossing
  for(const e of c.E){e.t=[0,0];for(const s of[0,1]){const l=inc[s?e.b:e.a];const d=dirAt(e,s);let m=0,cr=0;for(const[f,fs]of l){if(f===e)continue;const g=dirAt(f,fs);const cs=Math.abs(d[0]*g[0]+d[1]*g[1]);if(cs<.85&&!f.hw){m=Math.max(m,f.w/2);cr=1}}e.t[s]=cr?m+.8:0;e['x'+s]=cr&&l.length>2}}
  c.inc=inc;c.N.forEach((n,i)=>{if(inc[i].length>2)B(n[0],n[1]).N.push(i)});
- R.lifeBlocks=blocks;R.parts.push({draw,shadow})}
+ R.lifeBlocks=blocks;(R.pre||(R.pre=[])).push(prep);R.parts.push({draw,shadow})}
 export const dirAt=(e,s)=>{const p=e.p,n=p.length,a=s?p[n-1]:p[0],b=s?p[n-2]:p[1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l]};
 export const lanesOf=e=>{const two=e.dir===0,w=e.w;const pk=w>8.4?2.3:w>6.4?1.1:.3;const use=w-2*pk;let n=Math.max(1,Math.floor(use/3.05));if(two)n=Math.max(2,n-n%2);return{n,pk,lw:use/n,two}};
 function gen(b){const A={};const r=rng(b.cx*7349+b.cz*911+17);const nearS=Math.abs(b.cx)<420&&b.cz>-700&&b.cz<620?screens:[];const HANG={fire:1,stair:1,ac:1,balc:1,awn:1};
@@ -110,6 +110,7 @@ function gen(b){const A={};const r=rng(b.cx*7349+b.cz*911+17);const nearS=Math.a
      if(front&&shed&&L>5){const m=Math.max(1,Math.round(L/2.4));for(let a=0;a<m;a++){const p=pt((a+.5)*L/m,.1);add('shed',p[0],.15,p[1],ro,L/m/2.4,1,1)}}
     }}}}
  if(R.dbg)b.A=A;b.L={};const ks=Object.keys(A),fa=ks.map(k=>new Float32Array(A[k])),pk=pack(fa);b.vb=pk.b;for(const[j,k]of ks.entries()){const a=A[k],O=pk.o[j];const bb=[1e9,0,1e9,-1e9,1,-1e9];for(let i=0;i<a.length;i+=8){bb[0]=Math.min(bb[0],a[i]-7);bb[3]=Math.max(bb[3],a[i]+7);bb[2]=Math.min(bb[2],a[i+2]-7);bb[5]=Math.max(bb[5],a[i+2]+7);bb[1]=Math.min(bb[1],a[i+1]-1);bb[4]=Math.max(bb[4],a[i+1]+10)}const vb=pk.b;const o={n:a.length/8,bb,a:fa[j]};if(k==='mark'){o.v=gl.createVertexArray();gl.bindVertexArray(o.v);gl.bindBuffer(gl.ARRAY_BUFFER,vb);for(let i=0;i<2;i++){gl.enableVertexAttribArray(5+i);gl.vertexAttribPointer(5+i,4,gl.FLOAT,false,32,O+i*16);gl.vertexAttribDivisor(5+i,1)}gl.bindVertexArray(null)}else if(k in CARS){o.vb=vb;o.off=O;o.v=G[k].vao(vb,O);o.v2=G[k+'M'].vao(vb,O);o.v3=G[k+'L'].vao(vb,O);o.v4=G[k+'F'].vao(vb,O)}else{/* where its entries lie, for what the car knocks away (knock.js) */o.off=O;o.v=G[k].vao(vb,O);if(G[k+'_'])o.v2=G[k+'_'].vao(vb,O)}b.L[k]=o}
+/* one box around everything in the block, so that a block out of view is passed over in one step */{const B=b.box=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const k in b.L){const q=b.L[k].bb;for(let i=0;i<3;i++){B[i]=Math.min(B[i],q[i]);B[i+3]=Math.max(B[i+3],q[i+3])}}}
  b.t=performance.now()}
 // signal phase, shared by the lamps, the cars and the people on foot
 export function signal(e,node){const n=city.N[node],d=dirAt(e,city.inc[node].find(q=>q[0]===e)[1]);const ns=Math.abs(d[1])>Math.abs(d[0]);const wave=fr(n[1]/(64*10.5)*(e.dir===2?1:1)+n[0]*.0011);return fr(wave+(ns?0:.5))*.9999}
@@ -122,11 +123,11 @@ export function ensure(p,all,reach=1500){const l=[];for(const b of blocks.values
 export function steamNear(p,r){const o=[];for(const b of blocks.values())if(b.steam&&b.L&&b.d<r+200)for(const s of b.steam){if(Math.hypot(s[0]-p[0],s[2]-p[2])<r)o.push(s)}return o}
 let act=[];
 function prep(p){ensure(p,R.film);act=[];for(const b of blocks.values())if(b.L&&b.d<2000)act.push(b);act.sort((a,b)=>a.d-b.d)}
-function draw(Pn,p){const q=R.film?1.8:QL.q.far,cq=vq(),lod=(a,b)=>state(()=>gl.uniform2f(pInst.u.uLod.l,a,b));use(pInst);queue('life',p,Pn,p,6);
- for(const k in LAY){const f=LAY[k][0],g=R.film?null:G[k+'_'],m=g?f*LT:f;lod(0,m*q);for(const b of act){const o=b.L[k];if(o)put3(G[k],o.v,o.a,o.n,o.bb,0,m*q)}if(g){lod(m*q,f*q);for(const b of act){const o=b.L[k];if(o)put3(g,o.v2,o.a,o.n,o.bb,m*q,f*q)}}}
- for(const k in CARS)CLOD().forEach(([m,a,z],i)=>{const g=G[k+m];state(()=>useCar(k,g,a,z));for(const b of act){const o=b.L[k];if(o)put3(g,[o.v,o.v2,o.v3,o.v4][i],o.a,o.n,o.bb,a,z,9)}});flush();
- for(const k in CARS)for(const b of act){const o=b.L[k];if(o&&dist(o.bb,p)<260*cq&&boxVis(Pn,o.bb,p,6))blobs(o.vb,o.off,o.n,G[k].blob)}
- use(pMark,{tDec:R.dec});for(const b of act){const o=b.L.mark;if(!o||dist(o.bb,p)>1400||!boxVis(Pn,o.bb,p,6))continue;gl.bindVertexArray(o.v);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,o.n)}}
-function shadow(i,Pn,g,p){if(!i)prep(p);const far=[90,260,900][i];use(pInstS,{...g,uEye:p});gl.uniform2f(pInstS.u.uLod.l,0,far);queue('lifeS'+i,p,Pn,[0,0,0],4);
- for(const k in LAY){if(LAY[k][1]<i)continue;const l=!R.film&&G[k+'_']&&(i>1||i&&LAY[k][0]<700);for(const b of act){const o=b.L[k];if(o)put3(l?G[k+'_']:G[k],l?o.v2:o.v,o.a,o.n,o.bb,0,far)}}
- state(()=>useCarS({...g,uEye:p},0,far));for(const k in CARS)for(const b of act){const o=b.L[k];if(o)put3(G[k+(i>1&&!R.film?'F':i?'L':'M')],i>1&&!R.film?o.v4:i?o.v3:o.v2,o.a,o.n,o.bb,0,far,9)}flush()}
+function draw(Pn,p){const q=R.film?1.8:QL.q.far*(R.lean?.6:1),cq=vq(),lod=(a,b)=>state(()=>gl.uniform2f(pInst.u.uLod.l,a,b));use(pInst);queue('life',p,Pn,p,6);const act1=act.filter(b=>near(b.box,1e9));
+ for(const k in LAY){const f=LAY[k][0],g=R.film?null:G[k+'_'],m=g?f*LT:f;lod(0,m*q);for(const b of act1){const o=b.L[k];if(o)put3(G[k],o.v,o.a,o.n,o.bb,0,m*q)}if(g){lod(m*q,f*q);for(const b of act1){const o=b.L[k];if(o)put3(g,o.v2,o.a,o.n,o.bb,m*q,f*q)}}}
+ for(const k in CARS)CLOD().forEach(([m,a,z],i)=>{const g=G[k+m];state(()=>useCar(k,g,a,z));for(const b of act1){const o=b.L[k];if(o)put3(g,[o.v,o.v2,o.v3,o.v4][i],o.a,o.n,o.bb,a,z,9)}});flush();
+ for(const k in CARS)for(const b of act1){const o=b.L[k];if(o&&dist(o.bb,p)<260*cq&&boxVis(Pn,o.bb,p,6))blobs(o.vb,o.off,o.n,G[k].blob)}
+ use(pMark,{tDec:R.dec});for(const b of act1){const o=b.L.mark;if(!o||dist(o.bb,p)>(R.lean?700:1400)||!boxVis(Pn,o.bb,p,6))continue;gl.bindVertexArray(o.v);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,o.n)}}
+function shadow(i,Pn,g,p){const far=[90,260,900][i];use(pInstS,{...g,uEye:p});gl.uniform2f(pInstS.u.uLod.l,0,far);queue('lifeS'+i,p,Pn,[0,0,0],4);const act1=act.filter(b=>near(b.box,far));
+ for(const k in LAY){if(LAY[k][1]<i+(R.lean&&i?1:0))continue;const l=!R.film&&G[k+'_']&&(i>1||i&&LAY[k][0]<700);for(const b of act1){const o=b.L[k];if(o)put3(l?G[k+'_']:G[k],l?o.v2:o.v,o.a,o.n,o.bb,0,far)}}
+ state(()=>useCarS({...g,uEye:p},0,far));for(const k in CARS)for(const b of act1){const o=b.L[k];if(o)put3(G[k+(i>1&&!R.film?'F':i?'L':'M')],i>1&&!R.film?o.v4:i?o.v3:o.v2,o.a,o.n,o.bb,0,far,9)}flush()}

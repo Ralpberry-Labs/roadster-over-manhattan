@@ -3,7 +3,7 @@
 import{quality as QL}from'./quality.js';import{Geo,T,lite,built}from'./mesh.js';import{gl,prog,use,buf,rng,V,sheet,paint}from'./gl.js';import{R}from'./render.js';import{unpack}from'./city.js';
 const mix=(a,b,t)=>a+(b-a)*t,cl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 /* metres at which the close and the middle version of a car hand over; film frames look closer */
-export const VLOD=[34,150,1500],vq=()=>R.film?2.6:QL.q.far;
+export const VLOD=[34,150,1500],vq=()=>R.film?2.6:QL.q.far*(R.lean?.7:1);
 /* name ending, from and to where each version is used; the page adds a very light one for cars that are only a few pixels long */
 export const CLOD=(end=1500)=>{const q=vq(),a=VLOD[0]*q,b=VLOD[1]*q,c=VLOD[1]*1.7*q;return R.film?[['',0,a],['M',a,b],['L',b,end]]:[['',0,a],['M',a,b],['L',b,c],['F',c,end]]};
 const SC={};

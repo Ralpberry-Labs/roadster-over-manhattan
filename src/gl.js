@@ -7,6 +7,11 @@ if(!gl)throw new Error('WebGL2 is not available in this browser');
 const fit=(f,o)=>{if(f==='RGBA32F')return o.data?(o.near||SMOOTH?f:'RGBA16F'):FULL&&MIX&&(o.near||SMOOTH)?f:'RGBA16F';if(FULL)return f;return f==='R32F'?'R16F':f==='R11F_G11F_B10F'?'RGBA16F':f};
 export const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
 export const clip=gl.getExtension('EXT_clip_control');if(clip)clip.clipControlEXT(clip.LOWER_LEFT_EXT,clip.ZERO_TO_ONE_EXT);
+/* A number the graphics chip already has is not sent again. Most stay the same from one use of a program to the next, and each one sent costs a slow phone's processor time. What was sent last is kept with its place */
+{const N=gl.uniform1f,I=gl.uniform1i,F2=gl.uniform2f,F4=gl.uniform4f;gl.uniform1f=(l,x)=>{if(l&&l.q===x)return;if(l)l.q=x;N.call(gl,l,x)};gl.uniform1i=(l,x)=>{x=+x;if(l&&l.q===x)return;if(l)l.q=x;I.call(gl,l,x)};
+ gl.uniform2f=(l,x,y)=>{if(!l)return;const q=l.q||(l.q=[NaN,NaN]);if(q[0]===x&&q[1]===y)return;q[0]=x;q[1]=y;F2.call(gl,l,x,y)};gl.uniform4f=(l,x,y,z,w)=>{if(!l)return;const q=l.q||(l.q=[NaN,NaN,NaN,NaN]);if(q[0]===x&&q[1]===y&&q[2]===z&&q[3]===w)return;q[0]=x;q[1]=y;q[2]=z;q[3]=w;F4.call(gl,l,x,y,z,w)};
+ const same=(l,v)=>{const n=v.length;let q=l.q;if(!q||q.length!==n){l.q=Array.from(v);return false}let i=0;while(i<n&&q[i]===v[i])i++;if(i===n)return true;for(;i<n;i++)q[i]=v[i];return false};
+ for(const k of['uniform1fv','uniform2fv','uniform3fv','uniform4fv','uniform2iv']){const f=gl[k];gl[k]=(l,v)=>{if(l&&!same(l,v))f.call(gl,l,v)}}for(const k of['uniformMatrix3fv','uniformMatrix4fv']){const f=gl[k];gl[k]=(l,t,v)=>{if(l&&!same(l,v))f.call(gl,l,t,v)}}}
 const T={};for(const k of['FLOAT','FLOAT_VEC2','FLOAT_VEC3','FLOAT_VEC4','INT','BOOL','INT_VEC2','FLOAT_MAT3','FLOAT_MAT4','SAMPLER_2D','SAMPLER_3D','SAMPLER_CUBE','SAMPLER_2D_ARRAY','SAMPLER_2D_SHADOW','SAMPLER_2D_ARRAY_SHADOW','UNSIGNED_INT_SAMPLER_2D'])T[gl[k]]=k;
 export const lib={};const inc=s=>s.replace(/^#include (\w+)$/gm,(_,k)=>{if(!(k in lib))throw new Error('no lib '+k);return inc(lib[k])});
 const HEAD='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;precision highp sampler2DArray;precision highp sampler2DArrayShadow;\n';
