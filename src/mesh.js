@@ -2,7 +2,7 @@
 import{gl,buf,prog,use,V,lib,rng}from'./gl.js';
 export const MAT={DIFF:0,GLASS:1,PAINT:2,METAL:3,WATER:4,LEAF:5,SKIN:6,HAIR:7,GOLD:8,CLOTH:9,CGLASS:10};
 // once a model is on the graphics chip its long lists go. Only where the pilot has to know the shape, corners and triangles stay, as compact numbers
-let BUILT=[];export const slim=(g,keep)=>{if(!g.n)return;g.p=keep?Float32Array.from(g.p):null;g.i=keep?g.ix:null;g.ix=g.n=g.c=g.x=g.uv=g.st=null};
+let BUILT=[];export const slim=(g,keep)=>{if(!g.n)return;if(keep&&globalThis.__cpu&&g.c&&g.c.length)/* without a graphics chip the colours are still needed */g.sc=Uint8Array.from({length:g.p.length},(_,i)=>{const o=(i/3|0)*4,m=g.c[o+3],v=Math.sqrt(Math.max(0,Math.min(1,g.c[o+i%3])))*255;return m===MAT.METAL?Math.max(v,[186,182,176][i%3]):m===MAT.GLASS||m===MAT.CGLASS?Math.max(v,[96,110,124][i%3]):v});g.p=keep?Float32Array.from(g.p):null;g.i=keep?g.ix:null;g.ix=g.n=g.c=g.x=g.uv=g.st=null};
 export const slimAll=keep=>{for(const g of BUILT)slim(g,keep(g));BUILT=[]};export const built=g=>{BUILT.push(g);return g};
 export class Geo{constructor(){this.p=[];this.n=[];this.c=[];this.x=[];this.uv=[];this.i=[];this.col=[.5,.5,.5];this.mat=0;this.ro=.7;this.tint=0;this.em=0;this.ao=1;this.m=null;this.st=[]}
   set(o){Object.assign(this,o);return this}

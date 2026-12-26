@@ -1,10 +1,10 @@
 // Deferred renderer: G-buffer -> traced sky light and bounce -> traced reflections -> light shafts -> film finish.
-import{gl,prog,use,set,tex,fbo,to,tri,mip,FSQ,lib,V,Q,M,globals,canvas,clip,freeTex,PHONE,SMALL}from'./gl.js';import{sky}from'./sky.js';import{CH}from'./city.js';import{WALL_VS,WALL_FS}from'./facade.glsl.js';
+import{gl,prog,use,set,tex,fbo,to,tri,mip,FSQ,lib,V,Q,M,globals,canvas,clip,freeTex,PHONE,SMALL,SPLIT}from'./gl.js';import{sky}from'./sky.js';import{CH}from'./city.js';import{WALL_VS,WALL_FS}from'./facade.glsl.js';
 import{quality as QL}from'./quality.js';export const NC=4,NEAR=.12;const shSize=()=>R.film?2048:SMALL?1024:QL.q.sh;
 export const R={parts:[],fwd:[],over:[],scale:1,casc:[3.4,26,120,520],heroP:null,film:false};
 const DEPTH_FS=`void main(){}`;
 // ---- city passes
-const pWall=prog('wall',WALL_VS,WALL_FS);
+const pWalls=SPLIT?[4,1,2,3,5,6,7,0].map(k=>prog('wall'+k,WALL_VS,WALL_FS,'#define ONLY '+k+'\n')):[prog('wall',WALL_VS,WALL_FS)];
 // the wall above the roof line: brick outside, a coping that sticks out, tar and flashing inside
 const PARA=`
 #include common
@@ -152,8 +152,8 @@ function drawH(L,city){to(L.f0);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.GREATER
   gl.disable(gl.DEPTH_TEST);/* each smaller level is made in its own texture and copied in. Reading one level of the big map while writing another makes Safari's graphics layer rebuild the whole map every time, until memory runs out */
   L.mf.forEach((m,i)=>{to(m);use(pMax,{tH:L.M[i],uL:0});tri();gl.bindFramebuffer(gl.READ_FRAMEBUFFER,m.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,L.f[i].f);gl.blitFramebuffer(0,0,m.w,m.h,0,0,m.w,m.h,gl.COLOR_BUFFER_BIT,gl.NEAREST)})}
 function drawS(L,sun,once){gl.disable(gl.DEPTH_TEST);if(!L.S[1]){L.S[1]=tex(L.w,L.h,'R16F');L.fs[1]=fbo([L.S[1]])}to(L.fs[0]);use(pShI,{tH:L.H});tri();let c=0;const hl=Math.hypot(sun[0],sun[2])||1e-3,dx=sun[0]/hl,dz=sun[2]/hl,tan=Math.max(.02,sun[1])/hl;const k=Math.max(Math.abs(dx),Math.abs(dz)),st=L.cell/k;const n=Math.ceil(Math.log2(Math.min(4200,560/tan)/st))+1;for(let i=0;i<n;i++){const d=st*2**i;to(L.fs[1-c]);use(pShS,{tS:L.S[c],uD:[dx*d/(L.w*L.cell),dz*d/(L.h*L.cell)],uDrop:d*tan});tri();c=1-c}L.cur=L.S[c];if(once){L.fs[1-c].del();freeTex(L.S[1-c]);if(c){L.S[0]=L.S[1];L.fs[0]=L.fs[1]}L.S[1]=L.fs[1]=null}}
-export function initCity(city){HA=PHONE?mkH(1024,1024,2):mkH(2048,2048,1);HB=PHONE?mkH(1024,3072,8):mkH(2048,6144,4);HB.o=[-4200,-15400];HA.o=[1e9,0];R.city=city;drawH(HB,city);drawn(HB)}
-export function setSun(sun,o){R.sun=sun;R.skyO=o;bakeAll()}
+export function initCity(city){if(R.soft){R.city=city;return}HA=PHONE?mkH(1024,1024,2):mkH(2048,2048,1);HB=PHONE?mkH(1024,3072,8):mkH(2048,6144,4);HB.o=[-4200,-15400];HA.o=[1e9,0];R.city=city;drawH(HB,city);drawn(HB)}
+export function setSun(sun,o){R.sun=sun;R.skyO=o;if(!R.soft)bakeAll()}
 import{bakeSky}from'./sky.js';
 function bakeAll(){bakeSky(R.sun,R.skyO);drawS(HB,R.lightDir||R.sun,true);HA.o=[1e9,0]}
 export function recenter(cam,force){const s=128,ox=Math.round((cam[0]-1024)/s)*s,oz=Math.round((cam[2]-1024)/s)*s;if(!force&&Math.abs(HA.o[0]-ox)<=s*1.5&&Math.abs(HA.o[1]-oz)<=s*1.5)return;HA.o=[ox,oz];drawH(HA,R.city);drawS(HA,R.sun)}
@@ -329,7 +329,7 @@ void main(){vec2 px=1./uRes;vec3 c=texture(tC,uv).rgb;if(uSharp>0.){vec3 b=(text
 const halton=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
 let pv=null;
 // all at once, or (the film tools) one sample at a time with a pause in between
-export function frame(cam,o={}){const g=frameSteps(cam,o);while(!g.next().done);}
+export function frame(cam,o={}){if(R.soft)return R.soft(cam,o);const g=frameSteps(cam,o);while(!g.next().done);}
 export function* frameSteps(cam,o={}){const N=o.samples||1,W=o.w||canvas.width,H=o.h||canvas.height,rs=N>1||o.film||!(R.rs<.99)?1:Math.max(.3,R.rs),t=rs<1?resize(Math.round(W*rs/2)*2,Math.round(H*rs/2)*2):resize(W,H),U=whole(W,H);const{w,h}=t;let first=!pv||o.cut;
   R.film=!!o.film;if(!shTex||shTex.w!==shSize()){if(shTex){for(const f of shF)f.del();freeTex(shTex)}shTex=tex(shSize(),shSize(),'DEPTH_COMPONENT32F',{d:NC,array:true,shadow:true});shF=[0,1,2,3].map(i=>fbo([],{tex:shTex,layer:i}))}
   for(let s=0;s<N;s++){t.n++;R.film=!!o.film;const c=typeof cam==='function'?cam((s+.5)/N,s,N):cam;if(R.onSample&&N>1)R.onSample((s+.5)/N,s,N);recenter(c.p);
@@ -349,7 +349,7 @@ export function* frameSteps(cam,o={}){const N=o.samples||1,W=o.w||canvas.width,H
     // g-buffer
     to(t.fG);gl.clearDepth(0);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.depthFunc(gl.GREATER);const Pn=planes(vp);const l=drawCity('g',Pn,p);R.vis=l;/* the nearest blocks one by one so that they hide the rest, the others in rings, each twice as far as the last */const lb=inRow(l),lr=runs(lb,k=>k.d<400?k.w0+1:-1-Math.floor(Math.log2(k.d/400)));
     for(const q of R.parts)q.draw&&q.first&&q.draw(Pn,p,pix);
-    gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);use(pWall);for(const k of lr)if(k.wn){gl.bindVertexArray(k.wv);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,k.wn)}gl.disable(gl.CULL_FACE);
+    gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);for(const pw of pWalls){use(pw);for(const k of lr)if(k.wn){gl.bindVertexArray(k.wv);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,k.wn)}}gl.disable(gl.CULL_FACE);
     const pn=R.film?420:170*QL.q.far;use(pPara);for(const k of runs(lb,k=>k.d<pn))if(k.wn){gl.bindVertexArray(k.wv);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,16,k.wn)}use(pParaF);for(const k of runs(lb,k=>k.d>=pn&&k.d<(R.film?2600:1100*QL.q.far)))if(k.wn){gl.bindVertexArray(k.wv);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,8,k.wn)}
     use(pRoof);for(const k of lr)if(k.in){gl.bindVertexArray(k.rv);gl.drawElements(gl.TRIANGLES,k.in,gl.UNSIGNED_INT,k.i0*4)}
     use(pGround);for(const k of R.city.gchunks)if(vis(Pn,k.bb,p)){gl.bindVertexArray(k.vao);gl.drawElements(gl.TRIANGLES,k.n,gl.UNSIGNED_INT,k.io)}

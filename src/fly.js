@@ -11,6 +11,8 @@ export function initSolid(city){addSolid(city.B,city.far);
 // every solid as a plain box: f(height, west, north, east, south)
 export const boxes=f=>{for(const b of blds)f(b[0],b[3],b[4],b[5],b[6])};
 function tile(tx,tz){const k=tx+','+tz;let t=tiles.get(k);if(t)return t;t=new Float32Array(TN*TN);const g=grid.get(k)||[],ox=tx*TS,oz=tz*TS;for(const id of g){const[h,X,Z,a,b,c,d]=blds[id],n=X.length;const j0=Math.max(0,Math.floor((b-oz)/CE)),j1=Math.min(TN-1,Math.ceil((d-oz)/CE));for(let j=j0;j<=j1;j++){const z=oz+(j+.5)*CE,xs=[];for(let i=0,q=n-1;i<n;q=i++)if((Z[i]>z)!==(Z[q]>z))xs.push(X[i]+(z-Z[i])/(Z[q]-Z[i])*(X[q]-X[i]));xs.sort((p,q)=>p-q);for(let i=0;i+1<xs.length;i+=2){const a0=Math.max(0,Math.floor((xs[i]-ox)/CE-.2)),a1=Math.min(TN-1,Math.floor((xs[i+1]-ox)/CE+.2));for(let u=a0;u<=a1;u++){const o=j*TN+u;if(t[o]<h)t[o]=h}}}}if(tiles.size>600)tiles.clear();tiles.set(k,t);return t}
+// all solids that touch a box, for the map of soft.js
+export const solidsIn=(x0,z0,x1,z1)=>{const o=new Set;for(let x=Math.floor(x0/TS);x<=Math.floor(x1/TS);x++)for(let z=Math.floor(z0/TS);z<=Math.floor(z1/TS);z++)for(const id of grid.get(x+','+z)||[])o.add(id);return[...o].map(i=>blds[i]).filter(b=>b[7]!==undefined)/* not the invisible boxes of landmarks */};
 export const raw=(x,z,only)=>only?!tiles.has(x+','+z)&&!!tile(x,z):tile(x,z);
 export const hAt=(x,z)=>{const tx=Math.floor(x/TS),tz=Math.floor(z/TS);return tile(tx,tz)[Math.min(TN-1,Math.floor((z-tz*TS)/CE))*TN+Math.min(TN-1,Math.floor((x-tx*TS)/CE))]};
 export const hMax=(x,z,r)=>{let m=0;for(let a=-r;a<=r+.01;a+=CE)for(let b=-r;b<=r+.01;b+=CE)m=Math.max(m,hAt(x+a,z+b));return m};

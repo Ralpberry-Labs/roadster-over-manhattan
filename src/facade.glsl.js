@@ -181,7 +181,32 @@ float baseH(vec2 p){float bi=clamp(floor(p.x/shW),0.,shN-1.),x=p.x-bi*shW,br=h12
  if(!off&&br>.86){gid=10;return p.y<.10?.02:-.03+.018*cos(p.y*62.);}
  if(p.y<.48&&!off){gid=12;float e=bx(vec2(mod(a,1.2)-.6,p.y-.24),vec2(.5,.15));return e>0.?-.02:.0;}
  float mu=mod(a+W*.0,off?1.55:max(1.2,W/floor(W/1.9+.5)));mu=min(mu,(off?1.55:max(1.2,W/floor(W/1.9+.5)))-mu);if(mu<.028||p.y>top-.07&&!off||abs(p.y-2.42)<.026||p.y<.09){gid=14;return .012;}gid=13;return -.045;}
+// Which relief a point of the wall has. Several phone chips cannot build one program that holds more than one of them
+// (the S20 FE's needs half a minute and then fails), so there the wall is drawn by one small program for each: ONLY names it.
+int kindOf(vec2 p){if(p.x<-.02||p.x>L+.02)return 0;if(front0&&p.y<G&&L>2.4&&st!=8)return 1;if(st==11)return 2;if(nb<.5)return 0;if(ty==2)return 3;if(ty==1&&st<5)return 4;if(iron)return 5;if(st==3||st==4)return p.y<G?0:6;if(st==6||st==7)return 7;return 4;}
+#ifdef ONLY
+float H(vec2 p){if(kindOf(p)!=ONLY){gid=0;return 0.;}
+ #if ONLY==1
+ return baseH(p);
+ #elif ONLY==2
+ return flatH(p);
+ #elif ONLY==3
+ return sideH(p);
+ #elif ONLY==4
+ return brickH(p);
+ #elif ONLY==5
+ return ironH(p);
+ #elif ONLY==6
+ return pierHt(p);
+ #elif ONLY==7
+ return glassH(p);
+ #else
+ gid=0;return 0.;
+ #endif
+}
+#else
 float H(vec2 p){if(p.x<-.02||p.x>L+.02){gid=0;return 0.;}if(front0&&p.y<G&&L>2.4&&st!=8)return baseH(p);if(st==11)return flatH(p);if(nb<.5){gid=0;return 0.;}if(ty==2)return sideH(p);if(ty==1&&st<5)return brickH(p);if(iron)return ironH(p);if(st==3||st==4)return p.y<G?0.:pierHt(p);if(st==6||st==7)return glassH(p);return brickH(p);}
+#endif
 #include wallmat
 vec3 dull(vec3 h){float g=dot(h,vec3(.33));return mix(vec3(g),h,.42);}
 vec3 room(vec3 p,vec3 rd,vec2 id,out vec3 em){float D=3.2+3.*h12(id+3.),W=max(cw,3.2);vec3 o=vec3(p.x,p.y,0.);float x0=floor(p.x/W)*W;float y0=p.y<G?0.:G+floor((p.y-G)/fh)*fh,y1=p.y<G?G:y0+fh-.3;
@@ -209,6 +234,16 @@ void main(){st=int(fB.x+.5);int f=int(fB.y+.5);ty=f&3;shop=(f&4)!=0||int(fB.x+.5
  // ---- one loop walks into the relief, then feels its slope, its own shadow and its corners. One place that asks for H keeps the program small
  vec2 k=rd.xy/max(-rd.z,.085);bool par=px<(film?.30:.11);float jit=ign(gl_FragCoord.xy+float(uFrame&63)*5.588);
  float lat=length(k)*zm,z0=0.,z1=0.,zc=0.,t=0.,r=0.,O=0.,ls=1.,ao=1.,hb=0.,d=0.,e=.004,hc=0.,bay=0.;int NS=par?int(clamp(lat/max(px*(-rd.z),.006)*.55+5.,6.,film?46.:15.)):0,NB=film?6:4,MS=S.z>.01?(film?(par?16:5):(par?6:2)):0,MA=par?(film?6:3):0,ph=par?0:2,i=0,id=0;float dz=zm/float(max(NS,1));vec2 q=p,sq=vec2(0);vec4 hh=vec4(0);
+ #ifdef ONLY
+ // the same walk written as plain loops: the chips that need ONLY build this form in a fifth of a second and the one loop below in four
+ if(kindOf(p0)!=ONLY)discard;
+ if(par){for(int a=0;a<46;a++){if(a>=NS){z1=zm;break;}z1=(float(a)+.35+.65*jit)*dz;if(OFF_-H(p0+k*z1)<=z1)break;z0=z1;}
+  for(int a=0;a<6;a++){if(a>=NB)break;zc=(z0+z1)*.5;if(OFF_-H(p0+k*zc)<=zc)z1=zc;else z0=zc;}p=p0+k*z1;h=OFF_-z1;}
+ hc=H(p);id=gid;bay=shI;if(!par)h=hc;e=clamp(px*.45,.0035,.05);d=OFF_-h+.01;sq=S.xy/max(S.z,.05)*d;hb=h+.006;
+ if(!(id==3||id==13)){hh=vec4(H(p+vec2(e,0)),H(p-vec2(e,0)),H(p+vec2(0,e)),H(p-vec2(0,e)));n=normalize(vec3((hh.y-hh.x)/(2.*e),(hh.w-hh.z)/(2.*e),1.));}
+ for(int a=0;a<16;a++){if(a>=MS)break;t=(float(a)+jit)/float(MS);if(H(p+sq*t)>hb+d*t){ls=0.;break;}}
+ for(int a=0;a<6;a++){if(a>=MA)break;float an=(float(a)+jit)*2.39996;r=(a&1)==0?.10:.32;O+=clamp((H(p+vec2(cos(an),sin(an))*r)-h)/r,0.,1.);}
+ #else
  for(int it=0;it<92;it++){
   if(ph==0){z1=(float(i)+.35+.65*jit)*dz;q=p0+k*z1;}else if(ph==1){zc=(z0+z1)*.5;q=p0+k*zc;}else if(ph==2)q=p;else if(ph==3)q=p+(i==0?vec2(e,0):i==1?vec2(-e,0):i==2?vec2(0,e):vec2(0,-e));else if(ph==4){t=(float(i)+jit)/float(MS);q=p+sq*t;}else{float an=(float(i)+jit)*2.39996;r=(i&1)==0?.10:.32;q=p+vec2(cos(an),sin(an))*r;}
   float v=H(q);
@@ -218,10 +253,12 @@ void main(){st=int(fB.x+.5);int f=int(fB.y+.5);ty=f&3;shop=(f&4)!=0||int(fB.x+.5
   else if(ph==3){hh[i]=v;if(++i>=4){n=normalize(vec3((hh.y-hh.x)/(2.*e),(hh.w-hh.z)/(2.*e),1.));i=0;if(MS>0)ph=4;else if(MA>0)ph=5;else break;}}
   else if(ph==4){bool sh=v>hb+d*t;if(sh)ls=0.;if(sh||++i>=MS){i=0;if(MA==0)break;ph=5;}}
   else{O+=clamp((v-h)/r,0.,1.);if(++i>=MA)break;}}
+ #endif
  if(MA>0)ao=1.-.62*O/float(MA);vec3 wn;
  // ---- what is it made of
  vec3 alb=cW,em=vec3(0);float ro=.88,mtl=M_DIFF;vec2 dn=vec2(0);vec2 cc=cellI(p);
- if(id==0){int m=mt;vec3 b=cW;if(st==6&&sub==2&&mt==0)m=0;mat(p,m,b,px,alb,dn,ro);if(st==7){ro=.3;}
+ /* asked for in one place, so the program holds it once */if(id==0||id==2||id==5)mat(id==2?p.yx:p,id==2?0:id==5&&st==6?2:mt,id==2?cW*vec3(1.06,.98,.95):cW,px,alb,dn,ro);
+ if(id==0){if(st==7){ro=.3;}
   if(ty==0&&st<=4&&p.y>Y1-1.05&&Y1-Y0>4.&&!iron){vec3 fr=st<2?mix(cT,r1<.4?vec3(.16,.19,.16):r1<.7?vec3(.20,.10,.075):vec3(.5,.45,.37),.8):cW*1.03;float e=fract(p.x/.9);alb=fr*(.92-.35*step(abs(e-.5),.06)-.25*step(p.y,Y1-.98));ro=.7;dn=vec2(0);}
   if(ty==2){float g=h11(seed*4.4);if(g<.26){vec2 q=vec2((p.x-L*.5)/(L*.42),(p.y-mix(Y0,Y1,.62))/((Y1-Y0)*.26));if(abs(q.x)<1.&&abs(q.y)<1.){float w=smoothstep(.35,.7,fbm(p*vec2(1.2,.5)));alb=mix(alb,(g<.13?vec3(.62,.58,.50):vec3(.13,.21,.27)),.55*w);vec2 a4=q*.5+.5;float ln=floor(a4.y*3.);a4.y=fract(a4.y*3.);float i4=floor(h12(vec2(ln,seed))*60.);alb=mix(alb,g<.13?vec3(.10,.09,.12):vec3(.65,.6,.5),.6*w*TX(tSign,(vec2(mod(i4,4.),15.-floor(i4/4.))+vec2(a4.x,a4.y*1.2-.1))/vec2(4.,16.)).r*step(.09,a4.y)*step(a4.y,.91));}}
    // cement patches, tar line where a lower roof meets the wall, spray paint a person could reach from that roof
@@ -229,9 +266,9 @@ void main(){st=int(fB.x+.5);int f=int(fB.y+.5);ty=f&3;shop=(f&4)!=0||int(fB.x+.5
    if(Y0>2.&&up<2.7&&up>.25&&L>4.&&h11(seed*8.7)<.5){float w=3.4,q=floor(p.x/w),r=h12(vec2(q,seed*6.));if(r<.62){vec2 u=vec2(fract(p.x/w),(up-.35)/2.1);vec2 gx=vec2(px/w,0.),gy=vec2(0.,px/2.1);if(u.y>0.&&u.y<1.){vec4 a=artT(r*9.6,u,gx,gy);alb=mix(alb,a.rgb*a.rgb,a.a*.92);}}}}
   else alb*=mix(1.,.80+.12*step(.5,h12(floor(p*vec2(.12,.22)+seed))),smoothstep(.60,.64,vn(p*.21+seed*9.)));}
  else if(id==1){alb=cT*(.88+.16*vn(p*6.)+.06*vn(p*31.));dn=(vec2(vn(p*50.),vn(p*50.+5.))-.5)*.10*(1.-smoothstep(.01,.05,px));ro=.76;}
- else if(id==2){mat(p.yx,0,cW*vec3(1.06,.98,.95),px,alb,dn,ro);dn=dn.yx;}
+ else if(id==2){dn=dn.yx;}
  else if(id==4){alb=cF*(.86+.2*vn(p*23.));ro=.5;}
- else if(id==5){mat(p,st==6?2:mt,cW,px,alb,dn,ro);if(front0&&p.y<G&&shop){alb=mix(vec3(.05,.05,.055),cW*.9,step(.45,h12(vec2(bay,seed*3.))));ro=.5;}}
+ else if(id==5){if(front0&&p.y<G&&shop){alb=mix(vec3(.05,.05,.055),cW*.9,step(.45,h12(vec2(bay,seed*3.))));ro=.5;}}
  else if(id==6){alb=cS*(.88+.16*vn(p*5.)+.08*h12(cc+seed));ro=st==6?.32:dot(cS,vec3(.33))<.2?.42:.72;if(st==6)mtl=M_METAL,alb=max(alb,vec3(.03));}
  else if(id==7){alb=cB*(.90+.14*h12(floor(p/vec2(1.1,.46))+seed))*(.9+.14*vn(p*7.));dn=(vec2(vn(p*60.),vn(p*60.+9.))-.5)*.12*(1.-smoothstep(.02,.08,px));ro=.8;if(st==1)alb=cW*(.9+.15*vn(p*7.));}
  else if(id==8){alb=st==10||st<3?vec3(.05,.045,.042):cT;ro=.36;mtl=st==6||st==7?M_METAL:M_DIFF;}
@@ -247,9 +284,10 @@ void main(){st=int(fB.x+.5);int f=int(fB.y+.5);ty=f&3;shop=(f&4)!=0||int(fB.x+.5
  else{ // window glass
   vec4 op=opening(cc);if(iron){float x=mg+cc.x*cw;op=vec4(x+.12,G+cc.y*fh+sl,x+cw-.12,G+cc.y*fh+fh-.62);}vec2 wi=cc+seed*31.;vec2 m=p-op.xy,sz=op.zw-op.xy;float h1=h12(wi),h2=h12(wi+5.3),h3=h12(wi+9.1),hang=st<=4||st==8||st==11?step(m.y,sz.y*.5):0.;mtl=M_GLASS;ro=.015;float old=st<5||st==11?1.:0.;
   vec2 pid=wi+vec2(floor(m.x/max(.5,sz.x*.34)),hang);vec2 tl=(h22(pid*1.31)-.5)*mix(.005,.011,old);tl+=(vec2(vn(p*1.7+pid),vn(p*1.7+pid+31.))-.5)*mix(.003,.0055,old);if(st==7||st==6)tl+=(m/sz-.5)*.006*(h3-.3);n=normalize(vec3(tl,1.));vec3 e2;
-  if(st==7){float sp=.95;vec3 tint=r1<.45?vec3(.05,.085,.10):r1<.65?vec3(.035,.06,.055):r1<.85?vec3(.05,.055,.06):vec3(.07,.05,.03);if(m.y<sp){alb=tint*1.4+.02;}else{alb=tint*.45+room(vec3(p,0),rd,wi,e2)*.8;em=e2*.8;if(h2<.22&&m.y>sz.y-(.5+1.2*h3)){alb=vec3(.30,.30,.285);em*=.3;}}}
-  else if(st==6){alb=room(vec3(p,0),rd,wi,e2)*.8;em=e2*.85;if(h2<.40&&m.y>sz.y*(1.-h3)){alb=vec3(.34,.33,.305)*(.8+.2*step(.4,fract(p.y*18.)));em*=.35;}}
-  else{alb=room(vec3(p,0),rd,wi,e2);em=e2;float sh=h1<.40?.18+.55*h2:0.;if(m.y>sz.y*(1.-sh)&&st!=10){alb=mix(vec3(.46,.43,.36),vec3(.52,.51,.48),h3)*(.82+.18*step(.3,fract(p.y*14.)));em*=.4;}else if(h1>.66&&st!=10){float q=abs(m.x/sz.x-.5)*2.;if(q>.46+.4*h2){alb=mix(vec3(.42,.385,.33),.45*dull(h33(vec3(wi,2.))),.25)*(.55+.45*sin(m.x*60.)*sin(m.x*23.));em*=.45;}}
+  vec3 rm=room(vec3(p,0),rd,wi,e2);
+  if(st==7){float sp=.95;vec3 tint=r1<.45?vec3(.05,.085,.10):r1<.65?vec3(.035,.06,.055):r1<.85?vec3(.05,.055,.06):vec3(.07,.05,.03);if(m.y<sp){alb=tint*1.4+.02;}else{alb=tint*.45+rm*.8;em=e2*.8;if(h2<.22&&m.y>sz.y-(.5+1.2*h3)){alb=vec3(.30,.30,.285);em*=.3;}}}
+  else if(st==6){alb=rm*.8;em=e2*.85;if(h2<.40&&m.y>sz.y*(1.-h3)){alb=vec3(.34,.33,.305)*(.8+.2*step(.4,fract(p.y*18.)));em*=.35;}}
+  else{alb=rm;em=e2;float sh=h1<.40?.18+.55*h2:0.;if(m.y>sz.y*(1.-sh)&&st!=10){alb=mix(vec3(.46,.43,.36),vec3(.52,.51,.48),h3)*(.82+.18*step(.3,fract(p.y*14.)));em*=.4;}else if(h1>.66&&st!=10){float q=abs(m.x/sz.x-.5)*2.;if(q>.46+.4*h2){alb=mix(vec3(.42,.385,.33),.45*dull(h33(vec3(wi,2.))),.25)*(.55+.45*sin(m.x*60.)*sin(m.x*23.));em*=.45;}}
    if(st==10||st==3&&!iron&&h2<.3){float d=vn(p*2.1+seed);alb=mix(alb,vec3(.20,.20,.175),smoothstep(.45,.75,d)*.7);ro=mix(ro,.22,smoothstep(.45,.75,d)*.6);}
    if(st<3&&ty==0&&h3>.92&&m.y<.34){alb=mix(vec3(.05,.10,.03),vec3(.11,.17,.05),vn(p*31.))*step(m.y,.10+.22*vn(p*9.))+alb*step(.10+.22*vn(p*9.),m.y);em*=.5;}}
   ao=mix(ao,1.,.35);}

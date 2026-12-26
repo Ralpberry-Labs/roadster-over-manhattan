@@ -1,0 +1,5 @@
+// Devices without 3D graphics (window.__cpu, set in src/index.html): every call to the graphics chip is accepted and does nothing, so the rest of the program runs unchanged. The picture itself is drawn by soft.js.
+if(globalThis.__cpu){const K={},N={ACTIVE_UNIFORMS:-1,NO_ERROR:0};let next=1;
+ const own={getError:()=>0,isContextLost:()=>false,getExtension:n=>/^EXT_color_buffer|float_(linear|blend)$/.test(n)?{}:null,getSupportedExtensions:()=>[],getProgramParameter:(p,k)=>k===-1?0:true,getShaderParameter:()=>true,getProgramInfoLog:()=>'',getShaderInfoLog:()=>'',getParameter:()=>4096,getActiveUniform:()=>null,getUniformLocation:()=>null,fenceSync:()=>null,clientWaitSync:()=>0,checkFramebufferStatus:()=>globalThis.__GL.FRAMEBUFFER_COMPLETE,getContextAttributes:()=>({})};
+ const nothing=()=>{},make=()=>({});
+ globalThis.__GL=new Proxy(own,{get:(o,k)=>{if(k in o)return o[k];if(typeof k!=='string')return undefined;if(/^[A-Z]/.test(k))return k in N?N[k]:K[k]||(K[k]=next++);return k.startsWith('create')?make:nothing}})}

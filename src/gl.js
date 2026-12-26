@@ -25,6 +25,8 @@ const FM={RGBA8:[gl.RGBA,gl.UNSIGNED_BYTE],R8:[gl.RED,gl.UNSIGNED_BYTE],RG8:[gl.
 export function holder(L){const C=256,M=new Map();for(const l of L)for(let x=Math.floor((l[0]-6)/C),x1=Math.floor((l[1]+6)/C);x<=x1;x++)for(let z=Math.floor((l[2]-6)/C),z1=Math.floor((l[3]+6)/C);z<=z1;z++){const k=x*100003+z;let a=M.get(k);if(!a)M.set(k,a=[]);a.push(l)}
  return b=>{const a=M.get(Math.floor((b[0]+b[1])/2/C)*100003+Math.floor((b[2]+b[3])/2/C));if(a)for(const l of a)if(l[0]<b[0]+6&&l[1]>b[1]-6&&l[2]<b[2]+6&&l[3]>b[3]-6)return l}}
 export const PHONE=!!globalThis.__phone;
+// graphics chips that need the wall as one small program for each kind of relief (see ONLY in facade.glsl.js). ?split=1 plays one
+export const SPLIT=(()=>{try{const e=gl.getExtension('WEBGL_debug_renderer_info');return/Mali/i.test(e&&gl.getParameter(e.UNMASKED_RENDERER_WEBGL)||'')||new URLSearchParams(location.search).get('split')==='1'}catch{return false}})();
 // a phone with 4 GB or less, or one that ran out of room on the last try (iPhones do not say how much they have). ?mem=4 plays one
 export const SMALL=PHONE&&((navigator.deviceMemory||8)<=4||(globalThis.__tries||0)>0||new URLSearchParams(location.search).get('mem')==='4');
 // a sheet to paint on, its brush and how much smaller it is. Phones paint at half the size, which is all their screens show; painting big and shrinking later would cost four times the room
