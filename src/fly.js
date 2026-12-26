@@ -1,7 +1,11 @@
 // Flight: the solid city for collisions, smooth flight paths with banking, and camera helpers.
 import{V,Q,clamp,ss}from'./gl.js';
 const TS=256,CE=2,TN=TS/CE;let grid=new Map(),tiles=new Map(),blds=[];
-export function initSolid(city){for(let i=0;i<city.B.length+city.far.length;i++){const w=city.far[i-city.B.length],P=w?[{z:w[0],r:[[w[1],w[2]]]}]:city.B[i].P;if(!P||!P.length)continue;for(const q of P){const X=q.r[0][0],Z=q.r[0][1];let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let k=0;k<X.length;k++){a=Math.min(a,X[k]);c=Math.max(c,X[k]);b=Math.min(b,Z[k]);d=Math.max(d,Z[k])}const id=blds.push([q.z,X,Z,a,b,c,d])-1;for(let x=Math.floor(a/TS);x<=Math.floor(c/TS);x++)for(let z=Math.floor(b/TS);z<=Math.floor(d/TS);z++){const k=x+','+z;let g=grid.get(k);if(!g)grid.set(k,g=[]);g.push(id)}}}
+// one solid more: its height and its outline; look (style and seed) is for the picture drawn without a graphics chip
+function solid(h,X,Z,look){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let k=0;k<X.length;k++){a=Math.min(a,X[k]);c=Math.max(c,X[k]);b=Math.min(b,Z[k]);d=Math.max(d,Z[k])}const id=blds.push([h,X,Z,a,b,c,d,look])-1;for(let x=Math.floor(a/TS);x<=Math.floor(c/TS);x++)for(let z=Math.floor(b/TS);z<=Math.floor(d/TS);z++){const k=x+','+z;let g=grid.get(k);if(!g)grid.set(k,g=[]);g.push(id)}}
+/* buildings B and simple far ones; the later parts of the city come through here too, or the car would fly through them */
+export function addSolid(B,far=[]){for(const b of B)if(b.P)for(const q of b.P)solid(q.z,q.r[0][0],q.r[0][1],b);for(const w of far)solid(w[0],w[1],w[2],null);tiles.clear()}
+export function initSolid(city){addSolid(city.B,city.far);
  // hand-built solids: crown, spire, statue, bridge towers
  const box=(x,z,r,h)=>{blds.push([h,[x-r,x+r,x+r,x-r],[z-r,z-r,z+r,z+r],x-r,z-r,x+r,z+r]);const id=blds.length-1;for(let a=Math.floor((x-r)/TS);a<=Math.floor((x+r)/TS);a++)for(let b=Math.floor((z-r)/TS);b<=Math.floor((z+r)/TS);b++){const k=a+','+b;let g=grid.get(k);if(!g)grid.set(k,g=[]);g.push(id)}};box(1093.4,205.2,12,245);box(1093.4,205.2,6,280);box(-668,9093,10,48);box(-668,9093,5,80)}
 // every solid as a plain box: f(height, west, north, east, south)
