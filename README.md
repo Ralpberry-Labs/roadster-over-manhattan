@@ -21,14 +21,14 @@ Play it at **[roadster-over-manhattan.pages.dev](https://roadster-over-manhattan
 
 It starts at dusk and on autopilot. Touch any control and the car is yours; press P to hand it back. The car looks a few seconds ahead all the time and steers around buildings, bridges, trees, traffic, people and the ground, whoever is flying, so you can aim it at anything.
 
-When you drive, nothing drives for you: the car goes where you point it and stops where it touches a building, a street object or another car. People are the one exception, they step aside with a little jump and nobody is ever run over. Only Up holds it in the air: without it, W or not, it sinks slowly and settles on whatever is below; once it stands, W drives it along the street like a car, Space or W, then W held lifts it off again. Autopilot still flies and dodges by itself.
+When you drive, nothing drives for you: the car goes where you point it and stops where it touches a building, a street object or another car. People are the one exception, they step aside with a little jump and nobody is ever run over. Going forward holds it in the air: let go of W and it sinks slowly and settles on whatever is below; once it stands, W drives it along the street like a car, Space or W, then W held lifts it off again. Autopilot still flies and dodges by itself.
 
 | Key | Does |
 | --- | --- |
-| W or ↑ | Go forward. Keep holding: it never stops getting faster. W, then W held: up |
-| S | Brake, then back up. S, then S held: down |
+| W or ↑ | Go forward and keep the height. Let go: it sinks slowly. Keep holding: it never stops getting faster. W, then W held: up |
+| S | Down, fast. On the road: brake, then back up. B brakes in the air |
 | A, D or ←, → | Steer |
-| Space | Up: tap for a little, hold for more and more. Without it the car sinks slowly |
+| Space | Up: tap for a little, hold for more and more |
 | ↓, Shift or X | Down, the same way, right where you are: it waits only for people and cars |
 | Tap, then hold | Full speed at once: Space up, Shift down |
 | E or N | Nitro |
