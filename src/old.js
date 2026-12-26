@@ -1,0 +1,2 @@
+// Small things that browsers of a few years ago do not have yet. Loaded before everything else
+const at=function(i){i=Math.trunc(i)||0;return this[i<0?this.length+i:i]};for(const C of[Array,String,...['Int8','Uint8','Uint8Clamped','Int16','Uint16','Int32','Uint32','Float32','Float64'].map(n=>globalThis[n+'Array'])])if(!C.prototype.at)Object.defineProperty(C.prototype,'at',{value:at,writable:true,configurable:true});

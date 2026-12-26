@@ -1,8 +1,11 @@
 // Tiny WebGL2 layer + vector maths. No engine: every draw in this project goes through here.
 export const canvas=document.getElementById('c');
-export const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
+/* the page has asked for it already, more than once if it had to (src/index.html) */export const gl=globalThis.__GL||canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
 if(!gl)throw new Error('WebGL2 is not available in this browser');
-gl.getExtension('EXT_color_buffer_float');gl.getExtension('OES_texture_float_linear');gl.getExtension('EXT_float_blend');export const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
+/* what this graphics chip can draw into: full floats, or on many phones only half ones; some cannot blend or smooth full floats either */const FULL=!!gl.getExtension('EXT_color_buffer_float'),HALF=!!gl.getExtension('EXT_color_buffer_half_float'),SMOOTH=!!gl.getExtension('OES_texture_float_linear'),MIX=!!gl.getExtension('EXT_float_blend');if(!FULL&&!HALF)throw new Error('no float pictures');
+// the nearest format that works here. Full floats that are only looked up, dot by dot, work everywhere
+const fit=(f,o)=>{if(f==='RGBA32F')return o.data?(o.near||SMOOTH?f:'RGBA16F'):FULL&&MIX&&(o.near||SMOOTH)?f:'RGBA16F';if(FULL)return f;return f==='R32F'?'R16F':f==='R11F_G11F_B10F'?'RGBA16F':f};
+export const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
 export const clip=gl.getExtension('EXT_clip_control');if(clip)clip.clipControlEXT(clip.LOWER_LEFT_EXT,clip.ZERO_TO_ONE_EXT);
 const T={};for(const k of['FLOAT','FLOAT_VEC2','FLOAT_VEC3','FLOAT_VEC4','INT','BOOL','INT_VEC2','FLOAT_MAT3','FLOAT_MAT4','SAMPLER_2D','SAMPLER_3D','SAMPLER_CUBE','SAMPLER_2D_ARRAY','SAMPLER_2D_SHADOW','SAMPLER_2D_ARRAY_SHADOW','UNSIGNED_INT_SAMPLER_2D'])T[gl[k]]=k;
 export const lib={};const inc=s=>s.replace(/^#include (\w+)$/gm,(_,k)=>{if(!(k in lib))throw new Error('no lib '+k);return inc(lib[k])});
@@ -28,7 +31,7 @@ export const SMALL=PHONE&&((navigator.deviceMemory||8)<=4||(globalThis.__tries||
 export const sheet=(w,h,small=.5,o)=>{const k=PHONE?small:1,c=document.createElement('canvas');c.width=w*k;c.height=h*k;const g=c.getContext('2d',o);g.scale(k,k);return[c,g,k]};
 // painted, handed over, and the paper goes back at once
 export const paint=(c,f,o)=>{const t=tex(c.width,c.height,f,{...o,src:o.src||c});c.width=c.height=0;return t};
-export function tex(w,h,f,o={}){const t=gl.createTexture(),target=o.d?(o.array?gl.TEXTURE_2D_ARRAY:gl.TEXTURE_3D):gl.TEXTURE_2D;gl.activeTexture(gl.TEXTURE15);gl.bindTexture(target,t);const lv=o.mips?Math.floor(Math.log2(Math.max(w,h)))+1:1;const[fm,ty]=FM[f];
+export function tex(w,h,f,o={}){const t=gl.createTexture(),target=o.d?(o.array?gl.TEXTURE_2D_ARRAY:gl.TEXTURE_3D):gl.TEXTURE_2D;gl.activeTexture(gl.TEXTURE15);gl.bindTexture(target,t);const lv=o.mips?Math.floor(Math.log2(Math.max(w,h)))+1:1;const g=fit(f,o),[fm,ty0]=FM[g],ty=o.data instanceof Float32Array?gl.FLOAT:ty0;f=g;
   if(o.src){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,!!o.flip);gl.texStorage2D(target,lv,gl[f],w,h);gl.texSubImage2D(target,0,0,0,w,h,fm,ty,o.src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)}
   else if(o.d)gl.texStorage3D(target,lv,gl[f],w,h,o.d);else{gl.texStorage2D(target,lv,gl[f],w,h);if(o.data){gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texSubImage2D(target,0,0,0,w,h,fm,ty,o.data)}}
   const lin=o.near?gl.NEAREST:gl.LINEAR;gl.texParameteri(target,gl.TEXTURE_MAG_FILTER,lin);gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,o.mips?(o.near?gl.NEAREST_MIPMAP_NEAREST:gl.LINEAR_MIPMAP_LINEAR):lin);const wr=o.repeat?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(target,gl.TEXTURE_WRAP_S,o.repeatX?gl.REPEAT:wr);gl.texParameteri(target,gl.TEXTURE_WRAP_T,wr);if(o.d)gl.texParameteri(target,gl.TEXTURE_WRAP_R,wr);
