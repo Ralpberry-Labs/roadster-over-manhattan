@@ -19,7 +19,7 @@ const ik=(A,T,l1,l2,pole)=>{let d=sub(T,A),L=len(d);const M=(l1+l2)*.996;if(L>M)
 // joint angles of a walking adult through one stride, every tenth of it, from heel strike
 const HIP=[30,25,15,5,-5,-10,0,17,29,32],KNEE=[5,18,16,10,5,12,38,60,48,15],ANK=[0,-3,4,7,10,4,-18,-8,0,2];
 const cyc=(a,t)=>{t=(t-Math.floor(t))*10;const i=Math.floor(t),f=t-i,q=k=>a[(i+k+10)%10],[p0,p1,p2,p3]=[q(-1),q(0),q(1),q(2)];return p1+.5*f*(p2-p0+f*(2*p0-5*p1+4*p2-p3+f*(3*(p1-p2)+p3-p0)))};
-function motions(P,H){
+function motions(P,H,ride=false){
  const pv=P.piv,S=P.h/1.75,out=new Float32Array(NC*NF*W*4),two=2*PI;
  const limb=(a,b,c)=>{const u=sub(pv[b],pv[a]),f=sub(pv[c],pv[b]);return{u:nrm(u),f:nrm(f),lu:len(u),lf:len(f)}};
  const AR=[limb(5,6,7),limb(8,9,10)],LE=[limb(11,12,13),limb(14,15,16)];AR.forEach((r,i)=>{r.h=nrm(cross(r.u,r.f));r.Fu=tr(frame(r.u,r.h));r.Ff=tr(frame(r.f,r.h));
@@ -72,7 +72,7 @@ function motions(P,H){
  // ---- waving at the sky, both arms for those who are thrilled
  stand(9,(q,t,w)=>{q.spine=rx(-3);q.chest=mm(rz(2*sin(2*w)),rx(-7));q.neck=rx(-12);q.head=rx(-26);q.busy=1;q.late=({O,G})=>{const A=[...q.arm];for(const i of H.two?[0,1]:[FI]){const s=i?-1:1,sh=add(O[2],mv(G[2],sub(pv[i?8:5],pv[2]))),a=(16+20*sin(2*w+i*.6))*D;A[i]={to:add(sh,[s*(.17+.27*sin(a))*S,(.10+.31*cos(a))*S,.10*S]),h:nrm([s*sin(a*1.25),cos(a*1.25),.10]),p:[0,.12,1],w:1,pole:[s,-.55,-.1],up:.030}}return{arm:A}}});
  // ---- on a bench
- {const y=.455-pv[0][1]+.085*S;for(let k=0;k<NF;k++){const w=k/NF*two,q={off:[0,y,-.02],root:rx(-12),spine:rx(-7),chest:mm(ry(2*sin(w)),rx(-2+.6*sin(3*w))),neck:rx(16),head:mm(ry(3*sin(w)),rx(24+2*sin(2*w)))};q.leg=[0,1].map(i=>{const s=i?-1:1,f=pv[i?16:13];return{to:[s*.115*S,f[1]+.022,pv[0][2]+(i?.44:.50)*S],yaw:8,pole:[s*.25,1,.6]}});q.arm=[];q.late=({eye,O,G})=>{const A=[];for(const i of[0,1]){const s=i?-1:1;A[i]={to:add(O[0],[s*.13*S,.105*S,.24*S]),h:[-s*.35,-.10,.95],p:[-s*.2,-1,0],pole:[s*.8,-.6,-.5]}}const at=add(O[2],[fs*.04*S,-.02*S,.30*S]),ph=phone(at,eye);A[FI]={...grip(at,ph),pole:[fs*.7,-1,-.35]};return{arm:A,prop:ph.prop}};store(10*NF+k,build(0,q),[0,0,0])}}
+ {const y=.455-pv[0][1]+.085*S;for(let k=0;k<NF;k++){const w=k/NF*two,q={off:[0,y,-.02],root:rx(-12),spine:rx(-7),chest:mm(ry(2*sin(w)),rx(-2+.6*sin(3*w))),neck:rx(ride?1:16),head:mm(ry((ride?10:3)*sin(w)),rx((ride?-4:24)+2*sin(2*w)))};q.leg=[0,1].map(i=>{const s=i?-1:1,f=pv[i?16:13];return{to:[s*.115*S,f[1]+.022,pv[0][2]+(i?.44:.50)*S],yaw:8,pole:[s*.25,1,.6]}});q.arm=[];q.late=({eye,O,G})=>{const A=[];for(const i of[0,1]){const s=i?-1:1;A[i]={to:add(O[0],[s*.13*S,.105*S,.24*S]),h:[-s*.35,-.10,.95],p:[-s*.2,-1,0],pole:[s*.8,-.6,-.5]}}if(ride)return{arm:A};const at=add(O[2],[fs*.04*S,-.02*S,.30*S]),ph=phone(at,eye);A[FI]={...grip(at,ph),pole:[fs*.7,-1,-.35]};return{arm:A,prop:ph.prop}};store(10*NF+k,build(0,q),[0,0,0])}}
  return{out,L}}
 // ---- things in the hand, made around the origin; the 18th bone carries them
 const props=()=>{const v=[],t=[];const quad=(p,n,k)=>{const b=v.length;for(const q of p)v.push([q,n,k]);t.push([b,b+1,b+2],[b,b+2,b+3])};const box=(a,b,c,k)=>{for(const s of[1,-1]){quad([[-a*s,-b,c*s],[a*s,-b,c*s],[a*s,b,c*s],[-a*s,b,c*s]],[0,0,s],k);quad([[a*s,-b,c*s],[a*s,-b,-c*s],[a*s,b,-c*s],[a*s,b,c*s]],[s,0,0],k);quad([[-a,b*s,c*s],[a,b*s,c*s],[a,b*s,-c*s],[-a,b*s,-c*s]],[0,s,0],k)}};
@@ -84,11 +84,15 @@ export async function loadFolk(z){const u=await unpack(z),dv=new DataView(u.buff
    if(ad){const d=new DataView(V.buffer);PR.v.forEach(([p,q,k],i)=>{const a=(nv+i)*24;for(let j=0;j<3;j++){d.setInt16(a+j*2,Math.round(p[j]/2.2*32767),true);d.setInt8(a+8+j,Math.round(q[j]*127))}V[a+6]=k;V[a+11]=127;V[a+12]=17;V[a+16]=255});PR.t.forEach((q,i)=>T.set(q.map(x=>x+nv),(nt+i)*3))}
    if(l===0){const d=new DataView(V.buffer);for(let i=0;i<nv;i++)if(V[i*24+6]===0){const b=V[i*24+12];if(b===7||b===10)P.hand[b===7?0:1].push([0,2,4].map(k=>d.getInt16(i*24+k,true)/32767*2.2))}}
    P.lod.push({vb:buf(V),ib:buf(T,gl.ELEMENT_ARRAY_BUFFER),ni:T.length})}
-  const m=motions(P,HOW[w]);pose.set(m.out,w*NC*NF*W*4);P.L=m.L;P.k=HOW[w];who.push(P)}
+  const m=motions(P,HOW[w]);pose.set(m.out,w*NC*NF*W*4);if([4,6,7].includes(w)&&!globalThis.__cpu){
+   P.frames=m.out;
+   if(w===7)P.frames.set(motions(P,HOW[w],true).out.subarray(10*NF*W*4,11*NF*W*4),10*NF*W*4);
+  }P.L=m.L;P.k=HOW[w];who.push(P)}
  tPose=gl.createTexture();gl.activeTexture(gl.TEXTURE0+15);gl.bindTexture(gl.TEXTURE_2D,tPose);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,W,n*NC*NF);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,n*NC*NF,gl.RGBA,gl.FLOAT,pose);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
  // three lists of instances for each body: close, middle, far
  for(const P of who){P.ins=CAP.map(c=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,c*32,gl.DYNAMIC_DRAW);return{b,d:new Float32Array(c*8),n:0,cap:c}});P.va=P.ins.map(q=>P.lod.map(g=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,g.vb);const e=(i,c,t,nm,of)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,c,t,nm,24,of)};e(0,3,gl.SHORT,true,0);e(1,4,gl.BYTE,true,8);gl.enableVertexAttribArray(2);gl.vertexAttribIPointer(2,1,gl.UNSIGNED_BYTE,24,6);gl.enableVertexAttribArray(3);gl.vertexAttribIPointer(3,4,gl.UNSIGNED_BYTE,24,12);e(4,4,gl.UNSIGNED_BYTE,true,16);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.bindBuffer(gl.ARRAY_BUFFER,q.b);for(let i=0;i<2;i++){gl.enableVertexAttribArray(5+i);gl.vertexAttribPointer(5+i,4,gl.FLOAT,false,32,i*16);gl.vertexAttribDivisor(5+i,1)}gl.bindVertexArray(null);return v}))}
  R.parts.push({draw,shadow});(R.pre||(R.pre=[])).push(split)}
+export const actorRig=w=>who[w];
 export const stride=(w,c)=>who[w].L[c]||who[w].L[0];
 // ---- everyone who is out right now; sim.js fills this in, and each picture sorts them by distance
 const N0=9000,all=new Float32Array(N0*9);let nAll=0;

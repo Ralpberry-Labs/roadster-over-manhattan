@@ -1,3 +1,6 @@
+import {fineFace} from './fine-face.js'
+import {PHONE} from './gl.js'
+import './complexion.js'
 // The two heads up close: sculpted skin, wet eyes, teeth, glasses and tens of thousands of separate hairs.
 // Shapes come from tools/people (measured numbers only). Every colour, pore and hair is worked out here in code.
 import{gl,prog,use,V,M,buf,lib,rng,tex,fbo,to,clip,globals}from'./gl.js';import{Geo,MAT}from'./mesh.js';import{R,rel}from'./render.js';
@@ -6,7 +9,7 @@ const m3=(G,p)=>[G[0][0]*p[0]+G[0][1]*p[1]+G[0][2]*p[2],G[1][0]*p[0]+G[1][1]*p[1
 const m3t=(G,p)=>[G[0][0]*p[0]+G[1][0]*p[1]+G[2][0]*p[2],G[0][1]*p[0]+G[1][1]*p[1]+G[2][1]*p[2],G[0][2]*p[0]+G[1][2]*p[1]+G[2][2]*p[2]];
 const LK={
  elon:{base:[.500,.322,.238],lip:[.375,.215,.178],beard:[.66,.62,.605],scalp:[.095,.060,.042],hair:[.040,.023,.014],hair2:[.095,.056,.034],grey:.12,greyC:[.42,.40,.38],brow:[.046,.028,.018],lash:[.030,.020,.014],stub:[.040,.029,.022],stubGrey:.16,iris:[.060,.086,.094],iris2:[.105,.085,.052],hw:.000098,oil:1,smile:.16,squint:.04},
- jensen:{base:[.462,.312,.216],lip:[.375,.205,.160],beard:[.80,.76,.72],scalp:[.40,.33,.28],hair:[.70,.685,.665],hair2:[.24,.23,.225],grey:.0,greyC:[.8,.8,.8],brow:[.060,.050,.044],lash:[.014,.011,.010],stub:[.060,.052,.048],stubGrey:.20,iris:[.050,.024,.012],iris2:[.085,.042,.018],hw:.000082,oil:1.1,smile:.60,squint:.16}};
+ jensen:{base:[.462,.312,.216],lip:[.375,.205,.160],beard:[.80,.76,.72],scalp:[.40,.33,.28],hair:[.70,.685,.665],hair2:[.24,.23,.225],grey:.0,greyC:[.8,.8,.8],brow:[.060,.050,.044],lash:[.014,.011,.010],stub:[.060,.052,.048],stubGrey:.20,iris:[.050,.024,.012],iris2:[.085,.042,.018],hw:.000082,oil:1.1,smile:.39,squint:.068}};
 const idx=f=>{const o=new Uint32Array(f.length/4*6);let j=0;for(let i=0;i<f.length;i+=4){o[j++]=f[i];o[j++]=f[i+1];o[j++]=f[i+2];if(f[i+3]===f[i+2])continue;o[j++]=f[i];o[j++]=f[i+2];o[j++]=f[i+3]}return o.subarray(0,j)};
 const att=(l,b,n,t,nm,st,o,dv,int)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);int?gl.vertexAttribIPointer(l,n,t,st,o):gl.vertexAttribPointer(l,n,t,nm,st,o);if(dv)gl.vertexAttribDivisor(l,dv)};
 // ---- soft light from all sides, measured point by point with small depth maps. Points without a normal are hairs.
@@ -19,12 +22,13 @@ function bakeFine(items,c,dirs,occ){const R0=.185,Z0=3,W=1024;let tot=0;for(cons
  to(fA);const px=new Float32Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.FLOAT,px);for(const t of[tP,tN,acc,D])gl.deleteTexture(t.t);fA.del();fD.del();
  return items.map(q=>{const n=q.p.length/3,a=new Float32Array(n*4);for(let i=0;i<n;i++){const o=(q.o+i)*4;let s=0;if(q.n){const x=q.n[i*3],y=q.n[i*3+1],z=q.n[i*3+2];for(const d of dl)s+=Math.max(0,x*d[0]+y*d[1]+z*d[2])}else s=dirs*.25;const l=Math.hypot(px[o],px[o+1],px[o+2]);const ok=l>1e-4;for(let k=0;k<3;k++)a[i*4+k]=ok?px[o+k]/l:q.n?q.n[i*3+k]:(k===1?1:0);a[i*4+3]=px[o+3]/Math.max(s,1e-4)}return a})}
 // ---- building one head
+
 export function buildHead(r){const h=r.head,mt=r.meta,L=LK[r.name],O=mt.headO,HG=mt.head,n=h.pos.length/3,p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[i]=h.pos[i]/120000;const f=h.f,N=h.nr?Float32Array.from(h.nr,v=>v/127):new Float32Array(n*3);
  if(!h.nr)for(let q=0;q<f.length;q+=4){const a=f[q]*3,b=f[q+1]*3,c=f[q+2]*3,d=f[q+3]*3;const ux=p[c]-p[a],uy=p[c+1]-p[a+1],uz=p[c+2]-p[a+2],vx=p[d]-p[b],vy=p[d+1]-p[b+1],vz=p[d+2]-p[b+2];const x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;N[a]+=x;N[a+1]+=y;N[a+2]+=z;N[b]+=x;N[b+1]+=y;N[b+2]+=z;N[c]+=x;N[c+1]+=y;N[c+2]+=z;N[d]+=x;N[d+1]+=y;N[d+2]+=z}for(let i=0;i<n*3;i+=3){const l=Math.hypot(N[i],N[i+1],N[i+2])||1;N[i]/=l;N[i+1]/=l;N[i+2]/=l}
  const va=gl.createVertexArray();gl.bindVertexArray(va);const U=gl.UNSIGNED_BYTE;att(0,buf(p),3,gl.FLOAT,false,0,0);att(1,buf(N),3,gl.FLOAT,false,0,0);att(2,buf(h.A),4,U,true,0,0);att(3,buf(h.B),4,U,true,0,0);att(4,buf(h.C),4,U,true,0,0);att(5,buf(h.bi),4,U,false,0,0,0,1);att(6,buf(h.bw),4,U,true,0,0);const s8=new Float32Array(n*3),s9=new Float32Array(n*3);for(let i=0;i<n;i++){s8[i*3]=h.ph[i*2]/1000;s8[i*3+1]=h.ph[i*2+1]/1000;s8[i*3+2]=h.bl[i]/20000;for(let k=0;k<3;k++)s9[i*3+k]=h.mo[i*3+k]/1e6}att(8,buf(s8),3,gl.FLOAT,false,0,0);att(9,buf(s9),3,gl.FLOAT,false,0,0);att(10,buf(h.jo),3,gl.SHORT,false,0,0);att(11,buf(h.pu),3,gl.SHORT,false,0,0);const I=idx(f);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf(I,gl.ELEMENT_ARRAY_BUFFER));gl.bindVertexArray(null);
- const E={O,HG,L,meta:mt,name:r.name,light:r.light||1,va,ni:I.length,p,N,ec:mt.eyeC.map(q=>V.sub(q,O)),ex:m3(HG,[1,0,0]),mou:{uMo:V.sub(mt.lipT[1],O),uMx:m3(HG,[1,0,0]),uMz:m3(HG,[0,0,1])},fc:new Float32Array(4),pfc:new Float32Array(4),pu:[0,0],jaw:mt.jaw,gz:[0,0],c:V.add(O,m3(HG,[0,.030,.020]))};E.hair=groom(r,E);E.str=strands(r,E);E.eye=eyeball(mt.eyeR);E.extra=extras(r,E);return E}
+ const E={cage:!PHONE&&!r.light?{indices:I,streams:[p,N,h.A,h.B,h.C,h.bi,h.bw,null,s8,s9,h.jo,h.pu]}:null,O,HG,L,meta:mt,name:r.name,light:r.light||1,va,ni:I.length,p,N,ec:mt.eyeC.map(q=>V.sub(q,O)),ex:m3(HG,[1,0,0]),mou:{uMo:V.sub(mt.lipT[1],O),uMx:m3(HG,[1,0,0]),uMz:m3(HG,[0,0,1])},fc:new Float32Array(4),pfc:new Float32Array(4),pu:[0,0],jaw:mt.jaw,gz:[0,0],c:V.add(O,m3(HG,[0,.030,.020]))};E.hair=groom(r,E);E.str=strands(r,E);E.eye=eyeball(mt.eyeR);E.extra=extras(r,E);return E}
 // an eyeball with a real cornea: a smaller, steeper dome in front
-function eyeball(R){const g=new Geo(),c0=.0053,rc=.0079,A=30,B=56;const rad=a=>{const s=Math.sin(a),c=c0*Math.cos(a),d=rc*rc-c0*c0*s*s,k=d>0?c+Math.sqrt(d):0;const w=.00012,m=Math.max(R,k),q=Math.max(0,1-Math.abs(R-k)/(w*4));return m+q*q*w};const P=(a,t)=>{const r=rad(a);return[Math.sin(a)*Math.cos(t)*r,Math.sin(a)*Math.sin(t)*r,Math.cos(a)*r]};const id=[];g.set({mat:EYE,col:[.7,.7,.7],ro:.05,tint:0});for(let i=0;i<=A;i++){id.push([]);const a=i<=20?i/20*.62:.62+(i-20)/10*1.25;for(let j=0;j<=B;j++){const t=j/B*6.2831853,q=P(a,t);const da=.004;const dA=V.sub(P(a+da,t),P(Math.max(0,a-da),t)),dT=[-Math.sin(t),Math.cos(t),0];let nn=V.norm(V.cross(dA,dT));if(V.dot(nn,q)<0)nn=V.mul(nn,-1);if(i===0)nn=[0,0,1];id[i].push(g.v(q,nn,[a,t]))}}for(let i=0;i<A;i++)for(let j=0;j<B;j++){g.tri(id[i][j],id[i+1][j],id[i+1][j+1]);g.tri(id[i][j],id[i+1][j+1],id[i][j+1])}g.build();return g}
+function eyeball(R){const g=new Geo(),c0=.0053,rc=.0079,A=PHONE?30:48,B=PHONE?56:88;const rad=a=>{const s=Math.sin(a),c=c0*Math.cos(a),d=rc*rc-c0*c0*s*s,k=d>0?c+Math.sqrt(d):0;const w=.00012,m=Math.max(R,k),q=Math.max(0,1-Math.abs(R-k)/(w*4));return m+q*q*w};const P=(a,t)=>{const r=rad(a);return[Math.sin(a)*Math.cos(t)*r,Math.sin(a)*Math.sin(t)*r,Math.cos(a)*r]};const id=[];g.set({mat:EYE,col:[.7,.7,.7],ro:.05,tint:0});for(let i=0;i<=A;i++){id.push([]);const a=i<=20?i/20*.62:.62+(i-20)/10*1.25;for(let j=0;j<=B;j++){const t=j/B*6.2831853,q=P(a,t);const da=.004;const dA=V.sub(P(a+da,t),P(Math.max(0,a-da),t)),dT=[-Math.sin(t),Math.cos(t),0];let nn=V.norm(V.cross(dA,dT));if(V.dot(nn,q)<0)nn=V.mul(nn,-1);if(i===0)nn=[0,0,1];id[i].push(g.v(q,nn,[a,t]))}}for(let i=0;i<A;i++)for(let j=0;j<B;j++){g.tri(id[i][j],id[i+1][j],id[i+1][j+1]);g.tri(id[i][j],id[i+1][j+1],id[i][j+1])}g.build();return g}
 // ---- hair: comb lines from the groom, gathered into locks, then filled with single hairs
 const K=11,GW=64;
 function groom(r,E){const h=r.head,rnd=rng(r.name==='elon'?11:29),J=r.name==='jensen',L=E.L,ng=h.hg.length/33;const G=new Float32Array(ng*33);for(let i=0;i<ng*33;i++)G[i]=h.hg[i]/100000;
@@ -70,28 +74,13 @@ export function bakeHeads(list,others){for(const E of list){const mv=(g,eye)=>{c
   const H=E.hair;H.tG=tex(GW*K,H.gh,'RGBA32F',{near:true,data:H.T});H.tB=null;const it=[{p:E.p,n:E.N},{p:H.G,n:null,sig:E.name==='jensen'?95:150},mv(E.extra),mv(E.eye,0),mv(E.eye,1)];const c=V.sub(E.c,E.O);
   const occ=(L)=>{use(pOc,{uVP:L,uM:I4});gl.bindVertexArray(E.va);gl.drawElements(gl.TRIANGLES,E.ni,gl.UNSIGNED_INT,0);gl.bindVertexArray(E.extra.v0);gl.drawElements(gl.TRIANGLES,E.extra.ni,E.extra.it,0);for(const k of[0,1]){use(pOc,{uVP:L,uM:eyeM(E,k,[0,0])});gl.bindVertexArray(E.eye.v0||(E.eye.v0=E.eye.vao()));gl.drawElements(gl.TRIANGLES,E.eye.ni,E.eye.it,0)}use(pOc,{uVP:L,uM:tr4(V.mul(E.O,-1))});for(const g of others){gl.bindVertexArray(g.v0);gl.drawElements(gl.TRIANGLES,g.ni,g.it,0)}hairDraw(pHrS,E,L,[0,0,0],I4,6000,.00036,8,{uAl:0})};
   const a=bakeFine(it,c,150,occ);gl.bindVertexArray(E.va);att(7,buf(a[0]),4,gl.FLOAT,false,0,0);gl.bindVertexArray(E.extra.v0);att(7,buf(a[2]),4,gl.FLOAT,false,0,0);E.eyeV=[0,1].map(k=>{const v=E.eye.vao();gl.bindVertexArray(v);att(7,buf(a[3+k]),4,gl.FLOAT,false,0,0);return v});gl.bindVertexArray(null);
+  if(E.cage){
+    E.fine=fineFace(E.cage,a[0])
+    delete E.cage
+  }
   const B=new Float32Array(GW*K*H.gh*4);for(let i=0;i<H.ng;i++)for(let k=0;k<K;k++){const o=H.at(i,k),s=(i*K+k)*4;for(let j=0;j<4;j++)B[o+j]=a[1][s+j]}H.tB=tex(GW*K,H.gh,'RGBA32F',{near:true,data:B});delete H.T;delete E.N;delete E.p}}
-export function eyeM(E,k,gz){const sg=k?-1:1,y=gz[0]+sg*.022,p=gz[1]-.02;const z=V.norm(m3(E.HG,[Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p)])),x=V.norm(V.cross(m3(E.HG,[0,1,0]),z)),u=V.cross(z,x),c=E.ec[k];return new Float32Array([...x,0,...u,0,...z,0,...c,1])}
+export function eyeM(E,k,gz){const sg=k?-1:1,y=gz[0]-sg*.019,p=gz[1]-.02;const z=V.norm(m3(E.HG,[Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p)])),x=V.norm(V.cross(m3(E.HG,[0,1,0]),z)),u=V.cross(z,x),c=E.ec[k];return new Float32Array([...x,0,...u,0,...z,0,...c,1])}
 // ---- shared shader pieces
-lib.skin=`
-uniform vec3 uBase,uLipC,uBeardC,uScalpC;uniform float uWho;uniform vec4 uMole[4];
-// distance to the nearest and second-nearest scattered point, plus that point's own random number
-vec3 vor(vec3 p){vec3 i=floor(p),f=p-i;float a=9.,b=9.,id=0.;for(int z=-1;z<2;z++)for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec3 g=vec3(x,y,z),h=h33(i+g),r=g+h*.94-f;float d=dot(r,r);if(d<a){b=a;a=d;id=h.x+h.y;}else if(d<b)b=d;}return vec3(sqrt(a),sqrt(b),fract(id*7.31));}
-// height of the skin surface in metres: soft lumps, pores, and the net of tiny creases between them
-float relief(vec3 p,float pore,float lip,float k){float h=(vn3(p*118.+3.)-.5)*.00015+(vn3(p*290.)-.5)*.00008+(vn3(p*760.+5.)-.5)*.000060;if(k>0.){vec3 a=vor(p*930.);h-=smoothstep(.40,.08,a.x)*(.30+.70*a.z)*pore*.000085*k;vec3 b=vor(p*vec3(1500.,1250.,1500.)+9.);h-=(1.-smoothstep(.02,.30,b.y-b.x))*.000020*(1.+lip*.6)*k;}return h;}
-vec3 bump(vec3 n,vec3 p,float e,float pore,float lip,float k){vec3 t=normalize(abs(n.y)<.9?cross(n,vec3(0,1,0)):cross(n,vec3(1,0,0))),b=cross(n,t);float h0=relief(p,pore,lip,k);vec2 g=vec2(relief(p+t*e,pore,lip,k),relief(p+b*e,pore,lip,k))-h0;return normalize(n-(t*g.x+b*g.y)/e);}
-vec3 skinCol(vec3 p,vec4 A,vec4 B,float px,out float ro){float big=vn3(p*34.+uWho*9.),mid=vn3(p*98.+4.),sm=vn3(p*330.+9.),tin=vn3(p*1100.);
- float blood=B.x*(.62+.55*mid)+.34*(mid-.5)+.22*(sm-.5)+.26*(big-.5)+.10*(tin-.5),mel=B.y*.75+.34*(big-.5)+.26*(vn3(p*180.+2.)-.5)+.16*(tin-.5);
- vec3 c=uBase*exp(-max(-.4,blood)*vec3(.05,.40,.33))*exp(-max(-.4,mel)*vec3(.15,.27,.36));
- // freckles and sun spots
- if(px<.0016){vec3 s=vor(p*(uWho>.5?84.:210.)+3.);float q=smoothstep(uWho>.5?.27:.24,.12,s.x+.10*(sm-.5))*step(uWho>.5?.70:.80,s.z)*(1.-A.y*.7);c*=mix(vec3(1),uWho>.5?vec3(.70,.56,.44):vec3(.84,.72,.62),q*.62);}
- for(int i=0;i<4;i++){float d=length(p-uMole[i].xyz)-.0004*(sm-.5);c=mix(c,vec3(.17,.085,.055),smoothstep(uMole[i].w,uMole[i].w*.55,d)*.80);}
- // fine red threads beside the nose and on the cheeks
- float cap=smoothstep(.045,.0,abs(vn3(p*410.+vn3(p*900.))-.5))*smoothstep(.45,.95,B.x);c*=1.-cap*vec3(.03,.16,.12);
- c*=mix(vec3(1),uBeardC,A.y*(.70+.5*tin));c=mix(c,uScalpC*(.7+.6*tin),clamp(A.z*1.15-.08,0.,.90));
- c=mix(c,uLipC*(.72+.42*sm+.20*(tin-.5))*(1.-.18*smoothstep(.5,1.,A.x)),smoothstep(.05,.95,A.x)*.90);c=mix(c,vec3(.52,.25,.205),A.w*.72);
- ro=.60-.10*B.z+.09*(sm-.5)+.07*(tin-.5);ro=mix(ro,.46,A.x);ro=mix(ro,.60,A.z);ro=mix(ro,.17,smoothstep(.35,.9,A.w));return c;}
-`;
 const pSk=prog('skin',`
 #include common
 layout(location=0) in vec3 a0;layout(location=1) in vec3 a1;layout(location=2) in vec4 a2;layout(location=3) in vec4 a3;layout(location=4) in vec4 a4;layout(location=5) in uvec4 i5;layout(location=6) in vec4 a6;layout(location=7) in vec4 a7;layout(location=8) in vec3 a8;layout(location=9) in vec3 a9;layout(location=10) in vec3 a10;layout(location=11) in vec3 a11;
@@ -102,11 +91,47 @@ void main(){int e=distance(a0,uEC[0])<distance(a0,uEC[1])?0:1;vec3 q=a0+a9*uFc.z
  mat4 b=sk4(uB);float w=b[3][3];vP=(uMc*vec4((b*vec4(q+uO,1.)).xyz/w,1.)).xyz;vPr=(uPMc*vec4((sk4(uPB)*vec4(q2+uO,1.)).xyz/w,1.)).xyz;mat3 r=mat3(uMc)*mat3(b);vN=r*n;vBN=r*a7.xyz;vO=a0;vA=a2;vB=a3;vC=a4;vH=a8.xy;vAO=a7.w;gl_Position=uVP*vec4(vP,1.);}`,`
 #include gbuf
 #include skin
+uniform vec3 uEyeMid;
 in vec3 vP,vN,vO,vPr,vBN;in vec4 vA,vB,vC;in vec2 vH;in float vAO;uniform float uPix,uSq;uniform vec3 uMo,uMx,uMz;/* how far behind the lips */float deep(vec3 p){p-=uMo;float x=dot(p,uMx);return -dot(p,uMz)-19.*x*x;}
 void main(){vec3 n=normalize(vN);float px=length(vP)*uPix,ro;vec3 c=skinCol(vO,vA,vB,px,ro);float ao=vAO;{float d=smoothstep(.85,.99,vA.x)*smoothstep(.0040,.0130,deep(vO));c=mix(c,vec3(.085,.022,.020),d);ao*=1.-.94*d;ro=mix(ro,.8,d);}float k=smoothstep(.0011,.00035,px);
  // expression lines: the stored count crosses a whole number in the middle of each one
  vec2 d=abs(vH-floor(vH+.5));vec2 am=vC.xy*(.35+1.1*smoothstep(.2,.8,vn3(vO*vec3(75.,190.,75.)+2.)));float br=.55+.75*vn3(vO*vec3(60.,160.,60.)+7.);vec2 w=exp(-pow(d/vec2(.115),vec2(1.35)));float hw=-(am.x*w.x*.00052*br+am.y*w.y*.00040*br)+(am.x*exp(-pow((d.x-.26)/.12,2.))*.00012);vec3 dx=dFdx(vP),dy=dFdy(vP),r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);vec3 g=sign(det)*(dFdx(hw)*r1+dFdy(hw)*r2);n=normalize(abs(det)*n-g*smoothstep(.004,.0012,px)*(1.+uSq));float cr=max(am.x*w.x,am.y*w.y);c*=1.-cr*vec3(.10,.22,.22);ao*=1.-.22*cr;
  if(px<.0024){n=bump(n,vO,max(px*.7,.00007),vB.w,vA.x,k);if(k>0.&&vA.z<.6){float a=vor(vO*930.).x;float q=smoothstep(.34,.06,a)*vB.w*k*(1.-vA.z);c*=1.-q*vec3(.10,.17,.18);ro+=q*.10;}}else ro+=.03;
+ // Anchor skin detail in neutral head coordinates so it follows the rig.
+ vec3 rel=vO-uEyeMid;
+ vec3 facePt=vec3(dot(rel,uMx),dot(rel,cross(uMz,uMx)),dot(rel,uMz))*1000.;
+ vec2 xy=facePt.xy;
+ bool j=uWho>.5;
+ float mask=smoothstep(-36.,-4.,facePt.z)*(1.-smoothstep(57.,72.,abs(xy.x)))
+           *smoothstep(-122.,-95.,xy.y)*(1.-smoothstep(72.,90.,xy.y));
+ vec2 socket=vec2(abs(xy.x)-33.,xy.y);
+ mask*=smoothstep(.68,1.12,length(socket/vec2(21.,10.)));
+ mask*=1.-smoothstep(.45,.95,vA.x);
+ // Different brow pads, glabella furrows and cheek folds for each face.
+ float x=abs(xy.x),y=xy.y;
+ float furrow=x-(j?6.:4.)-.13*y+.6*sin(.43*y);
+ float frown=exp(-pow(abs(furrow)/1.35,2.)-pow(abs(y-15.)/11.,2.));
+ float foldX=x-(j?17.:14.)+.41*(y+38.)-.0019*(y+38.)*(y+38.);
+ float groove=exp(-pow(abs(foldX)/2.1,2.)-pow(abs(y+55.)/19.,2.));
+ float ridge=exp(-pow(abs(foldX-4.)/4.,2.)-pow(abs(y+53.)/19.,2.));
+ float browPad=exp(-length(vec2(socket.x/21.,(y-14.)/5.)));
+ c*=1.+mask*(.085*ridge-(j?.18:.13)*groove-.14*frown-.11*browPad);
+ float socketShadow=exp(-dot(socket/vec2(17.,8.),socket/vec2(17.,8.)));
+ c*=1.-vec3(.10,.175,.19)*socketShadow;
+ // Keep lip color independent of the beard and clipped studio highlights.
+ float lipMask=smoothstep(.11,.75,vA.x)*(1.-smoothstep(.003,.009,deep(vO)));
+ float lipLine=vn(vec2(xy.x*1.1,xy.y*.21));
+ c=mix(c,(j?vec3(.367,.153,.129):vec3(.412,.178,.158))*(.78+.34*lipLine),lipMask*.83);
+ float orbit=exp(-length(vec2(socket.x*.062,(socket.y+8.)*.31)));
+ c*=1.-orbit*vec3(.065,.182,.16);
+ float blush=exp(-length((vec2(abs(xy.x),xy.y)-vec2(45.,-23.))/vec2(17.,15.)));
+ c*=1.+vec3(.068,-.114,-.115)*blush;
+ float corner=length(vec2((abs(xy.x)-48.)*.08,socket.y*.14));
+ float fold=sin(socket.y*2.1+abs(xy.x)*.45+vn(xy*.37));
+ c*=1.-.086*exp(-corner)*fold;
+ ro=mix(ro,.38+.083*lipLine,lipMask);
+ ao*=1.-.14*socketShadow;
+ ro=mix(ro,.55+.07*vn3(vO*810.),.53*mask);
  gb(c,6.,n,clamp(ro,.12,.8),vec3(vC.z,octE(normalize(vBN))),ao,1.,vPr+uPCam);}`);
 const pSkS=prog('skins',`
 layout(location=0) in vec3 a0;layout(location=5) in uvec4 i5;layout(location=6) in vec4 a6;layout(location=8) in vec3 a8;layout(location=9) in vec3 a9;layout(location=10) in vec3 a10;layout(location=11) in vec3 a11;uniform mat4 uMc,uB[14],uVP;uniform vec3 uO,uEC[2],uEX;uniform vec4 uFc;uniform vec2 uPu;vec3 rx(vec3 v,vec3 k,float a){float c=cos(a),s=sin(a);return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c);}
@@ -117,13 +142,15 @@ const pEy=prog('eye',`
 layout(location=0) in vec3 a0;layout(location=1) in vec4 a1;layout(location=7) in vec4 a7;uniform mat4 uE,uK,uMc,uPK,uPMc,uPE;uniform vec3 uO;out vec3 vP,vPr,vE,vNe,vV,vBN;out float vAO;flat out mat3 vR;void main(){vec4 q=uE*vec4(a0,1.);q.xyz+=uO;vec4 k=uK*q;vP=(uMc*vec4(k.xyz,1.)).xyz;q=uPE*vec4(a0,1.);q.xyz+=uO;vPr=(uPMc*vec4((uPK*q).xyz,1.)).xyz;mat3 r=mat3(uMc)*mat3(uK)*mat3(uE);vR=r;vE=a0;vNe=a1.xyz;vV=transpose(r)*(-vP);vBN=mat3(uMc)*mat3(uK)*a7.xyz;vAO=a7.w;gl_Position=uVP*vec4(vP,1.);}`,`
 #include gbuf
 in vec3 vP,vPr,vE,vNe,vV,vBN;in float vAO;flat in mat3 vR;uniform vec3 uIr,uIr2,uSunL;uniform float uPup,uSd;
-void main(){vec3 n=normalize(vNe),v=normalize(vV);float r=length(vE.xy),L=.00585;vec3 sc=vec3(.46,.415,.375);
- // white of the eye: warm, veined, pinker toward the corners
- float ed=smoothstep(.0060,.0118,abs(vE.x));float a=vn3(vE*vec3(330.,900.,330.)+uSd),b=vn3(vE*vec3(800.,1700.,800.)+uSd*2.);float ve=smoothstep(.055,.0,abs(a-.5))*.75+smoothstep(.05,.0,abs(b-.5))*.45;sc=mix(sc,vec3(.60,.26,.21),ve*(.10+.55*ed));sc=mix(sc,vec3(.60,.38,.32),ed*.42);sc*=.93+.10*vn3(vE*420.);
- vec3 c=sc,dn=n;float ro=.085,sp=.8;float fr=smoothstep(L*1.10,L*.90,r)*step(0.,vE.z);
- if(fr>0.){vec3 d=refract(-v,n,1./1.336);float zi=.0094,k=(zi-vE.z)/min(d.z,-.12);vec2 q=vE.xy+d.xy*k;float ri=length(q)/.0057,an=atan(q.y,q.x);float f1=vn(vec2(an*17.+uSd,ri*2.6)),f2=vn(vec2(an*43.-uSd,ri*5.)),f3=vn(vec2(an*92.,ri*9.+uSd));float fib=.50+.75*f1*f1+.38*(f2-.5)+.28*(f3-.5);float col=smoothstep(.44,.36,ri+.05*(f1-.5));vec3 ir=mix(uIr,uIr2,col*.75+.15*f2)*fib*1.25;ir*=1.-.55*smoothstep(.36,.30,ri);ir*=mix(1.,.28,smoothstep(.76,1.,ri));float cry=smoothstep(.72,.86,vn(vec2(an*7.+uSd,ri*4.5)));ir*=1.-.40*cry*(1.-smoothstep(.7,.95,ri));
-  // sunlight focused by the dome lights up the far side of the iris
-  vec3 sl=normalize(uSunL);float ca=max(0.,dot(normalize(q+1e-6),-normalize(sl.xy+1e-5)))*length(sl.xy);ir*=.72+1.15*ca*smoothstep(.25,.8,ri);ir=mix(vec3(.0025),ir,smoothstep(uPup-.03,uPup+.03,ri+.010*(f2-.5)));c=mix(sc,ir,fr);dn=normalize(mix(n,normalize(vec3(-q*46.,1.)),fr));ro=mix(ro,.025,fr);sp=1.;}
+
+#include cornea
+void main(){
+ vec3 n,dn,c;float ro,sp;
+ cornea(vNe,vV,vE,uIr,uIr2,uSunL,uPup,uSd,n,dn,c,ro,sp);
+ vec3 skyReflection=reflect(-normalize(vV),n);
+ float highlight=pow(max(0.,dot(skyReflection,normalize(vec3(-.32,.48,1.)))),150.);
+ c+=vec3(.92,.96,1.)*highlight;
+ c*=1.-.30*smoothstep(.0005,.0048,vE.y);
  float ao=vAO;n=normalize(vR*n);dn=normalize(vR*dn);gb(c,11.,n,ro,vec3(sp,octE(dn)),ao,1.,vPr+uPCam);}`);
 // ---- small rigid parts
 const pXt=prog('xtra',`
@@ -184,8 +211,11 @@ export const heads={list:[],wt:0,pwt:0,wind:1,film:false};
 const face=E=>({uEC:new Float32Array([...E.ec[0],...E.ec[1]]),uEX:E.ex,uO:E.O,uPu:E.pu,...E.mou}),jaw=E=>({...E.mou,uJw:V.mul(E.jaw,E.fc[3]),uPJw:V.mul(E.jaw,E.pfc[3])});
 export function drawHeads(Vm,Vp,pix){const cam=globals.uCam,Mc=rm(Vm,cam),Pc=rm(Vp,globals.uPCam),film=R.film;for(const{E,pose,prev}of heads.list){const L=E.L,K=pose.subarray(64,80),PK=prev.subarray(64,80),J=E.name==='jensen'?1:0,FC=face(E);
   const c=[0,1,2].map(i=>{const q=[0,1,2].map(j=>K[j]*E.c[0]+K[4+j]*E.c[1]+K[8+j]*E.c[2]+K[12+j]);return Mc[i]*q[0]+Mc[4+i]*q[1]+Mc[8+i]*q[2]+Mc[12+i]}),px=Math.hypot(...c)*pix;E.px=px;
-  use(pSk,{...FC,uFc:E.fc,uPFc:E.pfc,uBase:L.base,uLipC:L.lip,uBeardC:L.beard,uScalpC:L.scalp,uWho:J,uSq:E.fc[2]*.4,uMole:E.mole||(E.mole=new Float32Array(E.meta.moles.flatMap(m=>[m[0]-E.O[0],m[1]-E.O[1],m[2]-E.O[2],m[3]])))});mats(pSk,0,{uMc:Mc,uPMc:Pc,uB:pose,uPB:prev});if(pSk.u.uMole)gl.uniform4fv(pSk.u.uMole.l,E.mole);if(pSk.u.uEC)gl.uniform3fv(pSk.u.uEC.l,FC.uEC);gl.bindVertexArray(E.va);gl.drawElements(gl.TRIANGLES,E.ni,gl.UNSIGNED_INT,0);
-  const sn=globals.uSun;for(const k of[0,1]){const e=eyeM(E,k,E.gz),pe=eyeM(E,k,E.pgz||E.gz);/* sun direction in the eye's own frame */const w=[0,1,2].map(a=>Mc[a*4]*sn[0]+Mc[a*4+1]*sn[1]+Mc[a*4+2]*sn[2]),b=[0,1,2].map(a=>K[a*4]*w[0]+K[a*4+1]*w[1]+K[a*4+2]*w[2]),s=[0,1,2].map(a=>e[a*4]*b[0]+e[a*4+1]*b[1]+e[a*4+2]*b[2]);use(pEy,{uO:E.O,uIr:L.iris,uIr2:L.iris2,uSunL:s,uPup:J?.27:.245,uSd:k*3.7+J*9.1});mats(pEy,0,{uE:e,uPE:pe,uK:K,uPK:PK,uMc:Mc,uPMc:Pc});gl.bindVertexArray(E.eyeV[k]);gl.drawElements(gl.TRIANGLES,E.eye.ni,E.eye.it,0)}
+  use(pSk,{...FC,uEyeMid:V.mul(V.add(E.ec[0],E.ec[1]),.5),uFc:E.fc,uPFc:E.pfc,uBase:L.base,uLipC:L.lip,uBeardC:L.beard,uScalpC:L.scalp,uWho:J,uSq:E.fc[2]*.4,uMole:E.mole||(E.mole=new Float32Array(E.meta.moles.flatMap(m=>[m[0]-E.O[0],m[1]-E.O[1],m[2]-E.O[2],m[3]])))});mats(pSk,0,{uMc:Mc,uPMc:Pc,uB:pose,uPB:prev});if(pSk.u.uMole)gl.uniform4fv(pSk.u.uMole.l,E.mole);if(pSk.u.uEC)gl.uniform3fv(pSk.u.uEC.l,FC.uEC);
+  const detail=px<.003&&E.fine
+  gl.bindVertexArray(detail?detail.vao:E.va)
+  gl.drawElements(gl.TRIANGLES,detail?detail.ni:E.ni,gl.UNSIGNED_INT,0);
+  const sn=globals.uSun;for(const k of[0,1]){const e=eyeM(E,k,E.gz),pe=eyeM(E,k,E.pgz||E.gz);/* sun direction in the eye's own frame */const w=[0,1,2].map(a=>Mc[a*4]*sn[0]+Mc[a*4+1]*sn[1]+Mc[a*4+2]*sn[2]),b=[0,1,2].map(a=>K[a*4]*w[0]+K[a*4+1]*w[1]+K[a*4+2]*w[2]),s=[0,1,2].map(a=>e[a*4]*b[0]+e[a*4+1]*b[1]+e[a*4+2]*b[2]);use(pEy,{uO:E.O,uIr:L.iris,uIr2:L.iris2,uSunL:s,uPup:(J?.371:.35)+.10*(R.night||0),uSd:k*3.7+J*9.1});mats(pEy,0,{uE:e,uPE:pe,uK:K,uPK:PK,uMc:Mc,uPMc:Pc});gl.bindVertexArray(E.eyeV[k]);gl.drawElements(gl.TRIANGLES,E.eye.ni,E.eye.it,0)}
   use(pXt,{uO:E.O,...jaw(E)});mats(pXt,0,{uK:K,uPK:PK,uMc:Mc,uPMc:Pc});gl.bindVertexArray(E.extra.v0);gl.drawElements(gl.TRIANGLES,E.extra.ni,E.extra.it,0);
   // far away fewer, wider hairs do the same job
   /* a light head has fewer hairs, each of them stands for several */const full=E.hair.n*E.light,n=Math.min(E.hair.n,Math.max(film?9000:5000,full*Math.pow(.00042/Math.max(px,.0001),1.25)*(film?1:.45))),sc=Math.min(full/n,14);hairDraw(pHr,E,globals.uVP,cam,Mc,n,L.hw,film&&px<.0009?14:10,{uO:E.O,uK:K,uPMc:Pc,uPK:PK,uPix:pix,uScl:sc,uMinW:film?1:.8,uWind:heads.wind,uWT:heads.wt%600,uPWT:heads.pwt%600,uH1:L.hair,uH2:L.hair2,uGC:L.greyC,uGr:L.grey,uWho:J});

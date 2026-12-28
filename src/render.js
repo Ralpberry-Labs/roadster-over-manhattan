@@ -256,14 +256,14 @@ void main(){ivec2 ip=ivec2(gl_FragCoord.xy);float dz=texelFetch(tD,ip,0).r;vec3 
  if(m==5){float tr=max(0.,-nl)*.62+.12;c=alb/PI*(E*(L*.92)+am*mix(.42,1.,ao))+alb*vec3(1.05,1.10,.42)/PI*(E*tr*(.45+1.1*pow(max(0.,dot(rn,uSun)),4.))+uSunE*.055*(.35+.65*ao));c+=E*L*.005*pow(nh,10.);}
  else if(m==6){vec3 bn=octD(g2.gb),mb=max(vec3(ao),((ao*(2.0404*alb-.3324)-(4.7951*alb-.6417))*ao+(2.7552*alb+.6903))*ao),rb=clamp((irr(normalize(mix(n,bn,.55)))+.02)/(irr(n)+.02),.45,2.);vec3 w=vec3(.26,.13,.09),wr=uSSS>.5?vec3(L):max(vec3(0),(nl+w)/(1.+w));
   // folds glow in the colour of the skin itself; thin parts such as ears let sunlight through
-  vec3 dl=(E*wr+am/max(ao,1e-3)*mix(vec3(ao),mb,.55)*rb)/PI;if(hk>=0){vec3 tr=exp(-hsn.y*vec3(150.,520.,820.))*vec3(1.,.55,.42);dl+=uSunE*cv*tr*(1.-hsn.x)*smoothstep(.0005,.0022,hsn.y)*max(0.,.25-nl)*g2.r*.55/PI;}
+  vec3 dl=(E*wr+am/max(ao,1e-3)*mix(vec3(ao),mb,.55)*rb)/PI;if(hk>=0){dl+=uSunE*cv*(1.-hsn.x)*max(0.,nl)*.095/PI;vec3 tr=exp(-hsn.y*vec3(150.,520.,820.))*vec3(1.,.55,.42);dl+=uSunE*cv*tr*(1.-hsn.x)*smoothstep(.0005,.0022,hsn.y)*max(0.,.25-nl)*g2.r*.55/PI;}
   if(uSSS>.5)oD=vec4(dl*sqrt(alb)*fog.a,1);else c=alb*dl;
   float r2=ro*.60,fs=.026+.974*pow(1.-vh,5.);if(L>0.)c+=E*L*fs*(D(nh,ro*ro)*G(L,nv,ro)*.88+D(nh,r2*r2)*G(L,nv,r2)*.12);
   float a=ro*ro;vec2 xi=h22(gl_FragCoord.xy+float(uFrame&255)*3.7);float ph=6.283*xi.x,ct=sqrt((1.-xi.y)/(1.+(a*a-1.)*xi.y)),st=sqrt(1.-ct*ct);vec3 t=normalize(abs(n.y)<.99?cross(n,vec3(0,1,0)):vec3(1,0,0)),b=cross(n,t);vec3 r=reflect(rn,normalize(t*st*cos(ph)+b*st*sin(ph)+n*ct));if(dot(r,n)<=0.)r=reflect(rn,n);float so=smoothstep(-.35,.55,dot(r,bn)+(ao-.62)*1.1)*mix(.12,1.,smoothstep(-.35,.10,r.y));c+=reflectCity(P,n,r,ro,sv)*(.028+max(0.,.80-ro)*pow(1.-nv,5.))*so;}
  else if(m==7){vec3 T=octD(g2.gb);float lu=dot(alb,vec3(.3,.6,.1)),sg=mix(190.,70.,smoothstep(.04,.5,lu));float vis=hk>=0?exp(-max(0.,hsn.y-.0006)*sg)*cv:sv;float r1=mix(.26,.34,g2.r);vec3 bc=clamp(alb,vec3(.004),vec3(.96)),fn=normalize(mix(normalize(v-T*dot(v,T)),n,.55));
   /* brows and stubble are fine and dull, scalp hair shines */float dull=ro>.55?.22:1.;c=uSunE*vis*hairLit(uSun,v,T,bc,r1,vis,0.)*2.4*dull;float ns=clamp((dot(fn,uSun)+1.)*.25,0.,1.);float l3=max(dot(bc,vec3(.3,.6,.1)),.004);c+=uSunE*sqrt(bc)*pow(bc/l3,vec3(1.-vis))*ns*vis/PI*mix(.42,.95,smoothstep(.1,.6,lu));
   vec3 amh=am;vec3 rh=reflect(rn,normalize(v-T*dot(v,T)+n*.35));c+=amh/PI*(bc*.95+sqrt(bc)*bc*.4)+sky(rh.y<0.?vec3(rh.x,-rh.y*.3,rh.z):rh,4.5)*.030*ao*ao*dull*smoothstep(-.3,.4,rh.y);}
- else if(m==11){vec3 dn=octD(g2.gb);c=alb/PI*(uSunE*(hk>=0?hsn.x*cv:sv)*max(0.,dot(dn,uSun)*.80+.12)*smoothstep(-.15,.15,nl)+am);}
+ else if(m==11){vec3 dn=octD(g2.gb);c=alb/PI*(uSunE*(hk>=0?mix(.21,1.,hsn.x)*cv:sv)*max(0.,dot(dn,uSun)*.80+.12)*smoothstep(-.15,.15,nl)+am);}
  else if(m==2){float lu=dot(alb,vec3(.3,.6,.1)),fk=smoothstep(.012,.10,lu)*(1.-smoothstep(.42,.60,lu));c=alb/PI*(E*L+am)*(1.-.45*fk);if(L>0.)c+=E*L*alb*fk*D(nh,.13)*G(L,nv,.42)*.75;vec3 fr=reflect(rn,n);c+=alb*fk*.42*ao*mix(am/PI/max(ao,.05),sky(vec3(fr.x,abs(fr.y),fr.z),3.6),.55*smoothstep(-.1,.35,fr.y));if(ro<.45)ro=.028;}
  else c=dif/PI*(E*L+am);
  if(m<5||m>=8){float a=ro*ro;if(m==4){a=max(a,.004);}vec3 F=F0+(1.-F0)*pow(1.-vh,5.);if(L>0.&&m!=5)c+=E*D(nh,max(a,.0035))*G(L,nv,ro)*L*F;

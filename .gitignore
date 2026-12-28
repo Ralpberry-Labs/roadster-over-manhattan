@@ -8,3 +8,7 @@ data/cues.json
 __pycache__/
 *.log
 .DS_Store
+
+# Private reference photos and pre-release pack
+/likeness/
+src/portraits.bin

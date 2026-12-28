@@ -74,3 +74,18 @@ export function farAt(x,z){if(!FG)rough();const i=floor((x-FX)/FC),j=floor((z-FZ
 export function warm(p,f=[0,0,0],all,v=0){const a=Math.min(560,Math.max(120,v*1.7)),cx=floor((p[0]+f[0]*a)/TS),cz=floor((p[2]+f[2]*a)/TS);let n=0;for(const l of marks()){const b=l.m.bb;if(!l.done&&p[0]>b[0]-900&&p[0]<b[3]+900&&p[2]>b[2]-900&&p[2]<b[5]+900){carve(l);if(!all)return 1;n++}}
  for(let r=0;r<3;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const k=key(cx+i,cz+j);let t=tiles.get(k);if(!t){if(!all){if(raw(cx+i,cz+j,true))return 1;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(raw(cx+i+a,cz+j+b,true))return 1}t=tileAt(cx+i,cz+j);if(!all)return 1;n++}if(r<2&&(!t.o||!t.full&&performance.now()-(t.at||0)>700)){fill(t);t.at=performance.now();if(!all)return 1;n++}}
  if(tiles.size>90)for(const[k,t]of tiles)if(hypot(t.tx-cx,t.tz-cz)>6){tiles.delete(k);lk=-1}return n}
+
+// The same obstacle bins as the pilot, with shoulder clearance instead of wings.
+export function blockedFoot(x,z){
+ const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,tz)
+ if(!T||hAt(x,z)>.22)return true
+ const u=x-tx*TS,v=z-tz*TS
+ const w=T.m?.get((v/2|0)*TN+(u/2|0))
+ if(w)for(let i=floor((.22-Y0)/BIN);i<=floor((1.82-Y0)/BIN);i++)if(w[i>>5]>>>(i&31)&1)return true
+ const o=T.o
+ if(o)for(let e=o.head[(v/4|0)*64+(u/4|0)];e>=0;e=o.next[e]){
+   const i=e*5,r=Math.max(.42,Math.sqrt(o.d[i+2])-ROOM.side+.28)
+   if(o.d[i+3]<.04&&o.d[i+4]>1.04&&(u-o.d[i])**2+(v-o.d[i+1])**2<r*r)return true
+ }
+ return false
+}

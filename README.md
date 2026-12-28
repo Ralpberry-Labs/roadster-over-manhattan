@@ -2,7 +2,22 @@
 
 ![The Roadster passes the Statue of Liberty on its way to Manhattan](docs/harbour.jpg)
 
-Elon Musk drives, Jensen Huang waves, and a gas-thruster Roadster flies them over all of Manhattan. A fan-made tribute that runs in your browser and is drawn entirely by code: no game engine and no photo textures.
+Elon Musk drives, Jensen Huang waves, and a gas-thruster Roadster flies them over all of Manhattan. Two more passengers ride in the rear seats.
+
+**Portrait assets** are included in `src/cast.bin`. Run `npm run build` to play and `node tools/check-heads.mjs` to verify the meshes. Press J for close-ups. The pack contains two rear head meshes with expression targets, a fabric swatch and the rigged wardrobe. Both front faces use the existing rider geometry and procedural skin shading.
+
+To regenerate the rear heads, install the MakeHuman base mesh and expression targets (CC0) under `data/mh/makehuman/data` and run Blender 5.2 from the project root. Optional local files `likeness/ref0.png` and `likeness/ref1.png` supply skin pigment variation on the cheeks and forehead. The public build needs neither photo. Regenerating without them uses procedural colors.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P tools/rear-heads.py
+node tools/pack-rear.mjs
+```
+
+The outputs in dist are Atelier.blend, Atelier.glb and cast.bin. To use a revised pack, copy the generated portraits.bin to src before running npm run build. The game adds procedural hair, skin and cornea shading to the vertex colors. The Blender and glTF previews use vertex colors alone.
+
+Press T once from dusk for Midnight, or open with ?night. V cycles through the rear seats, front seats and chase view. G parks nearby and brings the four riders out together. Walk with WASD or the left stick, run with E, drag to turn the view, and walk through all three flowers. V switches to a group camera and Z waves. G returns everyone to the car from anywhere. Space takes off. The new 3D characters and walks require WebGL2.
+
+The map rotates with the camera on foot. The white dot marks the car. Pink dots are flowers and green dots are collected. At dusk, look for suspended lilies, a ringed planet and colored trim on the towers.
 
 The streets, the buildings and their heights come from New York City's own open data. Everything on top of that is made here: the light, the clouds, the harbour and its ferries, the traffic, the New Yorkers, the leaves on the grass.
 
