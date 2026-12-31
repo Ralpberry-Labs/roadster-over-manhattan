@@ -80,7 +80,7 @@ npm install
 npm run build
 ```
 
-Then open `dist/index.html`. It is one file. `node tools/fly.mjs ram` runs the crash test: a robot flies at walls on purpose while a second check looks for contact. `node tools/crew-check.mjs` walks the four through the city (parts: places, street, rooms, roof, bridge) and `node tools/bridge.mjs FULL_PATH/dist/index.html` drives off the Brooklyn Bridge 240 times. `node tools/motor.mjs` writes a test drive of the engine to a sound file.
+Then open `dist/index.html`. It is one file. `node tools/fly.mjs ram` runs the crash test: a robot flies at walls on purpose while a second check looks for contact. `node tools/crew-check.mjs` walks the four through the city (parts: places, street, rooms, roof, bridge) and `node tools/bridge.mjs FULL_PATH/dist/index.html` drives off the Brooklyn Bridge 240 times. `node tools/motor.mjs` writes a test drive of the engine to a sound file. `node tools/giveup.mjs` plays a phone whose graphics chip is slow or gives up while the game starts, and checks that it still comes up in 3D where it can.
 
 ## How it is made
 
