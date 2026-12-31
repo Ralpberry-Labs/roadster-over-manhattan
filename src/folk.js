@@ -19,7 +19,7 @@ const ik=(A,T,l1,l2,pole)=>{let d=sub(T,A),L=len(d);const M=(l1+l2)*.996;if(L>M)
 // joint angles of a walking adult through one stride, every tenth of it, from heel strike
 const HIP=[30,25,15,5,-5,-10,0,17,29,32],KNEE=[5,18,16,10,5,12,38,60,48,15],ANK=[0,-3,4,7,10,4,-18,-8,0,2];
 const cyc=(a,t)=>{t=(t-Math.floor(t))*10;const i=Math.floor(t),f=t-i,q=k=>a[(i+k+10)%10],[p0,p1,p2,p3]=[q(-1),q(0),q(1),q(2)];return p1+.5*f*(p2-p0+f*(2*p0-5*p1+4*p2-p3+f*(3*(p1-p2)+p3-p0)))};
-function motions(P,H,ride=false){
+export function motions(P,H,ride=false){
  const pv=P.piv,S=P.h/1.75,out=new Float32Array(NC*NF*W*4),two=2*PI;
  const limb=(a,b,c)=>{const u=sub(pv[b],pv[a]),f=sub(pv[c],pv[b]);return{u:nrm(u),f:nrm(f),lu:len(u),lf:len(f)}};
  const AR=[limb(5,6,7),limb(8,9,10)],LE=[limb(11,12,13),limb(14,15,16)];AR.forEach((r,i)=>{r.h=nrm(cross(r.u,r.f));r.Fu=tr(frame(r.u,r.h));r.Ff=tr(frame(r.f,r.h));

@@ -295,21 +295,5 @@ void main(){st=int(fB.x+.5);int f=int(fB.y+.5);ty=f&3;shop=(f&4)!=0||int(fB.x+.5
  if(mtl==M_DIFF&&st!=7&&id!=11&&id!=10){if(id==0||id==5||id==7){vec4 op=opening(cc);if(hasWin(cc)&&p.y<op.y&&p.x>op.x-.12&&p.x<op.z+.12&&st<5)alb*=1.-.34*smoothstep(1.4,0.,op.y-p.y)*vn(vec2(p.x*9.,p.y*.6));}
   float g=fbm(p*vec2(.11,.07)+seed*3.),s=vn(vec2(p.x*2.6+seed,p.y*.09)),kk=st<5||ty>0?1.:.5;alb*=mix(1.,.64+.58*g,kk*.85);alb*=1.-.28*kk*smoothstep(.55,.95,s);alb*=1.-.25*kk*exp(-max(0.,p.y)*.7);alb*=1.-.20*kk*smoothstep(1.8,0.,Y1-p.y);if(par)alb*=mix(1.,.72,(1.-ao)*kk);if(n.y>.5)alb*=.82;alb=mix(alb,vec3(dot(alb,vec3(.33))),.06);}
  n=normalize(n+vec3(dn,0));wn=normalize(T*n.x+vec3(0,1,0)*n.y+N*n.z);
- // Brass fins and stepped fanlights follow the actual width of every bay.
- if(Y1>27.&&L>4.&&ty==0&&r2>.30){
-   float wd=L/max(1.,floor(L/6.+.5)),bay=abs(fract(p.x/wd)-.5)*wd;
-   float edge=min(p.x,L-p.x),drop=Y1-p.y;
-   float line=min(abs(edge-.38),abs(edge-.66));
-   float fan=abs(drop-1.3-abs(bay-.5*wd)*1.27);
-   float crown=min(min(abs(drop-.37),abs(drop-.82)),min(fan,abs(fan-.48)));
-   float fin=abs(bay-wd*.5+.17);
-   float detail=min(line,min(crown,fin));
-   float trim=(1.-smoothstep(.047,.079+px,detail))*min(1.,.19/max(px,.01));
-   vec3 colour=r1<.36?vec3(.115,.77,.86):r1<.6?vec3(1.,.27,.18):vec3(1.,.61,.21);
-   if(drop<6.)alb=mix(alb,alb*vec3(.56,.68,.87),.65);
-   alb=mix(alb,vec3(.54,.245,.074),trim);
-   ro=mix(ro,.26,trim);
-   em+=colour*trim*(.035+uNight*(drop<6.?2.24:.56));
- }
  gb(alb,mtl,wn,ro,em,ao,ls,vP);}
 `.replace(/OFF_/g,'.12');

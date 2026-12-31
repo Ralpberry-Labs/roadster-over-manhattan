@@ -51,52 +51,15 @@ void main(){vec3 d=skyDir(uv);bool below=d.y<0.;vec3 dd=d;if(below)dd=normalize(
   float jt=ign(gl_FragCoord.xy),t=t0+jt*max(90.,t0*.0055);bool wide=true;int em=0;for(int i=0;i<520&&t<t1;i++){vec3 p=dd*t+vec3(0,120.,0);float ds=max(24.,t*.0020),B=max(90.,t*.0055);if(cd(p,false)<=0.){if(wide)t+=B;else{t+=ds;if(++em>7)wide=true;}continue;}/* found one: step back and go in slowly */if(wide){wide=false;em=0;t-=B*.95;t+=ds*jt;continue;}em=0;float q=cd(p,true);if(q>.0002){float od=0.;for(float k=0.;k<6.;k++){float s=38.*pow(1.75,k);od+=cd(p+uSun*s,k<4.)*s*.62;}float be=max(exp(-od),.6*exp(-od*.20));float po=1.-exp(-q*260.);vec3 S=tr*be*ph*mix(1.,po,.55)*3.0+amb*(.20+.80*sat((p.y-CB)/1500.))*.27;float a=exp(-q*ds);Lc+=Tc*(1.-a)*S;td+=Tc*(1.-a)*t;tw+=Tc*(1.-a);Tc*=a;if(Tc<.01)break;}t+=ds;}
   float dist=tw>0.?td/tw:0.;float fd=exp(-dist/26000.)*smoothstep(.012,.05,dd.y);Lc=mix(L*(1.-Tc),Lc,fd);
   vec2 q=dd.xz/dd.y*7500.;float ci=fbm(vec2(q.x*.00011+vn(q*.00004)*3.,q.y*.00035)+7.)*fbm(q*.0002+3.);ci=smoothstep(.22,.55,ci)*.42*smoothstep(.03,.25,dd.y);L=mix(L,L*.72+tr*(.05+.35*hg(c,.72)),ci);L=L*Tc+Lc;}
- // Midnight panorama, baked once into both sky and reflection maps.
- bool midnight=uSun.y<.021;
- if(midnight){
+ // night over a lit city: the glow of its lamps along the horizon, deep blue above, a small moon and only the brightest stars
+ if(uSun.y<.021){
    float h=max(0.,d.y);
-   L=L*.027+mix(vec3(.065,.051,.139),vec3(.003,.006,.031),smoothstep(0.,.48,h));
-   float az=atan(d.x,d.z);
-   float haze=smoothstep(.012,.14,h)*(1.-smoothstep(.6,.96,h));
-   vec2 star=uv*vec2(1280.,640.);
-   float seed=h12(floor(star));
-   L+=vec3(.66,.86,1.)*step(.987,seed)*exp(-21.*dot(fract(star)-.5,fract(star)-.5))*haze*3.;
-   for(int j=0;j<3;j++){
-     float k=float(j),a=az+k*2.;
-     float fold=.14+.09*k+.06*sin(4.*a)+.046*sin(7.*a+.8)+.017*sin(19.*a);
-     float y=h-fold;
-     float glow=smoothstep(-.021,.012,y)*exp(-max(y,0.)*13.);
-     float ray=.33+.67*vn(d.xz*168.+k);
-     L+=mix(vec3(.013,.53,.41),vec3(.39,.07,.65),smoothstep(.0,.17,y))*glow*ray*haze;
-   }
- }
- // Dusk sky: an opaline planet over the avenues. The rings pass
- // in front of the lower limb, and disappear behind the upper one.
- if(uSun.y<.08 && !below){
-   vec3 centre=normalize(vec3(.265,midnight?.285:.243,1.));
-   vec3 axis=normalize(cross(centre,vec3(0,1,0))),up=cross(axis,centre);
-   vec2 p=vec2(dot(d,axis),dot(d,up))/(midnight?.157:.105);
-   p=mat2(.94,-.342,.342,.94)*p;
-   float r=length(p),rr=length(p*vec2(1.,4.3));
-
-   vec3 gold=vec3(2.7,1.19,.42),rose=vec3(.95,.23,.32);
-   float gate=smoothstep(.025,.12,d.y)*smoothstep(.65,.9,dot(d,centre));
-   if(!midnight)L=mix(L,L*vec3(.91,.78,1.08)+vec3(.064,.012,.081),smoothstep(0.,.23,d.y));
-   L+=rose*.29*exp(-abs(r-1.)*3.)*gate;
-   if(r<1.01){
-     vec3 norm=vec3(p,sqrt(max(0.,1.-r*r)));
-     float lit=dot(norm,normalize(vec3(1,.48,.3)));
-     float cloud=fbm(p*vec2(2.1,12.)+fbm(p*5.))*.8;
-     vec3 planet=mix(vec3(.105,.082,.21),mix(rose,gold,cloud),smoothstep(-.24,.6,lit));
-     planet+=vec3(1.45,.65,.44)*pow(1.-norm.z,3.);
-     L=mix(L,planet,gate*(1.-smoothstep(.994,1.006,r)));
-   }
-   if(rr>1.12&&rr<2.39&&(r>1.||p.y<0.)){
-     float ring=smoothstep(1.12,1.24,rr)*(1.-smoothstep(2.13,2.39,rr));
-     ring*=.48+.18*cos(90.*rr)+.15*sin(27.*rr);
-     ring*=smoothstep(.015,.06,abs(rr-1.79));
-     L=mix(L,gold*1.55,gate*ring);
-   }
+   L=L*.022+mix(vec3(.058,.041,.031),vec3(.0042,.0062,.0135),pow(smoothstep(0.,.52,h),.42));
+   vec2 star=uv*vec2(2048.,1024.),cell=floor(star),at_=fract(star)-.5-(h22(cell+7.)-.5)*.5;float seed=h12(cell);
+   L+=mix(vec3(1.,.86,.70),vec3(.72,.84,1.),h12(cell+3.))*step(.9972,seed)*(.25+pow(h12(cell+9.),6.)*2.2)*exp(-46.*dot(at_,at_))*smoothstep(.10,.42,h)*.55;
+   vec3 mn=normalize(vec3(-.52,.46,.72));float md=acos(clamp(dot(d,mn),-1.,1.))/.0062;
+   if(md<1.05){vec3 mu=normalize(cross(mn,vec3(0,1,0))),mv=cross(mu,mn);vec2 q=vec2(dot(d,mu),dot(d,mv))/.0062;L=mix(L,vec3(1.75,1.66,1.48)*(.72+.42*fbm(q*2.1+4.)),1.-smoothstep(.90,1.05,md));}
+   L+=vec3(.020,.022,.026)*exp(-md*.16);
  }
  if(below)L*=mix(1.,.30,smoothstep(0.,-.35,d.y));/* what the ground sees: soft patches of shade drifting over town */if(!below){vec2 g=dd.xz/max(dd.y,.02)*1280.;float a=vn(g*.00052+uWind*31.)*.62+vn(g*.00137+uWind*17.)*.27+vn(g*.0041)*.11,th=.66-.25*(uCov-.30);Tc=min(Tc,1.-smoothstep(th,th+.09,a)*smoothstep(9500.,6500.,length(g)));}o=vec4(max(L,vec3(0)),Tc);}`);
 const DN=prog('dn',FSQ,`uniform sampler2D tSky;in vec2 uv;out vec4 o;void main(){o=textureLod(tSky,uv,5.);}`);

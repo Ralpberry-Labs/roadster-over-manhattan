@@ -1,6 +1,6 @@
 // Everything the car must not touch, as numbers: buildings, landmarks, street furniture, trees, traffic, people, boats and birds.
 // hit(x,y,z,t) answers one question fast: is the car's place free, t seconds from now? The pilot in pilot.js asks it thousands of times a second.
-import{R}from'./render.js';import{G}from'./props.js';import{raw,hAt,boxes}from'./fly.js';import{CARS}from'./cars.js';import{movers}from'./sim.js';import{folkNow}from'./folk.js';import{boatsNow}from'./boats.js';import{bridgeCars}from'./marks.js';
+import{R}from'./render.js';import{G}from'./props.js';import{raw,hAt,boxes}from'./fly.js';import{CARS}from'./cars.js';import{movers}from'./sim.js';import{folkNow}from'./folk.js';import{boatsNow}from'./boats.js';import{bridgeCars}from'./marks.js';import{deckY,deckHit,lo,hi}from'./decks.js';
 const TS=256,TN=128,PAD=4,BIN=2,Y0=-4,WORDS=9,floor=Math.floor,hypot=Math.hypot;
 // how much room the car wants: sideways from an object, below its wheels, above its wheels
 export const ROOM={side:1.75,under:.9,over:1.9,ground:1,roof:2.2,head:1.5};
@@ -55,12 +55,12 @@ export function hit(x,y,z,t=0){const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,t
  for(const s of ships){const dx=x-s.x-s.d[0]*s.v*t,dz=z-s.z-s.d[1]*s.v*t,u=Math.abs(dx*s.d[0]+dz*s.d[1]),w=Math.abs(dx*s.d[1]-dz*s.d[0]);if(u<s.l+3&&w<s.w+3&&y<s.h+2)return why=4}
  return 0}
 // the surface under the car: street, roof or whatever it would come down on
-export function floorAt(x,y,z){const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,tz);if(!T)return ROOM.ground;const h=T.h[((z-tz*TS)/2|0)*TN+((x-tx*TS)/2|0)];return h>0?h+ROOM.roof:ROOM.ground}
+export function floorAt(x,y,z){const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,tz);if(!T)return ROOM.ground;const h=T.h[((z-tz*TS)/2|0)*TN+((x-tx*TS)/2|0)],g=h>0?h+ROOM.roof:ROOM.ground,d=deckY(x,z,y,.6);return d===null?g:Math.max(g,d+ROOM.ground)}
 // how close to a wall: 0 plenty of room, 1 a bit close, 2 too close for comfort
 export function close(x,y,z){const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,tz);if(!T)return 0;const c=((z-tz*TS)/2|0)*TN+((x-tx*TS)/2|0);return T.w[c]>y-1.5?2:T.s[c]>y-1.5?1:0}
 // the last check, with the car's real outline: would it actually touch something here?
 const CW=1.05,CL=2.3,CH=1.35,OUT=[[CW,CL],[CW,0],[CW,-CL],[0,-CL],[-CW,-CL],[-CW,0],[-CW,CL],[0,CL],[0,0]];
-/* hard: only what holds against the driver himself, buildings, landmarks and what is fixed to them */export function touch(x,y,z,yaw,hard){const c=Math.cos(yaw),s=Math.sin(yaw);/* the driver's own wheels go right down onto the road */if(y<(hard?.02:.12))return why=1;/* the driver's own car keeps a hand's breadth from a wall */const m=hard?1.25:1;for(const[u0,v0]of OUT){const u=u0*m,v=v0*m,X=x+u*c+v*s,Z=z-u*s+v*c;if(hAt(X,Z)>y-.15)return why=1;const tx=floor(X/TS),tz=floor(Z/TS),T=tileAt(tx,tz);if(T.m){const w=T.m.get(((Z-tz*TS)/2|0)*TN+((X-tx*TS)/2|0));if(w){const a=Math.max(0,floor((y-Y0)/BIN)),b=floor((y+CH-Y0)/BIN);for(let i=a;i<=b;i++)if(w[i>>5]>>>(i&31)&1)return why=2}}}
+/* hard: only what holds against the driver himself, buildings, landmarks and what is fixed to them */export function touch(x,y,z,yaw,hard){const c=Math.cos(yaw),s=Math.sin(yaw);/* the driver's own wheels go right down onto the road */if(y<(hard?.02:.12))return why=1;/* the driver's own car keeps a hand's breadth from a wall */const m=hard?1.25:1;for(const[u0,v0]of OUT){const u=u0*m,v=v0*m,X=x+u*c+v*s,Z=z-u*s+v*c;if(hAt(X,Z)>y-.15)return why=1;/* a bridge: its road, rails and piers as exact numbers; the coarse squares only count above and below them */if(deckHit(X,Z,y,y+CH))return why=2;const tx=floor(X/TS),tz=floor(Z/TS),T=tileAt(tx,tz);if(T.m){const w=T.m.get(((Z-tz*TS)/2|0)*TN+((X-tx*TS)/2|0));if(w){const a=Math.max(0,floor((y-Y0)/BIN)),b=floor((y+CH-Y0)/BIN);for(let i=a;i<=b;i++)if(w[i>>5]>>>(i&31)&1){const c=Y0+i*BIN;if(c+BIN>lo&&c<hi)continue;return why=2}}}}
  const near=(dx,dz,r)=>{const u=Math.max(0,Math.abs(dx*c-dz*s)-CW),v=Math.max(0,Math.abs(dx*s+dz*c)-CL);return u*u+v*v<r*r};
  for(let i=-1;i<2;i+=2)for(let j=-1;j<2;j+=2){const X=x+i*2,Z=z+j*2,tx=floor(X/TS),tz=floor(Z/TS),Tl=tileAt(tx,tz),/* nothing of the street holds the driver, only walls */O=hard?null:Tl.o;if(!O)continue;const lx=x-tx*TS,lz=z-tz*TS;let e=O.head[((Z-tz*TS)/4|0)*64+((X-tx*TS)/4|0)];while(e>=0){const k=e*5,d=O.d;if(y<d[k+4]-ROOM.under+.1&&y+CH>d[k+3]+ROOM.over-.1&&near(lx-d[k],lz-d[k+1],Math.max(.15,Math.sqrt(d[k+2])-ROOM.side+.1)))return why=3;e=O.next[e]}}
  if(mk&&!hard)for(let i=-1;i<2;i+=2)for(let j=-1;j<2;j+=2){const a=floor((x+i*2-ox)/MC),b=floor((z+j*2-oz)/MC);if(a<0||b<0||a>=MN||b>=MN)continue;let e=mh[b*MN+a];while(e>=0){const q=e*8;if(md[q+5]<=0&&y<md[q+4]-(md[q+7]?ROOM.head:ROOM.under)+.1&&y+CH>md[q+3]+ROOM.over-.1&&near(x-md[q],z-md[q+1],md[q+7]||.2))return why=4;e=mn[e]}}
@@ -75,17 +75,18 @@ export function warm(p,f=[0,0,0],all,v=0){const a=Math.min(560,Math.max(120,v*1.
  for(let r=0;r<3;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const k=key(cx+i,cz+j);let t=tiles.get(k);if(!t){if(!all){if(raw(cx+i,cz+j,true))return 1;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(raw(cx+i+a,cz+j+b,true))return 1}t=tileAt(cx+i,cz+j);if(!all)return 1;n++}if(r<2&&(!t.o||!t.full&&performance.now()-(t.at||0)>700)){fill(t);t.at=performance.now();if(!all)return 1;n++}}
  if(tiles.size>90)for(const[k,t]of tiles)if(hypot(t.tx-cx,t.tz-cz)>6){tiles.delete(k);lk=-1}return n}
 
-// The same obstacle bins as the pilot, with shoulder clearance instead of wings.
-export function blockedFoot(x,z){
+// The same obstacle bins as the pilot, with shoulder clearance instead of wings. y: how high the feet are
+export function blockedFoot(x,z,y=0){
  const tx=floor(x/TS),tz=floor(z/TS),T=tileAt(tx,tz)
- if(!T||hAt(x,z)>.22)return true
- const u=x-tx*TS,v=z-tz*TS
+ if(!T||hAt(x,z)>y+.45)return true
+ if(deckHit(x,z,y+.5,y+1.8,true))return true
+ const l=lo,h=hi,u=x-tx*TS,v=z-tz*TS
  const w=T.m?.get((v/2|0)*TN+(u/2|0))
- if(w)for(let i=floor((.22-Y0)/BIN);i<=floor((1.82-Y0)/BIN);i++)if(w[i>>5]>>>(i&31)&1)return true
+ if(w)for(let i=Math.max(0,floor((y+.22-Y0)/BIN));i<=floor((y+1.82-Y0)/BIN);i++)if(w[i>>5]>>>(i&31)&1){const c=Y0+i*BIN;if(c+BIN>l&&c<h)continue;return true}
  const o=T.o
  if(o)for(let e=o.head[(v/4|0)*64+(u/4|0)];e>=0;e=o.next[e]){
    const i=e*5,r=Math.max(.42,Math.sqrt(o.d[i+2])-ROOM.side+.28)
-   if(o.d[i+3]<.04&&o.d[i+4]>1.04&&(u-o.d[i])**2+(v-o.d[i+1])**2<r*r)return true
+   if(o.d[i+3]+ROOM.over<y+1.7&&o.d[i+4]-ROOM.under>y+.3&&(u-o.d[i])**2+(v-o.d[i+1])**2<r*r)return true
  }
  return false
 }

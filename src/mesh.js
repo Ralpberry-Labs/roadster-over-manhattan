@@ -99,6 +99,8 @@ void main(){vec3 n=normalize(vN);if(!gl_FrontFacing&&dot(n,uCam-vP)<0.)n=-n;vec3
  else if(t==32){e=vec3(1.,.93,.80)*em*uNight*(.5+.5*h12(floor(vP.xz*.5)+floor(vP.y*.4)));}
  // glazed brick seen from the air: courses, soldier bands, soot
  else if(t==33){float px=length(vP-uCam)*.0006;vec2 q=vU/vec2(.42,.15);q.x+=.5*mod(floor(q.y),2.);float k=1.-smoothstep(.03,.12,px);vec2 f=min(fract(q),1.-fract(q))*vec2(.42,.15);c*=1.+(h12(floor(q))-.5)*.30*k;c*=1.-.35*smoothstep(.014,.006,min(f.x,f.y))*k;c*=.80+.30*vn(vec2(vP.x+vP.z,vP.y*.35)*.9);}
+ // the bridge's boardwalk: planks laid across, worn pale where people walk, dark in the gaps, a screw at each end
+ else if(t==41){float px=length(vP-uCam)*.0009,k=1.-smoothstep(.03,.14,px);float q=vU.y/.145,i=floor(q),f=fract(q);float g=h11(i*.731+3.);c=mix(vec3(.205,.165,.128),vec3(.33,.275,.215),g);c*=.80+.30*vn(vec2(vU.x*2.1+i*7.,vU.y*38.))*k+.15*(1.-k);c*=1.+.16*exp(-vU.x*vU.x*.9);c*=1.-.80*k*smoothstep(.055+px*.4,.02,min(f,1.-f));vec2 sc=vec2(abs(abs(vU.x)-1.9),(f-.5)*.145);c*=1.-.6*k*smoothstep(.012,.006,length(sc));n=normalize(n+vec3(0.,0.,(h11(i*1.7)-.5)*.05)*k);ro=.82;}
  gb(c,float(m),n,ro,e,vAO,1.,vP);}`);
 export const pInstS=prog('insts',`
 #include common

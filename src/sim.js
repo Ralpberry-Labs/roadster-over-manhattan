@@ -1,9 +1,9 @@
-import{inside as within}from'./inside.js';// Traffic that follows signals and keeps its distance, and people who walk, wait and cross.
+import{inRamp}from'./decks.js';import{inside as within}from'./inside.js';// Traffic that follows signals and keeps its distance, and people who walk, wait and cross.
 import{queue,state,add as put3,flush}from'./pick.js';import{gl,use,prog,buf,rng,V,holder}from'./gl.js';import{pInst,pInstS}from'./mesh.js';import{G}from'./props.js';import{R,boxVis}from'./render.js';import{at,lanesOf,signal,dirAt,VEH,VLOD}from'./life.js';import{useCar,useCarS,blobs,CLOD}from'./cars.js';import{seats,STEPS}from'./times.js';import{put as person,clear as nobody,stride,CLIP as C,folkNow}from'./folk.js';
 const fr=x=>x-Math.floor(x);let city,T=0,lanes=new Map(),peds=[],act=new Set(),rand=rng(99),pact=new Set();/* how far around the camera there is traffic, and people. A slow processor (R.lean, game.js) gets fewer of both, and thinks for them half as often */let RAD=760,PR=330,TICK=1/30,thin=false;
 const LEN={sedan:4.9,suv:4.65,limo:5.7,taxi:4.9,taxi2:4.65,police:4.65,van:6,truck:7.4,bus:12.3,school:10.7};
 const key=(e,d,l)=>e.i*32+(d>0?16:0)+l;
-const outs=(node,from)=>city.inc[node].filter(([f,s])=>f!==from&&f.w>=6&&(f.dir===0||(f.dir===1)===(s===0)));
+const outs=(node,from)=>city.inc[node].filter(([f,s])=>f!==from&&f.w>=6&&!f.shut&&(f.dir===0||(f.dir===1)===(s===0)));
 const pick=()=>{const t=rand();return t<.23?'taxi':t<.36?'taxi2':t<.52?'sedan':t<.72?'suv':t<.82?'limo':t<.895?'van':t<.94?'truck':t<.972?'bus':t<.988?'police':'school'};
 const nl=e=>e.nl||(e.nl=lanesOf(e));
 const lanePos=(e,d,l,s)=>{const q=nl(e);const o=q.two?(q.n/2>l?(l+.5)*q.lw:0):-e.w/2+q.pk+(l+.5)*q.lw;const ss=d>0?s:e.L-s;const p=at(e,ss,q.two?d*o:o);return[p[0],p[1],p[2]*d,p[3]*d]};
@@ -50,7 +50,8 @@ function crowd(e,n){for(let i=0;i<n;i++){const r=rand(),b={e,s:e.t[0]+1+rand()*(
   else if(r<.15){const m=at(e,b.s,b.sd*(e.w/2+2.9)),a=rand()*6.283,k=.42+rand()*.12;for(const h of[0,3.1416])peds.push(fix(b,m[0]-Math.sin(a+h)*k,m[1]-Math.cos(a+h)*k,a+h+(rand()-.5)*.3,C.talk))}
   else if(r<.30){const pr=rand(),v0=1.05+rand()*.3,g={...b,pr,v0,wk:1},cl=rand()<.7?C.walk:C.cup;peds.push(mkP({...g,o,cl}));const kid=rand()<.18;peds.push(mkP({...g,o:o+.66,s:b.s+(rand()-.5)*.25,cl:rand()<.7?C.walk:C.pocket,...(kid?{b:9,cl:C.walk}:{})}))}
   else peds.push(mkP({...b,o}))}}
-export function populate(p,warm=0){let ch=false;for(const e of city.E){const m=e.m||(e.m=at(e,e.L/2,0));const d=Math.hypot(m[0]-p[0],m[1]-p[2]);if(e.w>=6&&e.L>10){if(d<RAD+e.L/2){if(!act.has(e)){act.add(e);fill(e);ch=true}}else if(act.has(e)&&d>RAD+e.L/2+120){act.delete(e);for(let k=0;k<32;k++)lanes.delete(e.i*32+k)}}
+/* streets that end at the wall of a bridge ramp carry nobody */const shut=e=>{for(let s=0;s<=e.L;s+=6){const m=at(e,s,0);if(inRamp(m[0],m[1],4.6))return true}return false};
+export function populate(p,warm=0){let ch=false;for(const e of city.E){if(e.shut??=shut(e))continue;const m=e.m||(e.m=at(e,e.L/2,0));const d=Math.hypot(m[0]-p[0],m[1]-p[2]);if(e.w>=6&&e.L>10){if(d<RAD+e.L/2){if(!act.has(e)){act.add(e);fill(e);ch=true}}else if(act.has(e)&&d>RAD+e.L/2+120){act.delete(e);for(let k=0;k<32;k++)lanes.delete(e.i*32+k)}}
    if(!e.hw&&e.w>5&&e.L>16){const hi=p[1]>420;if(d<PR+e.L/2&&!hi){if(!pact.has(e)){pact.add(e);const ts=Math.hypot(m[0],m[1])<330?2.6:1,md=m[1]>-1200&&m[1]<2200&&Math.abs(m[0])<1500?1.7:.9;crowd(e,Math.min(230,e.L/6.4*ts*md*(e.w>13?1.6:.8)))}}else if(pact.has(e)&&(hi||d>PR+e.L/2+90)){pact.delete(e);ch=true}}}
  if(ch)peds=peds.filter(q=>q.w?Math.hypot(q.x-p[0],q.z-p[2])<PR+150:pact.has(q.e));plazas(p);for(let i=0;i<warm*20;i++)step(.05)}
 // squares, plazas and park paths, in pieces of 120 m; each piece makes up its own crowd the first time someone comes near

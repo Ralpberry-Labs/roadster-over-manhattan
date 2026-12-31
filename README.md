@@ -2,22 +2,9 @@
 
 ![The Roadster passes the Statue of Liberty on its way to Manhattan](docs/harbour.jpg)
 
-Elon Musk drives, Jensen Huang waves, and a gas-thruster Roadster flies them over all of Manhattan. Two more passengers ride in the rear seats.
+Elon Musk drives, Jensen Huang waves, and a gas-thruster Roadster flies them over all of Manhattan. Two friends ride in the rear seats: one in red and gold, one in light blue. They are invented characters.
 
-**Portrait assets** are included in `src/cast.bin`. Run `npm run build` to play and `node tools/check-heads.mjs` to verify the meshes. Press J for close-ups. The pack contains two rear head meshes with expression targets, a fabric swatch and the rigged wardrobe. Both front faces use the existing rider geometry and procedural skin shading.
-
-To regenerate the rear heads, install the MakeHuman base mesh and expression targets (CC0) under `data/mh/makehuman/data` and run Blender 5.2 from the project root. Optional local files `likeness/ref0.png` and `likeness/ref1.png` supply skin pigment variation on the cheeks and forehead. The public build needs neither photo. Regenerating without them uses procedural colors.
-
-```sh
-blender -b --factory-startup --python-exit-code 1 -P tools/rear-heads.py
-node tools/pack-rear.mjs
-```
-
-The outputs in dist are Atelier.blend, Atelier.glb and cast.bin. To use a revised pack, copy the generated portraits.bin to src before running npm run build. The game adds procedural hair, skin and cornea shading to the vertex colors. The Blender and glTF previews use vertex colors alone.
-
-Press T once from dusk for Midnight, or open with ?night. V cycles through the rear seats, front seats and chase view. G parks nearby and brings the four riders out together. Walk with WASD or the left stick, run with E, drag to turn the view, and walk through all three flowers. V switches to a group camera and Z waves. G returns everyone to the car from anywhere. Space takes off. The new 3D characters and walks require WebGL2.
-
-The map rotates with the camera on foot. The white dot marks the car. Pink dots are flowers and green dots are collected. At dusk, look for suspended lilies, a ringed planet and colored trim on the towers.
+**Get out and walk.** Land anywhere, on a street, a roof, in the park or on a bridge, and press G. All four get out. Take any of them, walk the city, go into lobbies, pizzerias and coffee shops, order something, sit down and eat, buy a hot dog at a cart, rest on a park bench, ride the elevator up to the roof. The car waits where you left it. Call it from anywhere and it comes back at light speed and lands beside you.
 
 The streets, the buildings and their heights come from New York City's own open data. Everything on top of that is made here: the light, the clouds, the harbour and its ferries, the traffic, the New Yorkers, the leaves on the grass.
 
@@ -55,6 +42,19 @@ When you drive, nothing drives for you: the car goes where you point it and stop
 | 1 to 9 | Jump to a landmark |
 | H, ? | Hide everything, show places and keys |
 
+On foot:
+
+| Key | Does |
+| --- | --- |
+| G | Get out. Later: call the car, and get in when it is close |
+| W, A, S, D or the left stick | Walk |
+| E | Run |
+| Mouse | Drag to look around, wheel to move closer |
+| F or Enter | Do what the yellow button says: go inside, order, sit down, ride up |
+| X | Lead with the next one of the four |
+| V | Look at the group from the front |
+| Z | Wave |
+
 Let go of everything and it slows down and sinks. On a phone the left thumb is a stick (left, right, up, down) and the right thumb has Go, Brake, Nitro, Up and Down; all of it is always on the screen. On a computer the Controls button shows the same controls, and they work with the mouse too. Gamepads work too.
 
 A full tank of nitro burns for seven seconds and fills up again in six. Flying close past something at speed tops it up. It works on autopilot too. If your device is set to reduce motion, the camera stays calm.
@@ -80,7 +80,7 @@ npm install
 npm run build
 ```
 
-Then open `dist/index.html`. It is one file. `node tools/fly.mjs ram` runs the crash test: a robot flies at walls on purpose while a second check looks for contact. `node tools/motor.mjs` writes a test drive of the engine to a sound file.
+Then open `dist/index.html`. It is one file. `node tools/fly.mjs ram` runs the crash test: a robot flies at walls on purpose while a second check looks for contact. `node tools/crew-check.mjs` walks the four through the city (parts: places, street, rooms, roof, bridge) and `node tools/bridge.mjs FULL_PATH/dist/index.html` drives off the Brooklyn Bridge 240 times. `node tools/motor.mjs` writes a test drive of the engine to a sound file.
 
 ## How it is made
 
@@ -94,6 +94,10 @@ Then open `dist/index.html`. It is one file. `node tools/fly.mjs ram` runs the c
 | Harbour: islands, shores, ferries, tugs, sailboats, gulls | `src/shore.js`, `src/boats.js` |
 | Grass, fallen leaves and trees | `src/grass.js`, `src/trees.js` |
 | Traffic and New Yorkers | `src/sim.js`, `src/cars.js`, `src/folk.js`, `tools/cars.py`, `tools/folk.py` |
+| Walking, the car that comes when called, rooms, food | `src/walk.js`, `src/warp.js`, `src/room.js`, `src/meal.js` |
+| Bridges as plain numbers: roadways, ramps, walkways | `src/decks.js` |
+| The two in the back: skin, eyes, hair and dresses that move | `src/women.js`, `tools/women/` |
+| The clothes and bodies of all four on foot | `src/crew.js` |
 | Street and roof furniture | `src/life.js`, `src/props.js` |
 | The car, its thrusters and the two riders | `src/roadster.js`, `src/gas.js`, `src/people.js`, `src/riders.js`, `src/hero.js` |
 | Nitro: the tank, the flames, light trails, camera kick | `src/nitro.js`, long-exposure blur in `src/render.js` |
@@ -136,6 +140,7 @@ The tools start a hidden Chrome and stop it if the computer runs low on memory. 
 ## What is not in here
 
 - The raw city downloads, about 1 GB, and the MakeHuman base body. `data/city.bin` and `data/folk.bin` are the finished results.
+- The drawings of the two in the back. `tools/women/` measures them (put them in a folder and name it in `SHEETS`); `data/women.bin` is the finished result.
 - The scripts that shaped the two heads. They measure reference photos that are not ours to share. `data/riders.bin` is the finished result: geometry only, no photos.
 
 ## Credits

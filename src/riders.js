@@ -100,7 +100,7 @@ export function poseRider(r,c,first){r.prev.set(r.pose);const t=c.t,s=r.name==='
  const G=[];for(let i=0;i<NB;i++){G[i]=PAR[i]<0?loc[i]:mm(G[PAR[i]],loc[i]);r.pose.set(G[i],i*16)}if(first)r.prev.set(r.pose);animFace(r.E,t,c);if(first){r.E.pfc.set(r.E.fc);r.E.pgz=r.E.gz}}
 export const riders={list:[],wt:0,pwt:0,wind:1};
 const tris=(g,l)=>{const o=l?g.lo[l-1]:{b:g.ib,n:g.ni,t:g.it};gl.bindVertexArray(g.v0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.b);gl.drawElements(gl.TRIANGLES,o.n,o.t,0)};
-export function drawRiders(Vm,Vp,pix,far){for(const r of riders.list){const L=r.E.L;use(pR,{uBase:L.base,uLipC:L.lip,uBeardC:L.beard,uScalpC:L.scalp,uWho:r.name==='jensen'?1:0,uMole:NOM,uNeck:r.meta.neckO,uM:Vm,uPM:Vp,uB:r.pose,uPB:r.prev});tris(r.g,far?1:0)}heads.wt=riders.wt;heads.pwt=riders.pwt;heads.wind=riders.wind;drawHeads(Vm,Vp,pix)}
+export function drawRiders(Vm,Vp,pix,far){for(const r of riders.list){const L=r.E.L;use(pR,{uBase:L.base,uLipC:L.lip,uBeardC:L.beard,uSpots:1,uScalpC:L.scalp,uWho:r.name==='jensen'?1:0,uMole:NOM,uNeck:r.meta.neckO,uM:Vm,uPM:Vp,uB:r.pose,uPB:r.prev});tris(r.g,far?1:0)}heads.wt=riders.wt;heads.pwt=riders.pwt;heads.wind=riders.wind;drawHeads(Vm,Vp,pix)}
 const NOM=new Float32Array([9,9,9,.001,9,9,9,.001,9,9,9,.001,9,9,9,.001]);
 export function castBody(Vm,g0,l=0){for(const r of riders.list){use(pRS,{...g0,uM:Vm,uB:r.pose});tris(r.g,l)}}
 export function shadowRiders(Vm,g0,i){if(i>1&&!R.film)return;castBody(Vm,g0,R.film?0:i+1);if(i===0)castHeads(Vm,g0)}

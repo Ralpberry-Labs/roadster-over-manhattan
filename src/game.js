@@ -1,10 +1,12 @@
 import {crew} from './crew.js'
-import {parking,startWalk,walkStep,walkingCamera} from './walk.js'
+import {eyes,parking,startWalk,walkStep,walkingCamera,callCar,nearCar,act as doIt,ROOF,door,roofOf,first as lead_,nextLead} from './walk.js'
+import {rooms,initRooms} from './room.js'
+import {initWarp} from './warp.js'
 // The playable flight: the wheel and the pedals, the autopilot, the cameras and the subway-sign dashboard.
 import{quality as QL,Keeper,first,BIG,roomy}from'./quality.js';import{gl,canvas,V,Q,clamp,lerp,ss,PHONE,SMALL}from'./gl.js';import{R,setSun,frame}from'./render.js';import{hero,poseAll}from'./hero.js';import{gas}from'./gas.js';import{hAt,face,mkPath,shake,lookQ}from'./fly.js';import{caption}from'./titles.js';import{sound,chat,react,onSong}from'./sound.js';import{SHUT}from'./talk.js';
-import{fly,Route,stats,calm,streets,BACK,TOP,land,landing,leave,groundY}from'./pilot.js';import{nitro,CALM}from'./nitro.js';import{knock,knockStep}from'./knock.js';import{shove}from'./sim.js';import{key,hand,TAP,press,read,drag,letGo,initInput,onHop,onButton,stage,stir}from'./input.js';import{warm,track,hit,points,floorAt,ROOM}from'./solid.js';import{movers}from'./sim.js';import{folkNow}from'./folk.js';
+import{fly,wrap,Route,stats,calm,streets,BACK,TOP,land,landing,leave,groundY,roadY}from'./pilot.js';import{decks,deckLane,deckY}from'./decks.js';import{ram}from'./marks.js';import{nitro,CALM}from'./nitro.js';import{knock,knockStep}from'./knock.js';import{shove}from'./sim.js';import{key,hand,TAP,press,read,drag,letGo,initInput,onHop,onButton,stage,stir}from'./input.js';import{warm,track,hit,points,floorAt,ROOM}from'./solid.js';import{movers}from'./sim.js';import{folkNow}from'./folk.js';
 const D=Math.PI/180,$=s=>document.querySelector(s);let api,city;
-export const LIGHT=[{n:'Afternoon',s:[236,37],haze:1.25,cov:.30},{n:'Golden hour',s:[258,7.5],haze:1.5,cov:.40,exp:1.02},{n:'Dusk',s:[264,3.2],haze:1.4,cov:.34,night:.5,wet:1,exp:1.85},{n:'Midnight · Aurora',s:[262,1.1],haze:1.18,cov:.22,night:1,wet:1,exp:2.05},{n:'Morning',s:[112,15],haze:1.5,cov:.34}];
+export const LIGHT=[{n:'Afternoon',s:[236,37],haze:1.25,cov:.30},{n:'Golden hour',s:[258,7.5],haze:1.5,cov:.40,exp:1.02},{n:'Dusk',s:[264,3.2],haze:1.4,cov:.34,night:.5,wet:1,exp:1.85},{n:'Night',s:[262,1.1],haze:1.18,cov:.22,night:1,wet:1,exp:2.05},{n:'Morning',s:[112,15],haze:1.5,cov:.34}];
 // landmark jumps: start point, heading (degrees from north, true to the map), speed
 const GO=[['Times Square',[-1,38,-330],180],['Empire State',[584,150,1500],-12],['Flatiron',[584,34,1500],180],['Washington Square',[584,26,2560],180],['SoHo',[901,22,3830],3],['Brooklyn Bridge',[2520,66,5662],-73.6],['One World Trade',[640,240,5150],-142],['Liberty',[-250,95,8500],-135],['Central Park',[300,150,-1500],-6]];
 // the car as the pilot knows it: place, heading, turning, speed, push, climbing
@@ -66,11 +68,7 @@ function drawMap(){
      for(let i=0;i<X.length;i++)g.lineTo((X[i]-x)*s,(Z[i]-z)*s)
      g.fill()
    }
-   g.strokeStyle='#fcd88c';g.lineWidth=W*.011;g.setLineDash([W*.022,W*.015]);g.beginPath()
-   for(const p of [w.p,...w.flowers])g.lineTo((p[0]-x)*s,(p[2]-z)*s)
-   g.stroke();g.setLineDash([])
-   dot(w.p,'white',.036)
-   for(const f of w.flowers)dot(f,f.taken?'#60e5b4':'#ff6375',.036)
+   dot(w.fly?.p||w.p,'white',.036)
  }else{
    for(const [,x,z] of SPOT)dot([x,0,z],'#ff807a',.021)
  }
@@ -102,19 +100,19 @@ function drive(dt){hand.air=st.auto||!st.ground&&land.on!==3;const held=read(dt)
   /* a tap leaves a few metres to go, which run out softly */if(st.hop)st.hop-=car.u*dt;/* a step down that ends on something, a roof or a bridge, is done: it must not go on pressing the car onto it */st.low0=st.hop<0&&car.u>-.2?(st.low0||0)+dt:0;if(st.low0>.25)st.hop=st.low0=0;/* the stick's smoothing still trails after a tap: only a real press cancels the step */if(hand.lift||Math.abs(st.hop)<.05)st.hop=0;else if(car.dodge)st.hop*=Math.exp(-dt*1.5);
   /* down is quick and nothing holds it back: it drops straight to the road or the roof under it */want.u=st.hop?clamp(st.hop*1.7,-12,9):y<0?y*(48+v*.2+grow*2):y*(12+v*.16+grow);want.u=Math.min(want.u,(CEIL-car.y)*.6);want.down=false;/* it lifts off gently, but stops a fast climb or dive quickly */car.uu=Math.max((y<0?70:y>0&&car.u<0?45:15)+grow*.55,Math.abs(car.u)*1.5+10);
   /* gravity: going forward carries it, so with W held it keeps its height. Let go and it sinks, first gently, then up to 4.5 m a second, and softly at the bottom */const carried=(hand.go>.05||burn)&&!land.on;if(y||st.hop||st.ground||land.on||carried)st.fall=0;else st.fall=(st.fall||0)+dt;if(y||st.hop||hand.go>.05||hand.brake>.05)car.sat=false;if(!y&&!st.hop&&!st.ground&&!car.sat&&!carried){want.u=Math.min(want.u,-clamp(Math.min(1+st.fall*.9,(car.y-floorAt(car.x,car.y,car.z))*.45),.6,4.5));if(car.y-floorAt(car.x,car.y,car.z)<3.5&&v<15&&Math.abs(hand.x)<.1)want.down=true}
-  /* wheels down on a street: from there on it drives, it does not hover along the road */if(!st.ground&&!land.on&&y<=.05&&!(st.hop>0)){const g0=groundY(car.x,car.z);if(g0!==null&&car.y-g0<.45){st.ground=true;car.u=0;car.sat=false}}/* on the ground it drives like a car, until it is asked up */if(st.ground){const gy=groundY(car.x,car.z);if(y>.05||st.hop>0||gy===null)st.ground=false;else{want.u=clamp((gy+.03-car.y)*4,-4,1);want.down=false;car.uu=12}}want.ground=st.ground;want.free=true;
+  /* wheels down on a street: from there on it drives, it does not hover along the road */if(!st.ground&&!land.on&&y<=.05&&!(st.hop>0)){const g0=roadY(car.x,car.z,car.y);if(g0!==null&&car.y-g0<.45){st.ground=true;car.u=0;car.sat=false}}/* on the ground it drives like a car, until it is asked up */if(st.ground){const gy=roadY(car.x,car.z,car.y);if(y>.05||st.hop>0||gy===null)st.ground=false;else{want.u=clamp((gy+.03-car.y)*4,-4,1);want.down=false;car.uu=12}}want.ground=st.ground;want.free=true;
   // with the wheel let go it keeps to the middle of the street by itself, gently
-  st.lane+=((hand.x||y<-.3?0:1)-st.lane)*(1-Math.exp(-dt*(hand.x?9:1.2)));want.lane=st.lane<.05?0:st.lane;
+  st.lane+=((hand.x||y<-.3?0:1)-st.lane)*(1-Math.exp(-dt*(hand.x?9:1.2)));want.lane=st.lane<.05?0:st.lane;/* on a bridge it keeps to the nearest lane there instead */{const q=st.ground&&deckLane(car.x,car.z,car.yaw);st.slope=q?q.slope:0;st.deck=!!q;if(q){want.lane=0;if(!hand.x&&v>2){const e=wrap(q.yaw-clamp(q.off/(13+1.1*v),-.4,.4)-car.yaw);want.w+=clamp(e*1.1,-.35,.35)*st.lane}}}
   // forward and back
   const fw=hand.go>.05;st.gone=fw?st.gone+dt:Math.max(0,st.gone-dt*3);st.idle=held?0:st.idle+dt;if(!hand.touch&&st.idle>1.5)st.cruise=0;want.stop=5+v*.07;st.gas=0;
   if(hand.brake>.05){st.cruise=0;if(car.v>1.5&&!st.rev){want.v=0;want.stop=(26+v*.14)*Math.max(.3,hand.brake)}else{st.rev+=dt;want.v=st.rev>.3?BACK*hand.brake:0;want.push=8;want.stop=14}}
   else{st.rev=0;if(fw||burn){st.cruise=hand.touch?CRUISE:0;want.v=Math.min(TOP,Math.max(car.v,0)+60);want.push=(fw?thrust(v,st.gone)*Math.max(.3,hand.go):0)+(burn?24:0);boost=burn?1:.4+.35*ss(70,260,v);st.gas=1}else if(st.cruise){want.v=st.cruise;want.push=6;st.gas=.2}else want.v=0;if(y>.05)st.gas=Math.max(st.gas,.3+.5*Math.min(1,Math.abs(car.u)/45))}}
  /* low between the houses it slows down for a corner while the wheel is held over, down to a speed at which it gets round; up in the open it keeps its pace */if(!st.auto){st.canyon=deep()?.7:Math.max(0,(st.canyon||0)-dt);const t=Math.abs(hand.x);if(t>.5&&st.canyon>0){const m=lerp(60,22,clamp((t-.5)/.4));if(want.v>m||want.v===0&&v>m){want.v=m;want.stop=Math.max(want.stop||0,85)}st.gone=0}}want.deep=!st.auto&&st.canyon>0;
  if(st.ground&&want.v>38){want.v=38;want.stop=Math.max(want.stop||0,12)}/* down beats forward: at full speed the pilot has to rise over every house, so with both held, nitro or not, it goes only as fast as it can still turn in between them */if(want.down&&!st.auto&&(hand.go>.05||burn)){const m=24+Math.max(0,car.y-90)*.35;if(want.v>m){want.v=m;want.stop=Math.max(want.stop||0,16)}st.gone=0}
- track(st.p);/* standing on the ground, W drives off along the street instead of lifting off *//* the wheel works on a parked car too: it turns round where it stands, and a landing that is under way is given back to the driver */if(land.on===2&&!st.auto&&Math.abs(hand.x)>.1&&!(hand.y>.05))leave();if(land.on===3&&!st.auto&&(hand.go>.05||Math.abs(hand.x)>.1)&&!(hand.y>.05||st.hop>0)){leave();st.ground=true;car.u=0}/* flown by hand it may come right down to the road */ROOM.ground=st.auto?1:.03;/* the driver may settle right onto a roof; the autopilot keeps its clearance */ROOM.roof=st.auto?2.2:.12;/* landing, standing and lifting off move the car themselves; everything else is flying */const off=st.auto||hand.y>.05||st.hop>0||hand.go>.05||burn||st.rev>.3;if(land.on&&!off){st.cruise=0;want.v=0}else if(want.down&&!off&&car.y<75){/* low and still going down: that is a landing, so it slows down by itself */want.v=Math.min(want.v,6);want.stop=Math.max(want.stop||0,11);st.cruise=Math.min(st.cruise,Math.max(6,car.v))}if(!landing(car,want,dt,off))fly(car,want,dt);if(land.just){land.just=false;st.hop=st.cruise=0;st.drop=false;off$(true)}else if(land.none>2.4){land.none=-6;say('No free place to land here. Fly on a little.',2400)}car.x=clamp(car.x,-3900,4600);car.z=clamp(car.z,-14900,10500);if(car.y>CEIL+100){car.y=CEIL+100;car.u=Math.min(0,car.u)}
+ track(st.p);/* standing on the ground, W drives off along the street instead of lifting off *//* the wheel works on a parked car too: it turns round where it stands, and a landing that is under way is given back to the driver */if(land.on===2&&!st.auto&&Math.abs(hand.x)>.1&&!(hand.y>.05))leave();if(land.on===3&&!st.auto&&(hand.go>.05||Math.abs(hand.x)>.1)&&!(hand.y>.05||st.hop>0)){leave();st.ground=true;car.u=0}/* flown by hand it may come right down to the road */ROOM.ground=st.auto?1:.03;/* the driver may settle right onto a roof; the autopilot keeps its clearance */ROOM.roof=st.auto?2.2:.12;/* landing, standing and lifting off move the car themselves; everything else is flying */const off=st.auto||hand.y>.05||st.hop>0||hand.go>.05||burn||st.rev>.3;if(land.on&&!off){st.cruise=0;want.v=0}else if(want.down&&!off&&car.y<75){/* low and still going down: that is a landing, so it slows down by itself */want.v=Math.min(want.v,6);want.stop=Math.max(want.stop||0,11);st.cruise=Math.min(st.cruise,Math.max(6,car.v))}if(!landing(car,want,dt,off)){fly(car,want,dt);/* wheels on a bridge follow its slope exactly */if(st.ground){const d=deckY(car.x,car.z,car.y,.7);if(d!==null){car.y=d+.03;car.u=0}}}if(land.just){land.just=false;st.hop=st.cruise=0;st.drop=false;off$(true)}else if(land.none>2.4){land.none=-6;say('No free place to land here. Fly on a little.',2400)}car.x=clamp(car.x,-3900,4600);car.z=clamp(car.z,-14900,10500);if(car.y>CEIL+100){car.y=CEIL+100;car.u=Math.min(0,car.u)}
  st.p=[car.x,car.y,car.z];st.v=car.v;st.yaw=car.yaw;
  // how it sits in the air: like an aircraft it leans first and turns then, and lifts its nose when climbing or speeding up
- const k=1-Math.exp(-dt*5.5),lead=car.w+(car.wa||0)*.15,lat=Math.min(125,Math.abs(car.v))*Math.sign(car.v||1)*lead;const lvl=land.on>1?clamp(car.y/3):1;st.roll+=(clamp(-Math.atan(lat/9.8)*.56-lead*.10,-.92,.92)*lvl-st.roll)*k;st.pit+=(clamp(Math.atan2(car.u,Math.abs(car.v)+15)*.62+clamp(car.a,-30,30)*.0055,-.5,.5)*lvl-st.pit)*k;const rush=Math.max(ss(26,90,Math.abs(car.u)),ss(105,330,v))*.8;if(Math.abs(car.u)>26)boost=Math.max(boost,.8);nitro.ease(dt,rush);st.br+=(boost-st.br)*(1-Math.exp(-dt*4));
+ const k=1-Math.exp(-dt*5.5),lead=car.w+(car.wa||0)*.15,lat=Math.min(125,Math.abs(car.v))*Math.sign(car.v||1)*lead;const lvl=land.on>1?clamp(car.y/3):1;st.roll+=(clamp(-Math.atan(lat/9.8)*.56-lead*.10,-.92,.92)*lvl-st.roll)*k;st.pit+=(clamp(Math.atan2(car.u,Math.abs(car.v)+15)*.62+clamp(car.a,-30,30)*.0055,-.5,.5)*lvl+Math.atan(st.slope||0)*(st.auto?0:1)-st.pit)*(st.deck?1-Math.exp(-dt*11):k);const rush=Math.max(ss(26,90,Math.abs(car.u)),ss(105,330,v))*.8;if(Math.abs(car.u)>26)boost=Math.max(boost,.8);nitro.ease(dt,rush);st.br+=(boost-st.br)*(1-Math.exp(-dt*4));
  const h=[Math.sin(car.yaw),0,Math.cos(car.yaw)],T=st.t,vel=[h[0]*car.v,car.u,h[2]*car.v];st.f=V.norm([h[0],car.u/(Math.abs(car.v)+12)*.8,h[2]]);
  return{p:V.add(st.p,[0,(.05*Math.sin(T*1.7)+.025*Math.sin(T*2.9+1))*(land.on>1?clamp(car.y/3):1),0]),q:face(h,st.roll+.008*Math.sin(T*1.3)*lvl,st.pit+.007*Math.sin(T*1.9+2)*lvl),v:vel,sp:Math.abs(car.v),f:st.f,roll:st.roll,steer:clamp(car.w*.42,-.45,.45),lon:clamp(car.a,-30,30),boost:st.br}}
 // ---- the autopilot switch
@@ -142,9 +140,10 @@ function camera(c,dt,mode){const nv=nitro.v*(CALM?.4:1),kk=nitro.kick*(CALM?.2:1
    const rear=mode<9,side=mode%2?1:-1
    const angle=clamp(st.lx,-.85,.85),x=side*(rear?.285:.38)
    const z=rear?-1.02:-.12,y=rear?1.225:side===1?1.063:1.034
-   p=inC([x+Math.sin(angle)*.59+(rear?0:side*.082),y+(rear?.012:.082)+st.ly*.14,z+Math.cos(angle)*.59])
+   /* a long lens from further away, over the front seats: a wide one up close bends every face */const far=rear?1.42:.61
+   p=inC([x*(rear?.86:1)+Math.sin(angle)*far+(rear?0:side*.10),y+(rear?.20:.082)+st.ly*.14,z+Math.cos(angle)*far])
    T=inC([x,y,z])
-   return{p,q:lookQ(p,T,0),fov:36*D}
+   return{p,q:lookQ(p,T,0),fov:(rear?15.6:34.8)*D}
  }
  if(mode===6){
    p=inC([.09*Math.sin(t*.32)+st.lx*.22,1.45,1.15])
@@ -168,9 +167,9 @@ function show(c,dt,mode){hero.on=true;hero.pp=cut?null:hero.p;hero.pq=cut?null:h
  hero.path=a=>{const T=st.t-a;for(let i=1;i<hist.length;i++)if(hist[i].t<=T){const n=hist[i-1],m=hist[i],k=clamp((T-m.t)/Math.max(1e-4,n.t-m.t));return{p:V.mix(m.p,n.p,k),q:k>.5?n.q:m.q,v:m.v,sp:m.sp}}return null};
  gas.boost=.12+.88*(c.boost||0);gas.lift=1-land.rest;gas.burn=nitro.v;nitro.t=st.t;nitro.fire=Math.max(sound.fire(),nitro.on?Math.exp(-nitro.since*13):0);const tt=st.t,wv=Math.max(ss(0,.6,Math.sin(tt*.35)-.55),mode===3?1-ss(4,5.4,near.ride):0);hero.wave=wv;/* +x is Elon's side of the car */const lk=(a,b,k)=>a+(b-a)*k;hero.lookE=[lk(mode===3?.16*Math.sin(tt*.31):clamp(c.steer*.9,-.5,.5)+.05*Math.sin(tt*.8),-.44+.05*Math.sin(tt*.9),near.e),(mode===3?.06:.03)-.05*near.nE];hero.lookJ=[lk(mode===3?-.12+.24*Math.sin(tt*.27+1):-.2+.45*Math.sin(tt*.23),.46+.05*Math.sin(tt*.7),near.j),(mode===3?.08:.05)-.11*near.nJ];poseAll(tt+50,cut);R.heroP=V.add(c.p,[0,.6,0]);
  const cam=camera(c,cut?10:dt,mode);cam.q=shake(cam.q,tt,.0008+.0020*feels(c.sp)*(mode===4?.4:1));cam.q=nitro.rumble(cam.q,tt);api.ensure(cam.p,cut,reach());api.simTo(tt+50,cam.p);warm(st.p,st.f,cut,Math.abs(car.v));st.sun=lerp(st.sun??1,sunny(V.add(c.p,[0,1.2,0])),cut?1:1-Math.exp(-dt*7));hero.sunV=st.sun;const L=LIGHT[st.lt],nv=CALM?0:nitro.v,sp=V.len(c.v);/* on nitro the shutter stays open for a thirtieth of a second, whatever the screen shows per second */frame(cam,{cut,exp:.42*(L.exp||1),time:tt+50,mblur:lerp(.5,clamp(.031/dt,.5,3),nv),vig:.55+.30*nv,fringe:nv*(.007+.008*nitro.kick),rush:nv&&sp>6?{v:nv,d:V.mul(c.v,1/sp),z:V.dot(V.sub(c.p,cam.p),Q.rot(cam.q,[0,0,-1]))+2.9,k:Math.min(.075,sp*.034/62)}:null});cut=false;st.camP=cam.p}
-const light=i=>{R.softLight=st.lt=(i+LIGHT.length)%LIGHT.length;const L=LIGHT[st.lt];R.night=L.night||0;R.sunK=L.night?.22:1;R.wet=L.wet||0;setSun(api.sunAt(...L.s),{haze:L.haze,cov:L.cov});cut=true};
+const light=i=>{R.softLight=st.lt=(i+LIGHT.length)%LIGHT.length;const L=LIGHT[st.lt];R.night=L.night||0;R.sunK=L.night?.22:1;R.wet=L.wet||0;R.exposure=L.exp||1;if(crew.walk?.room)crew.walk.room=rooms.open(crew.walk.room.d);setSun(api.sunAt(...L.s),{haze:L.haze,cov:L.cov});cut=true};
 // ---- jumps
-/* on a phone only the streets close by are furnished before the first picture; the rest follows in flight, nearest first */const reach=()=>PHONE&&!window.ready?700:1500;export function put(p,yaw,v=24){board();st.ground=false;Object.assign(car,{x:p[0],y:p[1],z:p[2],yaw,w:0,v,a:0,u:0});api.ensure(p,true,reach());warm(p,[0,0,0],true);track(p);for(let i=0;i<200&&hit(car.x,car.y,car.z,0);i++)car.y+=1.5;st.p=[car.x,car.y,car.z];st.roll=st.pit=st.sx=st.sy=st.lx=st.ly=st.lag=0;st.cy=yaw;st.f=[Math.sin(yaw),0,Math.cos(yaw)];hist.length=0;cut=true;calm();leave();if(st.auto)st.i=route().find(car);else st.cruise=v;st.hold=st.hop=st.gone=0;car.wa=car.ua=0}
+/* on a phone only the streets close by are furnished before the first picture; the rest follows in flight, nearest first */const reach=()=>PHONE&&!window.ready?700:1500;export function put(p,yaw,v=24){board();st.ground=false;Object.assign(car,{x:p[0],y:p[1],z:p[2],yaw,w:0,v,a:0,u:0});api.ensure(p,true,reach());warm(p,[0,0,0],true);track(p);if(deckY(car.x,car.z,car.y,.4)===null||deckY(car.x,car.z,car.y,.4)<car.y-.4)for(let i=0;i<200&&hit(car.x,car.y,car.z,0);i++)car.y+=1.5;st.p=[car.x,car.y,car.z];st.roll=st.pit=st.sx=st.sy=st.lx=st.ly=st.lag=0;st.cy=yaw;st.f=[Math.sin(yaw),0,Math.cos(yaw)];hist.length=0;cut=true;calm();leave();if(st.auto)st.i=route().find(car);else st.cruise=v;st.hold=st.hop=st.gone=0;car.wa=car.ua=0}
 export function go(i){const g=GO[i];put(g[1],(180-g[2])*D);say(g[0]);react('jump')}
 export const setMode=m=>autopilot(m==='tour');
 let sayT=0;function say(s,ms=1900){const e=$('#say');e.textContent=s;e.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>e.classList.remove('on'),ms)}
@@ -189,62 +188,88 @@ const LEAN=new URLSearchParams(location.search).get('lean');if(LEAN==='1')R.lean
 // how long the work on one picture takes, from the first line to the moment the graphics chip is done with it; without this a fast device looks no faster than its screen
 let eye=null,turn=0;function watch(t){const f=eye=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(!f)return;gl.flush();const look=()=>{const s=gl.clientWaitSync(f,0,0),ms=performance.now()-t;if(s===gl.TIMEOUT_EXPIRED&&ms<500){setTimeout(look,1);return}gl.deleteSync(f);eye=null;if(s!==gl.WAIT_FAILED)keep.busy(ms)};setTimeout(look,1)}
 function board(){
- if(!crew.walk)return
- crew.walk=null;leave();letGo();cut=true
- st.ground=true;st.p=[car.x,car.y,car.z];st.v=0;st.hop=st.cruise=0
+ const w=crew.walk
+ if(!w)return
+ // the car is where it was left, or on its way: then it is simply there
+ if(w.fly){w.p=w.fly.to;w.yaw=w.fly.yaw}
+ rooms.shut();crew.walk=null;leave();letGo();cut=true
+ Object.assign(car,{x:w.p[0],y:w.p[1],z:w.p[2],yaw:w.yaw,w:0,wa:0,ua:0,u:0,v:0,a:0})
+ const high=car.y>ROOF&&roadY(car.x,car.z,car.y)===null
+ // from a roof it lifts off at once
+ if(high)car.y+=ROOM.roof
+ st.ground=!high;st.p=[car.x,car.y,car.z];st.v=0;st.hop=st.cruise=0
  st.pick=false;st.cam=0;st.cy=car.yaw;st.tw=st.fr=0
+ hero.pp=null
  document.body.classList.remove('walking')
- $('#exit').textContent='Get out';$('#seats').textContent='Riders';$('#pads .n span').textContent='Nitro'
+ $('#exit').textContent='Get out';$('#seats').textContent='Riders';$('#pads .n span').textContent='Nitro';$('#progress').textContent=''
  ui();stir();fit()
 }
 function excursion(){
- if(crew.walk){board();say('Back in the Roadster');return}
+ const o=crew.walk
+ if(o){
+   if(o.busy||o.fly)return
+   if(nearCar(o)){board();say('Back in the Roadster');return}
+   if(o.room){say('The car waits outside');return}
+   const f=callCar(o)
+   if(!f){say('No room for the car here. Try a wider spot.');return}
+   sound.chime(true);say(f.km>.3?'The Roadster is on its way · '+(f.km*.6214).toFixed(1)+' mi':'The Roadster is on its way',2300)
+   return}
  if(R.soft){say('Walking needs the 3D renderer');return}
  const w=parking(car)
- if(!w){say('No clear path here. Try a park or plaza.');return}
+ if(!w){say('No room to get out here. Try a street, a park or a roof.');return}
  if(st.auto)autopilot(false,true)
  leave();letGo();tell(0)
  const [x,y,z]=w.p
  Object.assign(car,{x,y,z,yaw:w.yaw,w:0,wa:0,ua:0,u:0,v:0,a:0,sat:false})
  Object.assign(st,{v:0,p:w.p,ground:true,gas:0,hop:0,cruise:0,br:0,low:false,fall:0})
  Object.assign(nitro,{on:false,v:0,kick:0})
- hist.length=0;startWalk(w);cut=true
+ hist.length=0;startWalk(w);cut=true;hero.pp=null
  document.body.classList.remove('help','low')
  document.body.classList.add('walking')
- $('#exit').textContent='Get in';$('#seats').textContent='Group view';$('#pads .n span').textContent='Run'
- $('#progress').textContent='Find the flowers   0 / 3'
+ $('#seats').textContent='Group view';$('#pads .n span').textContent='Run'
  say(touch()?'Walk with the left stick':'Walk with WASD · Drag to look around',2200)
- fit();stir()
+ signs_(w);fit();stir()
 }
+// the two buttons say what they will do from here
+function signs_(w){
+ const e=$('#exit'),h=$('#progress'),a=w.fly?'On its way':nearCar(w)?'Get in':w.room?'Car outside':'Call the car',b=w.hint?(touch()?'':'F · ')+w.hint.n:''
+ if(e.textContent!==a)e.textContent=a
+ if(h.textContent!==b)h.textContent=b
+}
+const doing=()=>{const w=crew.walk;if(w){doIt(w,say);sound.chime(true)}}
 function stroll(dt){
  const w=crew.walk
- walkStep(w,dt,n=>{
-   sound.chime(true)
-   $('#progress').textContent=n===3?'Garden complete   3 / 3':'Find the flowers   '+n+' / 3'
-   if(n===3){w.wave=2.8;nitro.tank=1;say('Sky garden in bloom · Nitro restored',2700)}
- })
- const lead=w.group[0]
+ walkStep(w,dt);signs_(w)
+ if(w.cut){w.cut=false;cut=true}
+ const lead=lead_(w),f=w.fly
  st.p=lead.p;st.f=[Math.sin(lead.yaw),0,Math.cos(lead.yaw)]
- st.v=0;gas.boost=gas.lift=gas.burn=0
- hero.p=w.p;hero.pp=null;hero.q=face([Math.sin(car.yaw),0,Math.cos(car.yaw)])
+ st.v=0
+ if(w.landed){w.landed=false;sound.thud(.5);Object.assign(car,{x:w.p[0],y:w.p[1],z:w.p[2],yaw:w.yaw});hist.length=0}
+ if(!cut&&f){hero.pp=hero.p;hero.pq=hero.q}else hero.pp=null
+ // while it crosses the city in a flash there is only the line of light, not a car smeared over a mile
+ if(hero.pp&&f&&V.len(V.sub(f.p,hero.p))>60)hero.pp=null
+ const y=f?f.a:w.yaw
+ hero.p=f?f.p:w.p;hero.q=face([Math.sin(y),0,Math.cos(y)],0,f?f.lean:0)
+ gas.boost=f?.6:0;gas.lift=f?1:0;gas.burn=0
  hero.steer=hero.lean=hero.gp=0
  if(!st.mute)converse(dt)
  poseAll(st.t+50,cut)
- const cam=walkingCamera(w)
+ const cam=walkingCamera(w,cut?10:dt)
  R.heroP=V.add(st.p,[0,.9,0])
  api.ensure(cam.p,cut,reach());api.simTo(st.t+50,cam.p);warm(st.p,st.f,cut)
- sound.drive(dt,{v:0,u:0,gas:0,nitro:false,auto:false,near:0})
- frame(cam,{cut,exp:.48*(LIGHT[st.lt].exp||1),time:st.t+50,mblur:0,vig:.39})
+ sound.drive(dt,{v:f?150:0,u:0,gas:f?1:0,nitro:!!f&&f.glow>.5,auto:false,near:0})
+ st.sun=lerp(st.sun??1,sunny(V.add(st.p,[0,1.4,0])),cut?1:1-Math.exp(-dt*4))
+ frame(cam,{cut,exp:.48*(LIGHT[st.lt].exp||1)*eyes(w,cut?10:dt,st.sun,[1,.7,.35,0,.85][st.lt]),time:st.t+50,mblur:0,vig:.39,fade:w.fade})
  cut=false;st.camP=cam.p;hud()
 }
 function ridersView(){
- if(crew.walk){const w=crew.walk;w.front=!w.front;w.pitch=.14;w.zoom=1;w.angle=w.group[0].yaw;cut=true;return}
+ if(crew.walk){const w=crew.walk;w.front=!w.front;w.pitch=.14;w.zoom=1;w.angle=lead_(w).yaw;cut=true;return}
  if(R.soft)return
  st.cam=st.pick&&st.cam===5?6:st.pick&&st.cam===6?0:5;st.pick=true;st.lx=st.ly=0;cut=true
  say(CAMS[st.cam])
 }
 
-export function step(dt){st.t+=dt;R.timeGarden=CALM?0:st.t;if(crew.walk){stroll(dt);return}const c=drive(dt);/* flown by hand, the car knocks things of the street, trees and other cars out of its way */if(!st.auto&&Math.hypot(car.v,car.u)>.4){const vx=Math.sin(car.yaw)*car.v,vz=Math.cos(car.yaw)*car.v,n=knock(car.x,car.y,car.z,car.yaw,vx,vz)+shove(car.x,car.y,car.z,car.yaw,vx,vz);if(n){st.struck=(st.struck||0)+n;sound.thud(Math.min(1,Math.abs(car.v)/30));try{navigator.vibrate?.(18)}catch{}}}knockStep(dt);/* a bounce off a wall is heard and felt too */if((car.bump||0)!==(st.bumps||0)){st.bumps=car.bump;sound.thud(.8);try{navigator.vibrate?.(30)}catch{}}grounded(dt);if(!st.mute){feel(dt);converse(dt)}sound.drive(dt,{v:Math.abs(car.v),u:car.u,gas:st.gas||0,nitro:nitro.on,auto:st.auto,near:near2});show(c,dt,st.pick?st.cam:0);hud()}
+export function step(dt){st.t+=dt;if(crew.walk){stroll(dt);return}const c=drive(dt);/* flown by hand, the car knocks things of the street, trees and other cars out of its way */if(!st.auto&&Math.hypot(car.v,car.u)>.4){const vx=Math.sin(car.yaw)*car.v,vz=Math.cos(car.yaw)*car.v,n=knock(car.x,car.y,car.z,car.yaw,vx,vz)+ram(car.x,car.y,car.z,car.yaw,vx,vz)+shove(car.x,car.y,car.z,car.yaw,vx,vz);if(n){st.struck=(st.struck||0)+n;sound.thud(Math.min(1,Math.abs(car.v)/30));try{navigator.vibrate?.(18)}catch{}}}knockStep(dt);/* a bounce off a wall is heard and felt too */if((car.bump||0)!==(st.bumps||0)){st.bumps=car.bump;sound.thud(.8);try{navigator.vibrate?.(30)}catch{}}grounded(dt);if(!st.mute){feel(dt);converse(dt)}sound.drive(dt,{v:Math.abs(car.v),u:car.u,gas:st.gas||0,nitro:nitro.on,auto:st.auto,near:near2});show(c,dt,st.pick?st.cam:0);hud()}
 // what just happened is worth a remark once it has lasted a moment
 const felt={},lasts=(k,on,need,dt)=>{felt[k]=on?(felt[k]||0)+dt:Math.max(0,(felt[k]||0)-dt*2);if(felt[k]>need){felt[k]=0;react(k)}};
 // what you pass closely, you hear: a wall, a corner, a lorry pushes the air aside, on the side where it is
@@ -269,22 +294,22 @@ function marks(){document.querySelectorAll('[data-q]').forEach(b=>{const v=b.dat
 function chosen(s){scale=1;keep.reset();fit();marks();say(s)}
 const TEST={setShare:k=>{scale=k;fit()}}; // tools reach in through window.game
 const mark=n=>{if(window.__stage)__stage(n)};
-export function initGame(a,c){if(R.soft)document.body.classList.add('cpuOnly');QL.init(gl);api=a;city=c;streets(c);mark('g-streets');bakeMap();mark('g-map');light(new URLSearchParams(location.search).has('night')?3:2);mark('g-light');fit();addEventListener('resize',fit);
+export function initGame(a,c){if(!R.soft){initRooms();initWarp()}if(R.soft)document.body.classList.add('cpuOnly');QL.init(gl);api=a;city=c;streets(c);mark('g-streets');bakeMap();mark('g-map');light(new URLSearchParams(location.search).has('night')?3:2);mark('g-light');fit();addEventListener('resize',fit);
  const act={portrait:()=>{
    if(crew.walk||R.soft)return
    st.cam=st.pick&&st.cam>=7?(st.cam===10?0:st.cam+1):7
    st.pick=true;st.lx=st.ly=0;cut=true;say(CAMS[st.cam])
- },walk:excursion,seats:ridersView,wave:()=>{if(crew.walk){crew.walk.wave=3;say('Hello, Manhattan!',900)}},fly:()=>autopilot(false),auto:()=>autopilot(!st.auto),cam:()=>{if(crew.walk)return ridersView();st.cam=st.pick?st.cam>=6?0:st.cam+1:st.auto?0:1;if(R.soft&&st.cam===3)st.cam=4;if(R.soft&&st.cam===5)st.cam=0;st.pick=true;st.lx=st.ly=0;cut=true;say(CAMS[st.cam]);if(st.cam===3)react('faces')},light:()=>{light(st.lt+1);say(LIGHT[st.lt].n);react('light')},sound:()=>{const on=sound.toggle();$('#snd').setAttribute('aria-pressed',on);say(on?'Sound on':'Sound off')},radio:()=>{const n=sound.radio();$('#rad').setAttribute('aria-pressed',sound.radioOn());say(n);if(sound.radioOn())react('radio')},qual:()=>R.soft?say('The processor draws this city, as sharply as it can.',3000):chosen(QL.next()),pads:()=>{const on=document.body.classList.toggle('pads');$('#pad').setAttribute('aria-pressed',on);try{localStorage.pads=on?1:''}catch{}stir()},help:()=>{document.body.classList.toggle('help');stir()},hud:()=>document.body.classList.toggle('bare')};
+ },walk:excursion,act:doing,lead:()=>{const w=crew.walk;if(w&&!w.busy){const n=nextLead(w);say(n<2?['Red dress','Blue dress'][n]:hero.list[n-2].name==='elon'?'Elon':'Jensen',1100)}},seats:ridersView,wave:()=>{if(crew.walk){crew.walk.wave=3;say('Hello, Manhattan!',900)}},fly:()=>autopilot(false),auto:()=>autopilot(!st.auto),cam:()=>{if(crew.walk)return ridersView();st.cam=st.pick?st.cam>=6?0:st.cam+1:st.auto?0:1;if(R.soft&&st.cam===3)st.cam=4;if(R.soft&&st.cam===5)st.cam=0;st.pick=true;st.lx=st.ly=0;cut=true;say(CAMS[st.cam]);if(st.cam===3)react('faces')},light:()=>{light(st.lt+1);say(LIGHT[st.lt].n);react('light')},sound:()=>{const on=sound.toggle();$('#snd').setAttribute('aria-pressed',on);say(on?'Sound on':'Sound off')},radio:()=>{const n=sound.radio();$('#rad').setAttribute('aria-pressed',sound.radioOn());say(n);if(sound.radioOn())react('radio')},qual:()=>R.soft?say('The processor draws this city, as sharply as it can.',3000):chosen(QL.next()),pads:()=>{const on=document.body.classList.toggle('pads');$('#pad').setAttribute('aria-pressed',on);try{localStorage.pads=on?1:''}catch{}stir()},help:()=>{document.body.classList.toggle('help');stir()},hud:()=>document.body.classList.toggle('bare')};
  document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();wake();if(R.soft&&!window.__no3d){/* the graphics chip failed here before; whoever picks a quality wants to try it again */try{localStorage.removeItem('cpu')}catch{}QL.pick(b.dataset.q===''?null:+b.dataset.q);location.reload();return}if(R.soft){say('No 3D graphics in this browser. The processor draws.',4000);return}chosen(QL.pick(b.dataset.q===''?null:+b.dataset.q));b.blur()}));
  document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();wake();act[b.dataset.a]();b.blur()}));const go$=$('#go');GO.forEach((g,i)=>{const b=document.createElement('button');b.textContent=g[0];b.onclick=()=>{wake();go(i);document.body.classList.remove('help');b.blur()};go$.append(b)});
- const K={KeyJ:'portrait',KeyG:'walk',KeyV:'seats',KeyZ:'wave',KeyC:'cam',KeyT:'light',KeyM:'sound',KeyR:'radio',KeyP:'auto',KeyQ:'qual',KeyH:'hud',KeyK:'pads',Slash:'help'};
+ const K={KeyX:'lead',KeyF:'act',Enter:'act',KeyJ:'portrait',KeyG:'walk',KeyV:'seats',KeyZ:'wave',KeyC:'cam',KeyT:'light',KeyM:'sound',KeyR:'radio',KeyP:'auto',KeyQ:'qual',KeyH:'hud',KeyK:'pads',Slash:'help'};
  try{if(localStorage.pads&&!touch())act.pads()}catch{}
  onHop(n=>{if(crew.walk)return;if(st.auto)autopilot(false);st.hop=clamp(st.hop+n,-48,24)});onButton(n=>act[n]());
  initInput({wake,begin:()=>{},keydown:c=>{if(/^Digit[1-9]$/.test(c))go(+c[5]-1);else if(c==='Escape')document.body.classList.remove('help');else if(K[c])act[K[c]]()},zoom:k=>{if(crew.walk){crew.walk.zoom=clamp(crew.walk.zoom*k,.55,2);return}st.zoom=clamp(st.zoom*k,.6,2.6)}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)letGo();sound.hide(document.hidden)});
  // the browser took the graphics chip away: say so, and come back by itself once it is free (not in a loop)
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();running=false;document.body.classList.add('lost');let last=0;try{last=+sessionStorage.lost||0}catch{}QL.crashed();const again=Date.now()-last<60000;say('Graphics paused. Back in a moment.',1e6);if(again){/* lost twice within a minute: go on without the graphics chip */try{localStorage.cpu=Date.now()}catch{}setTimeout(()=>location.reload(),600)}else{const w=setTimeout(()=>say('The 3D view stopped here. Please reload the page.',1e6),9000);canvas.addEventListener('webglcontextrestored',()=>{clearTimeout(w);try{sessionStorage.lost=Date.now()}catch{}location.reload()},{once:true})}});
- Object.assign(window,{game:Object.assign(TEST,{crew,press,TAP,hand,want,thrust,nitro,st,car,go,put,setMode,autopilot,step,drive,key,light,act,LIGHT,GO,TOUR,route,stats,hit,track,warm,hAt,api,quality:QL,Route,points,movers,folkNow,sound,keep,land,floorAt,begin,ahead,fps:()=>[keep.ema,scale,canvas.width,canvas.height,R.rs],stop:()=>{running=false},start:()=>{running=true}})});onSong(s=>{const e=$('#song');e.classList.remove('on');void e.offsetWidth;e.classList.toggle('on',!!s);if(s){e.innerHTML='';e.append('♪ '+s.t+' ');const b=document.createElement('span');b.textContent=s.a;e.append(b);e.href=s.l||'#'}});$('#snd').setAttribute('aria-pressed',sound.on);$('#rad').setAttribute('aria-pressed',sound.radioOn());mark('g-wire');ui();mark('g-ui0');st.i=0;begin();mark('g-ui');
+ Object.assign(window,{game:Object.assign(TEST,{groundY,crew,decks,rooms,R,door,roofOf,press,TAP,hand,want,thrust,nitro,st,car,go,put,setMode,autopilot,step,drive,key,light,act,LIGHT,GO,TOUR,route,stats,hit,track,warm,hAt,api,quality:QL,Route,points,movers,folkNow,sound,keep,land,floorAt,begin,ahead,fps:()=>[keep.ema,scale,canvas.width,canvas.height,R.rs],stop:()=>{running=false},start:()=>{running=true}})});onSong(s=>{const e=$('#song');e.classList.remove('on');void e.offsetWidth;e.classList.toggle('on',!!s);if(s){e.innerHTML='';e.append('♪ '+s.t+' ');const b=document.createElement('span');b.textContent=s.a;e.append(b);e.href=s.l||'#'}});$('#snd').setAttribute('aria-pressed',sound.on);$('#rad').setAttribute('aria-pressed',sound.radioOn());mark('g-wire');ui();mark('g-ui0');st.i=0;begin();mark('g-ui');
  /* one small frame behind the loading screen, so the first full-size one has less to do at once */canvas.width=640;canvas.height=360;step(.001);gl.finish();mark('g-small');
  /* nobody can tell beforehand what a device can hold. Two more small pictures tell the weak from the strong, the flight itself shows the rest */
  if(!QL.fixed&&!R.soft){const px=new Uint8Array(4),one=()=>{const t=performance.now();step(.001);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t},ms=QL.soft?0:Math.min(one(),one()),c=QL.soft?{level:0,scale:QL.q.min}:first(ms,PHONE,QL.level);QL.tried=ms;QL.level=c.level;scale=c.scale;keep.reset(scale)}

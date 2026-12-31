@@ -1,4 +1,4 @@
-import{inside as within}from'./inside.js';// Fills the city: rooftops, facades, kerbs, markings. Generated per 256 m block, only near the camera.
+import{decks,inRamp}from'./decks.js';import{inside as within}from'./inside.js';// Fills the city: rooftops, facades, kerbs, markings. Generated per 256 m block, only near the camera.
 import{quality as QL}from'./quality.js';import{queue,state,add as put3,flush,near}from'./pick.js';import{gl,use,prog,buf,rng,V,lib,pack,holder}from'./gl.js';import{Geo,pInst,pInstS,lite}from'./mesh.js';import{build,G}from'./props.js';import{R,boxVis}from'./render.js';import{screens}from'./times.js';import{CARS,useCar,useCarS,blobs,dropBlobs,VLOD,CLOD,vq}from'./cars.js';
 const fr=x=>x-Math.floor(x);export const h11=p=>{p=fr(p*.1031);p*=p+33.33;p*=p+p;return fr(p)};export const h12=(x,y)=>{let a=fr(x*.1031),b=fr(y*.1031),c=fr(x*.1031);const d=a*(b+33.33)+b*(c+33.33)+c*(a+33.33);a+=d;b+=d;c+=d;return fr((a+b)*c)};
 // the same layout rules as the facade shader, so objects land on real windows
@@ -51,10 +51,10 @@ export function initLife(c){city=c;build();lighten();const key=(x,z)=>Math.floor
  R.lifeBlocks=blocks;(R.pre||(R.pre=[])).push(prep);R.parts.push({draw,shadow})}
 export const dirAt=(e,s)=>{const p=e.p,n=p.length,a=s?p[n-1]:p[0],b=s?p[n-2]:p[1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l]};
 export const lanesOf=e=>{const two=e.dir===0,w=e.w;const pk=w>8.4?2.3:w>6.4?1.1:.3;const use=w-2*pk;let n=Math.max(1,Math.floor(use/3.05));if(two)n=Math.max(2,n-n%2);return{n,pk,lw:use/n,two}};
-function gen(b){const A={};const r=rng(b.cx*7349+b.cz*911+17);const nearS=Math.abs(b.cx)<420&&b.cz>-700&&b.cz<620?screens:[];const HANG={fire:1,stair:1,ac:1,balc:1,awn:1};
+function gen(b){const ramps=decks.some(k=>k.bb[0]<b.cx+150&&k.bb[2]>b.cx-150&&k.bb[1]<b.cz+150&&k.bb[3]>b.cz-150);const A={};const r=rng(b.cx*7349+b.cz*911+17);const nearS=Math.abs(b.cx)<420&&b.cz>-700&&b.cz<620?screens:[];const HANG={fire:1,stair:1,ac:1,balc:1,awn:1};
  // nothing hangs on a wall where a billboard covers it
  const hid=(x,y,z)=>{for(const q of nearS){const dx=x-q[0],dz=z-q[1],o=dx*q[4]+dz*q[5];if(o<-1.5||o>3)continue;const a=dx*q[2]+dz*q[3];if(a>-1.6&&a<q[6]+1.6&&y>q[7]-2.2&&y<q[7]+q[8]+.6)return true}return false};
- const add=(k,x,y,z,ro,sx=1,sy=1,sz=1,s=r())=>{if(HANG[k]&&nearS.length&&hid(x,y,z))return;(A[k]||(A[k]=[])).push(x,y,z,ro,sx,sy,sz,s)};
+ const add=(k,x,y,z,ro,sx=1,sy=1,sz=1,s=r())=>{if(HANG[k]&&nearS.length&&hid(x,y,z))return;if(ramps&&y<3&&inRamp(x,z,k in CARS?3.2:6))return;(A[k]||(A[k]=[])).push(x,y,z,ro,sx,sy,sz,s)};
  // streets
  for(const e of b.E){if(e.hw||e.L<8)continue;const{n,pk,lw,two}=lanesOf(e),hw=e.w/2,a=e.t[0],z=e.L-e.t[1];const mk=(s0,s1,o,w,k,sd=r())=>{for(let i=1;i<e.p.length;i++){const u=Math.max(s0,e.S[i-1]),v=Math.min(s1,e.S[i]);if(v-u<.2)continue;const m=at(e,(u+v)/2,o);add('mark',m[0],.012,m[1],Math.atan2(m[2],m[3]),w,v-u,k,sd)}};const X0=e.x0?5.6:0,X1=e.x1?5.6:0;
   if(z-a>14&&e.w>6){for(let i=1;i<n;i++){const o=-hw+pk+i*lw;if(two&&i===n/2){mk(a+X0,z-X1,o-.14,.11,2);mk(a+X0,z-X1,o+.14,.11,2)}else mk(a+X0+1,z-X1-1,o,.11,1)}if(e.w>12&&!two){const o=-hw+pk*.5+1.1;if(h11(e.n*3.7)<.4){mk(a+X0,z-X1,-hw+1.1,1.7,4);mk(a+X0,z-X1,-hw+2.1,.12,0)}else mk(a+X0,z-X1,-hw+pk,.1,0)}
